@@ -371,3 +371,5 @@ export const fx = {
   boost() { if (!ctx) return; noise(ctx.currentTime, 0.8, { freq: 300, sweepTo: 2500, gain: 0.12, attack: 0.1 }); },
 };
 export function sayAny(text, who) { return say(text, { who, force: false }); }
+// stop speech and music while the game is paused (resumeMusic starts the music again)
+export function pauseAudio() { stop(); if (timer) { clearInterval(timer); timer = null; } }

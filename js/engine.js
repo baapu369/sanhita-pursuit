@@ -126,9 +126,22 @@ export function flyCam(pos, look, dur = 1.6) {
 }
 
 // ---------- loop ----------
+// ---------- pause ----------
+// While paused, tweens, scene updates and game timers stop; the last frame stays on screen.
+E.paused = false; E.pauseEpoch = 0; let pausedAt = 0, pausedTotal = 0;
+export function setPaused(v) {
+  if (v === E.paused) return;
+  E.paused = v;
+  if (v) { pausedAt = performance.now(); E.pauseEpoch++; } else pausedTotal += performance.now() - pausedAt;
+}
+// a clock in milliseconds that stands still while the game is paused
+export function gameNow() { return (E.paused ? pausedAt : performance.now()) - pausedTotal; }
+export function untilResumed() { return new Promise(res => { const c = () => (E.paused ? setTimeout(c, 120) : res()); c(); }); }
+
 function loop() {
   const dt = Math.min(0.1, E.clock.getDelta());
   const t = E.clock.elapsedTime;
+  if (E.paused) { if (E.current) E.renderer.render(E.current.scene, E.camera); return; }
   for (let i = E.tweens.length - 1; i >= 0; i--) {
     const tw = E.tweens[i];
     tw.t += dt;

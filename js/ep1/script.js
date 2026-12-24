@@ -188,6 +188,9 @@ export const L = {
   chaseHit: { who: 'meera', text: 'Wrong lane! He is pulling away.' },
   chaseGood: { who: 'meera', text: 'Right lane. Closing in!' },
   end: { who: 'meera', text: 'Case diary updated. Well done, Inspector.' },
+  tear: { who: 'kaagaz', text: 'Section 528? I tore that page of the bare Act to pieces. Read it now, Inspector!' },
+  rebuild: { who: 'meera', text: 'Then rebuild it, piece by piece, in the exact words and the exact order of the bare Act. Some pieces are fakes he slipped in.' },
+  readFull: { who: 'meera', text: 'Section 528. Saving of inherent powers of High Court. Nothing in this Sanhita shall be deemed to limit or affect the inherent powers of the High Court to make such orders as may be necessary to give effect to any order under this Sanhita, or to prevent abuse of the process of any Court or otherwise to secure the ends of justice.' },
 };
 
 // ---------- Activity 1: Three arches ----------
@@ -232,6 +235,19 @@ export const BALANCE = [
     ],
     why: 'For a grievous, serious offence with no valid reason, the court may refuse bail. Refusing him a lawyer would trample his rights and tip the scale.' },
 ];
+
+// ---------- Activity 3b: Word by word, s.528 exactly as in the bare Act ----------
+export const WBW = {
+  no: 's.528 BNSS', head: 'Saving of inherent powers of High Court.',
+  chunks: ['Nothing', 'in this Sanhita', 'shall be deemed', 'to limit or affect', 'the inherent powers', 'of the High Court', 'to make such orders', 'as may be necessary', 'to give effect', 'to any order', 'under this Sanhita,', 'or to prevent', 'abuse of the process', 'of any Court', 'or otherwise', 'to secure', 'the ends of justice.'],
+  decoys: [
+    { t: 'Notwithstanding anything', why: 'A fake. Section 528 does not override anything. It opens with "Nothing", a saving clause.' },
+    { t: 'in this Code', why: 'A fake. That is the old CrPC wording of s.482. The BNSS says "Sanhita".' },
+    { t: 'of every Criminal Court', why: 'A fake. The power is saved for the High Court only.' },
+    { t: 'conferred upon', why: 'A fake. Inherent power is not conferred by the section. It exists, and the section saves it.' },
+    { t: 'or to ensure a speedy trial', why: 'A fake. That is not one of the three purposes in the section.' },
+  ],
+};
 
 // ---------- Activity 4: The objection duel (High Court) ----------
 export const DUEL = [
@@ -314,6 +330,7 @@ export const DIARY = [
   ['When it is used', 'Express provisions (ss.1 to 531) first. Inherent power only where they cannot secure justice: cautiously, sparingly, with a judicial mind. Never as a routine matter.'],
   ['Three purposes (exact words)', '"to give effect to any order under this Sanhita, or to prevent abuse of the process of any Court or otherwise to secure the ends of justice". Example of the second: quashing a false FIR.'],
   ['"Nothing", not "Notwithstanding"', '"Nothing" makes it a saving clause. "Notwithstanding" would make it overriding and create conflict. The two complement each other: legislative and judicial wisdom in harmony.'],
+  ['s.528 word for word', '"Nothing in this Sanhita shall be deemed to limit or affect the inherent powers of the High Court to make such orders as may be necessary to give effect to any order under this Sanhita, or to prevent abuse of the process of any Court or otherwise to secure the ends of justice." (s.482 CrPC is the same, with "Code" for "Sanhita".)'],
   ['Sakiri Vasu v. State of U.P. (SC, 2007)', 'A Judicial Magistrate has incidental and ancillary powers. Under s.156(3) CrPC, now s.175(3) BNSS, he can order and see to a proper investigation, so the victim need not go to the High Court.'],
   ['New words in s.175(3) BNSS', 'Application supported by an affidavit made under s.173(4); the Magistrate may inquire and considers the police officer\'s submission. (Beyond the class.)'],
 ];

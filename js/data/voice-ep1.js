@@ -328,6 +328,22 @@ export const CLIPS = {
 3.379
 ]
 },
+"Then rebuild it, piece by piece, in the exact words and the exact order of the bare Act. Some pieces are fakes he slipped in.": {
+"who": "meera",
+"a": [
+"audio/ep1/meera-3.mp3",
+84.51,
+8.179
+]
+},
+"Section 528. Saving of inherent powers of High Court. Nothing in this Sanhita shall be deemed to limit or affect the inherent powers of the High Court to make such orders as may be necessary to give effect to any order under this Sanhita, or to prevent abuse of the process of any Court or otherwise to secure the ends of justice.": {
+"who": "meera",
+"a": [
+"audio/ep1/meera-4.mp3",
+0.0,
+21.277
+]
+},
 "Paper never lies, madam. People do.": {
 "who": "kaagaz",
 "a": [
@@ -390,6 +406,14 @@ export const CLIPS = {
 "audio/ep1/kaagaz-0.mp3",
 34.47,
 2.537
+]
+},
+"Section 528? I tore that page of the bare Act to pieces. Read it now, Inspector!": {
+"who": "kaagaz",
+"a": [
+"audio/ep1/kaagaz-0.mp3",
+37.257,
+6.262
 ]
 },
 "The application is supported by an affidavit, and the Superintendent of Police did nothing. I order the Economic Offences Wing to register the case and investigate.": {

@@ -2,6 +2,7 @@
 // © 2026 Aristotle. All rights reserved.
 import { showPanel, hidePanel, esc } from '../ui.js';
 import { sfx } from '../audio.js';
+import { gameNow } from '../engine.js';
 
 export function choose({ kicker = '', title = '', html = '', options = [], seconds = 0, shuffle = false }) {
   const order = options.map((_, i) => i);
@@ -11,15 +12,15 @@ export function choose({ kicker = '', title = '', html = '', options = [], secon
     <div class="opts">${order.map((oi, k) => `<button class="opt" data-i="${oi}"><span class="okey">${'ABCD'[k]}</span><span>${esc(options[oi])}</span></button>`).join('')}</div>`;
   const p = showPanel(body);
   return new Promise(res => {
-    let done = false, t0 = performance.now(), raf = 0;
+    let done = false, t0 = gameNow(), raf = 0;
     const end = (i, late) => { if (done) return; done = true; cancelAnimationFrame(raf); removeEventListener('keydown', kd); res({ i, late, el: p, order }); };
     p.querySelectorAll('.opt').forEach(b => b.onclick = () => { sfx.click(); end(+b.dataset.i, false); });
-    const kd = e => { const k = 'abcd'.indexOf(e.key.toLowerCase()); if (k >= 0 && k < order.length) end(order[k], false); };
+    const kd = e => { if (document.getElementById('modal').classList.contains('hidden') === false) return; const k = 'abcd'.indexOf(e.key.toLowerCase()); if (k >= 0 && k < order.length) end(order[k], false); };
     addEventListener('keydown', kd);
     if (seconds) {
       const bar = p.querySelector('#chTimer');
       const loop = () => {
-        const f = 1 - (performance.now() - t0) / 1000 / seconds;
+        const f = 1 - (gameNow() - t0) / 1000 / seconds;
         if (bar) { bar.style.width = Math.max(0, f * 100) + '%'; bar.classList.toggle('low', f < 0.3); }
         if (f <= 0) { sfx.wrong(); return end(-1, true); }
         if (f < 0.3 && Math.floor(f * 60) % 6 === 0) sfx.tick();

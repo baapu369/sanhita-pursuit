@@ -30,9 +30,11 @@ Kaagaz tries a loophole at every step; you stop him with the exact words of the 
 2. **Case film 2, Three roads to court**, then **Justice Square**: carry six bank files through the right arch (FIR, complaint to the Magistrate, the Magistrate's own knowledge).
 3. **The police station refuses the FIR.** Walk the bank manager to the right building. The High Court sends you back; the Magistrate's court is right (Sakiri Vasu). The Magistrate asks for the affidavit that s.175(3) BNSS now requires. **Case film 3** on Sakiri Vasu and the new words of s.175(3).
 4. **Case film 4, Balancing interests**, then the giant scale: three rounds where society and the accused pull at the scale; only the balanced answer keeps it level.
-5. **Case film 5, Inherent power**, then the **objection duel** in the High Court: Kaagaz fires seven arguments as flying scrolls; block each with the exact law before it hits you.
+5. **Case film 5, Inherent power**, then **the torn bare Act**: Kaagaz has torn the page of s.528. Rebuild the section piece by piece in its exact words and order; fake pieces (the old CrPC "Code", "Notwithstanding", "every Criminal Court", "conferred upon", a made-up purpose) cost points. Meera then reads the whole section aloud. Then the **objection duel** in the High Court: Kaagaz fires seven arguments as flying scrolls; block each with the exact law before it hits you.
 6. **Case film 6**, the petition is dismissed and Kaagaz runs. **Sea link chase**: steer into the lane with the right answer at eight toll gates.
 7. **Case film 7**, the arrest. Results, then the **Case diary**, a printable revision page.
+
+**Pause** (top bar, dialogue bar, chase, films, or the P or Esc key) freezes everything: timers, arguments, the chase and the voices. **CrPC ⇄ BNSS** (top bar, films, pause screen, case board) opens the sections book: each section in full, BNSS and CrPC side by side, with the changed words highlighted, plus the offences in the story (BNS and IPC). Episode 1 has s.528/482, s.175(3)/156(3), s.173(4)/154(3) and s.210(1)/190(1); each new episode adds its own sections in `js/data/sections.js`.
 
 Every film can be watched again from the **Film library**. Wrong moves fill Kaagaz's **escape meter**. **Learn mode** has no timers; **Challenge mode** adds timers and a faster chase.
 
@@ -53,7 +55,8 @@ The classes were checked against the bare Act. These points are where the bare t
 - **Walk:** arrow keys or W A S D, or tap the ground. Walk into a glowing ring to act.
 - **Choices:** tap an answer, or press A, B, C or D.
 - **Chase:** left and right arrows or A and D, the on-screen arrows, or swipe.
-- **Films:** Back, Pause, Next line, Skip film.
+- **Films:** Back, Pause, Sections, Next line, Skip film.
+- **Pause:** the Pause button or the P or Esc key.
 
 ## Put it online
 Run your usual publish script from the folder that holds the zip:

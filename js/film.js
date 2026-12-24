@@ -1,7 +1,8 @@
 // Case films: short animated, voiced lessons played in the 3D scenes, with a "board" like the teacher's.
 // Controls: pause, back one line, next line, skip film. Every line also shows as a caption.
 // © 2026 Aristotle. All rights reserved.
-import { flyCam, wait } from './engine.js';
+import { flyCam, wait, untilResumed } from './engine.js';
+import E from './engine.js';
 import { say, stop, CAST, sfx } from './audio.js';
 import { esc } from './ui.js';
 
@@ -24,7 +25,7 @@ export function playFilm(film, ctx) {
   el.classList.remove('hidden'); ttl.textContent = film.title;
   const flat = [];
   film.shots.forEach((s, si) => s.lines.forEach((l, li) => flat.push({ si, li, l })));
-  let i = 0, paused = false, skip = false, shot = -1, jump = null;
+  let i = 0, skip = false, shot = -1, jump = null;
   const showShot = async (si) => {
     if (si === shot) return;
     shot = si;
@@ -37,9 +38,10 @@ export function playFilm(film, ctx) {
   };
   return new Promise(resolve => {
     const btn = (id, f) => { const b = $(id); b.onclick = (e) => { e.stopPropagation(); sfx.click(); f(); }; };
-    btn('filmPause', () => { paused = !paused; $('filmPause').textContent = paused ? 'Play' : 'Pause'; if (paused) stop(); else jump = i; });
-    btn('filmBack', () => { jump = Math.max(0, i - 1); paused = false; $('filmPause').textContent = 'Pause'; stop(); });
-    btn('filmNext', () => { jump = Math.min(flat.length, i + 1); paused = false; $('filmPause').textContent = 'Pause'; stop(); });
+    btn('filmPause', () => document.dispatchEvent(new CustomEvent('sp:pause')));
+    btn('filmBook', () => document.dispatchEvent(new CustomEvent('sp:sections')));
+    btn('filmBack', () => { jump = Math.max(0, i - 1); stop(); });
+    btn('filmNext', () => { jump = Math.min(flat.length, i + 1); stop(); });
     btn('filmSkip', () => { skip = true; stop(); });
     const finish = () => { stop(); el.classList.add('hidden'); board.classList.add('hidden'); resolve(); };
     (async () => {
@@ -50,10 +52,10 @@ export function playFilm(film, ctx) {
         who.textContent = c.name; who.style.color = c.color;
         cap.textContent = l.text;
         prog.style.width = ((i + 1) / flat.length * 100).toFixed(1) + '%';
-        const my = i;
+        const my = i, epoch = E.pauseEpoch;
         await say(l.text, { who: l.who });
         if (skip) break;
-        while (paused && !skip && jump === null) await wait(0.15);
+        if (E.pauseEpoch !== epoch || E.paused) { await untilResumed(); if (jump === null) jump = i; }
         if (jump !== null) { i = jump; jump = null; if (i < flat.length && flat[i].si !== shot) shot = -1; continue; }
         if (my === i) { await wait(0.35); i++; }
       }

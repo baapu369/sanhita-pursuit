@@ -11,8 +11,9 @@ import { choose, reveal } from '../games/choice.js';
 import { runSort } from '../games/sort.js';
 import { runDuel } from '../games/duel.js';
 import { runChase } from '../games/chase.js';
+import { runWordByWord } from '../games/wordbyword.js';
 import { stepToward } from '../world/people.js';
-import { EP, FILMS, L, CARDS, BALANCE, DUEL, GATES, DIARY } from './script.js';
+import { EP, FILMS, L, CARDS, BALANCE, DUEL, GATES, DIARY, WBW } from './script.js';
 import { CLIPS } from '../data/voice-ep1.js';
 
 export { EP, FILMS, DIARY, CLIPS };
@@ -162,7 +163,18 @@ export async function run(G) {
   await W.waitRing([r5]); r5.remove(); W.enabled = false; stop();
   await film('f5');
   const ch = usePlace('hcHall');
-  setMusic('court'); G.objective('Block every argument with the exact law');
+  setMusic('court');
+  // the torn page: rebuild s.528 word by word
+  flyCam(...ch.cams.duel, 1);
+  ch.people.kaagaz.userData.armPose = 'argue'; fx.paper();
+  G.objective('Rebuild s.528 word by word');
+  await G.talk([L.tear, L.rebuild]);
+  ch.people.kaagaz.userData.armPose = null;
+  const wb = await runWordByWord({ kicker: 'The torn bare Act · word by word', no: WBW.no, head: WBW.head, chunks: WBW.chunks, decoys: WBW.decoys,
+    onMistake: () => { G.score(-15); G.escape(2); } });
+  G.record('bareact', wb.mistakes === 0); G.score(Math.max(40, 200 - wb.mistakes * 15));
+  G.hud(false); await G.talk([L.readFull]); G.hud(true);
+  G.objective('Block every argument with the exact law');
   await line(L.duelIntro);
   await runDuel({ CH: ch, items: DUEL, seconds: G.mode === 'challenge' ? 22 : 40, attacker: ch.people.kaagaz, lineWin: L.kaagazWin, lineLose: L.kaagazLose,
     onResult: (it, ok) => { G.record('duel', ok); if (ok) G.score(120); else { G.score(-50); G.escape(10); } } });

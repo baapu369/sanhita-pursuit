@@ -1,8 +1,9 @@
 // Sanhita Pursuit — title, inspectors, case board, settings, film library, results.
 // © 2026 Aristotle. All rights reserved.
-import { init, setScene, flyCam, clearTweens } from './engine.js';
+import { init, setScene, flyCam, clearTweens, setPaused, untilResumed } from './engine.js';
 import E from './engine.js';
-import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, say, stop, sfx, CAST, registerClips } from './audio.js';
+import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic } from './audio.js';
+import { PAIRS, OFFENCES } from './data/sections.js';
 import { $, esc, modal, closeModal, toast, hidePanel, starsSVG } from './ui.js';
 import { buildCity } from './world/city.js';
 import { playFilm } from './film.js';
@@ -106,7 +107,9 @@ function talk(lines) {
       $('#talkWho').textContent = c.name; $('#talkWho').style.color = c.color; $('#talkText').textContent = l.text;
       $('#talkNext').classList.remove('hidden');
       bar.classList.remove('hidden');
-      await new Promise(res => { let done = false; const fin = () => { if (!done) { done = true; res(); } }; $('#talkNext').onclick = () => { sfx.click(); stop(); fin(); }; say(l.text, { who: l.who }).then(() => setTimeout(fin, 500)); });
+      await new Promise(res => { let done = false; const fin = () => { if (!done) { done = true; res(); } }; $('#talkNext').onclick = () => { sfx.click(); stop(); fin(); };
+        const speak = () => { const ep0 = E.pauseEpoch; say(l.text, { who: l.who }).then(() => { if (done) return; if (E.pauseEpoch !== ep0 || E.paused) untilResumed().then(speak); else setTimeout(fin, 500); }); };
+        speak(); });
     }
     if (my === talkToken) bar.classList.add('hidden');
   })();
@@ -162,7 +165,7 @@ $('#hudMenu').onclick = () => {
   c.querySelector('#mQuit').onclick = () => { closeModal(); if (running) { running.quit(); running = null; } stop(); hidePanel(); clearTweens(); ['#film', '#talk', '#carry', '#sortTimer', '#chaseHud'].forEach(s => $(s).classList.add('hidden')); location.reload(); };
 };
 
-const PART_NAMES = { arches: 'Three roads to court (sorting the files)', forum: 'Where the victim goes (Sakiri Vasu)', affidavit: 'Affidavit under s.175(3) BNSS', balance: 'Balancing of interests', duel: 'Inherent power duel (s.528)', chase: 'Sea link chase' };
+const PART_NAMES = { arches: 'Three roads to court (sorting the files)', forum: 'Where the victim goes (Sakiri Vasu)', affidavit: 'Affidavit under s.175(3) BNSS', balance: 'Balancing of interests', bareact: 's.528 rebuilt word by word, with no mistakes', duel: 'Inherent power duel (s.528)', chase: 'Sea link chase' };
 function showResults(ep, mod, tally, score, escv, onDone) {
   let ok = 0, n = 0; for (const k in tally) { ok += tally[k].ok; n += tally[k].n; }
   const acc = n ? ok / n : 0;
@@ -206,6 +209,56 @@ async function openLibrary() {
     st.dispose(); showBoard(); openLibrary();
   });
 }
+
+
+// ---------- pause ----------
+let pauseOpen = false;
+function pauseGame() {
+  if (pauseOpen || (!running && $('#film').classList.contains('hidden'))) return;
+  pauseOpen = true; setPaused(true); pauseAudio();
+  const c = modal(`<div class="pausecard"><h2>Paused</h2><p class="muted">Everything has stopped: the clock, the arguments, the chase and the voices. Take your time.</p>
+    <div class="row"><button class="btn primary big" id="pResume">Resume</button></div>
+    <div class="row"><button class="btn" id="pBook">CrPC ⇄ BNSS sections</button><button class="btn" id="pSet">Voice and sound</button></div>
+    <div class="row"><button class="btn ghost" id="pQuit">Leave the case (progress in this episode is lost)</button></div></div>`);
+  c.querySelector('#pResume').onclick = resumeGame;
+  c.querySelector('#pBook').onclick = () => openBook({ back: () => { pauseOpen = false; pauseGame(); } });
+  c.querySelector('#pSet').onclick = () => { openSettings(); const d = $('#sDone'); if (d) d.onclick = () => { stop(); pauseOpen = false; pauseGame(); }; };
+  c.querySelector('#pQuit').onclick = () => { location.reload(); };
+}
+function resumeGame() {
+  closeModal(); pauseOpen = false; setPaused(false); resumeMusic(); sfx.click();
+}
+$('#hudPause').onclick = pauseGame; $('#talkPause').onclick = pauseGame; $('#chasePause').onclick = pauseGame;
+document.addEventListener('sp:pause', pauseGame);
+document.addEventListener('sp:sections', () => { if (running || !$('#film').classList.contains('hidden')) { pauseGame(); openBook({ back: () => { pauseOpen = false; pauseGame(); } }); } else openBook({}); });
+addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  if (k === 'p' || k === 'escape') { if (pauseOpen) { if ($('#pResume')) resumeGame(); } else pauseGame(); e.preventDefault(); }
+});
+addEventListener('visibilitychange', () => { if (document.hidden && running && !pauseOpen) pauseGame(); });
+
+// ---------- sections book: CrPC and BNSS side by side ----------
+function marked(t) { return esc(t).replace(/\[\[(.+?)\]\]/g, '<mark>$1</mark>'); }
+function plain(t) { return t.replace(/\[\[|\]\]/g, ''); }
+function openBook({ back = null, tab = 'sections' } = {}) {
+  if (!pauseOpen && (running || !$('#film').classList.contains('hidden'))) { pauseGame(); }
+  const body = tab === 'sections'
+    ? PAIRS.map(p => `<div class="pair"><h3>${esc(p.title)}</h3><div class="pcols">
+        <div class="pcol"><div class="lab">BNSS 2023</div><div class="no">${esc(p.bnss.no)}</div><div class="hd">${esc(p.bnss.head)}</div><div class="tx">${marked(p.bnss.text)}</div></div>
+        <div class="pcol old"><div class="lab">CrPC 1973</div><div class="no">${esc(p.crpc.no)}</div><div class="hd">${esc(p.crpc.head)}</div><div class="tx">${marked(p.crpc.text)}</div></div>
+      </div><div class="pnote">${esc(p.note)}</div></div>`).join('')
+    : `<table class="offt"><tr><th>BNS</th><th>Old IPC</th><th>Offence</th><th>Punishment</th><th>First Schedule</th></tr>${OFFENCES.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`;
+  const c = modal(`<div class="book"><h2>CrPC ⇄ BNSS</h2><p class="muted small">Word for word from the bare Acts. Highlighted words are the ones that changed.</p>
+    <div class="tabs"><button class="btn small ${tab === 'sections' ? 'on' : ''}" id="bkS">Sections in this game</button><button class="btn small ${tab === 'offences' ? 'on' : ''}" id="bkO">The offences (BNS ⇄ IPC)</button></div>
+    ${body}<div class="row"><span class="spacer"></span><button class="btn primary" id="bkBack">${back ? 'Back' : 'Close'}</button></div></div>`);
+  c.querySelector('#bkS').onclick = () => openBook({ back, tab: 'sections' });
+  c.querySelector('#bkO').onclick = () => openBook({ back, tab: 'offences' });
+  c.querySelector('#bkBack').onclick = () => { closeModal(); if (back) back(); };
+}
+$('#hudBook').onclick = () => document.dispatchEvent(new CustomEvent('sp:sections'));
+$('#boardBook').onclick = () => openBook({});
+window.SP_BOOK = { PAIRS, plain };
 
 // ---------- start ----------
 window.SP = { S, startEpisode: (id) => startEpisode(EPISODES.find(e => e.id === id)) };

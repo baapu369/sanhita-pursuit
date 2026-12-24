@@ -51,7 +51,7 @@
   <div class="board-card glass">
     <div class="boardtop">
       <div><div class="logo small">Case board</div><div class="sub" id="boardWho"></div></div>
-      <div class="row small"><button class="btn ghost" id="boardFilms">Film library</button><button class="btn ghost" id="boardSettings">Settings</button><button class="btn ghost" id="boardTitle">Switch inspector</button></div>
+      <div class="row small"><button class="btn ghost" id="boardFilms">Film library</button><button class="btn ghost" id="boardBook">CrPC ⇄ BNSS sections</button><button class="btn ghost" id="boardSettings">Settings</button><button class="btn ghost" id="boardTitle">Switch inspector</button></div>
     </div>
     <div class="episodes" id="episodes"></div>
   </div>
@@ -60,7 +60,7 @@
 <!-- In-episode HUD -->
 <section id="hud" class="hidden">
   <div class="topbar glass">
-    <button class="btn small ghost" id="hudMenu">Menu</button>
+    <button class="btn small ghost" id="hudMenu">Menu</button><button class="btn small primary" id="hudPause" aria-label="Pause the game">❚❚ Pause</button><button class="btn small ghost" id="hudBook">CrPC ⇄ BNSS</button>
     <div class="brand" id="hudEp"></div>
     <div class="objective" id="hudObj"></div>
     <div class="spacer"></div>
@@ -72,21 +72,21 @@
 <div id="sortTimer" class="glass hidden"></div>
 
 <!-- Speech bar for dialogue between activities -->
-<div id="talk" class="glass hidden"><div class="twho" id="talkWho"></div><div class="ttext" id="talkText"></div><button class="btn small primary" id="talkNext">Next</button></div>
+<div id="talk" class="glass hidden"><div class="twho" id="talkWho"></div><div class="ttext" id="talkText"></div><div class="tbtns"><button class="btn small ghost" id="talkPause" aria-label="Pause the game">❚❚</button><button class="btn small primary" id="talkNext">Next</button></div></div>
 
 <!-- Film player -->
 <section id="film" class="hidden">
   <div class="ftop glass"><span class="fbadge">CASE FILM</span><span id="filmTitle"></span><div class="fprog"><div id="filmProg"></div></div></div>
   <div id="filmBoard" class="glass hidden"></div>
   <div class="fcap glass"><div class="fwho" id="filmWho"></div><div class="ftext" id="filmCap"></div>
-    <div class="fctl"><button class="btn small ghost" id="filmBack">Back</button><button class="btn small ghost" id="filmPause">Pause</button><button class="btn small ghost" id="filmNext">Next line</button><button class="btn small primary" id="filmSkip">Skip film</button></div>
+    <div class="fctl"><button class="btn small ghost" id="filmBack">Back</button><button class="btn small ghost" id="filmPause">Pause</button><button class="btn small ghost" id="filmBook">Sections</button><button class="btn small ghost" id="filmNext">Next line</button><button class="btn small primary" id="filmSkip">Skip film</button></div>
   </div>
 </section>
 
 <!-- Chase HUD -->
 <section id="chaseHud" class="hidden">
   <div id="chaseQ" class="glass"></div>
-  <div class="gapbox glass"><span>Gap to Kaagaz</span><div class="gapm"><div id="chaseGap"></div></div></div>
+  <button class="btn small primary chasepause" id="chasePause">❚❚ Pause</button><div class="gapbox glass"><span>Gap to Kaagaz</span><div class="gapm"><div id="chaseGap"></div></div></div>
   <button id="laneL" class="lanebtn" aria-label="Steer left">◀</button>
   <button id="laneR" class="lanebtn" aria-label="Steer right">▶</button>
 </section>
