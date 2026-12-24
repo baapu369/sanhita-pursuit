@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sanhita Pursuit</title>
+<meta name="description" content="A 3D police story game that teaches the Bharatiya Nagarik Suraksha Sanhita (BNSS, formerly CrPC) one class at a time. Chase a forger who uses every loophole, and stop him with the exact words of the law.">
+<meta name="claude:search" content="Sanhita Pursuit is a 3D story game on criminal procedure under the BNSS 2023 (old CrPC). The player is an EOW inspector chasing Kailash 'Kaagaz' Bhandari, a forger who cheated a co-operative bank with forged fixed deposit receipts (BNS 318(4), 336(3), 338; old IPC 420, 468, 467). Episode 1 covers the three ways an offence reaches court, the balancing of interests, the inherent power of the High Court under section 528 BNSS (482 CrPC) and Sakiri Vasu v. State of U.P.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view" aria-label="3D scene"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="flash" class="hidden"></div>
+
+<div id="loading" class="screen">
+  <div class="logo">Sanhita Pursuit</div>
+  <p>Opening the case file…</p>
+  <noscript><p>This game needs JavaScript switched on.</p></noscript>
+</div>
+
+<!-- Title -->
+<section id="title" class="screen hidden">
+  <div class="title-card glass">
+    <div class="logo">Sanhita Pursuit</div>
+    <p class="sub">Criminal procedure under the BNSS (old CrPC) · catch the cheat with the exact words of the law</p>
+    <div class="who">Which inspector is on duty?</div>
+    <div class="players" id="players" role="radiogroup" aria-label="Inspectors"></div>
+    <div class="newpilot hidden" id="newPilot">
+      <label class="field">New inspector's name
+        <input id="pilotName" type="text" maxlength="20" autocomplete="off" placeholder="Type a name">
+      </label>
+      <div class="row"><button class="btn primary" id="createPilot">Add inspector</button><button class="btn ghost" id="cancelAdd">Cancel</button></div>
+    </div>
+    <div class="row small pilottools" id="pilotTools"><button class="linkbtn" id="renamePilot">Rename</button><button class="linkbtn" id="deletePilot">Remove inspector</button></div>
+    <div class="modes" role="radiogroup" aria-label="Game mode">
+      <button class="mode" data-mode="learn" role="radio"><b>Learn mode</b><span>No timer on choices. Slower arguments in court and a slower chase.</span></button>
+      <button class="mode" data-mode="challenge" role="radio"><b>Challenge mode</b><span>Timers on choices and court arguments. A faster chase.</span></button>
+    </div>
+    <div class="row"><button id="startBtn" class="btn primary big">Open the case board</button></div>
+    <div class="row small"><button id="titleSettings" class="btn ghost">Voice and sound</button></div>
+    <p class="copy">© 2026 Aristotle. All rights reserved.</p>
+  </div>
+</section>
+
+<!-- Case board (episode select) -->
+<section id="board" class="screen hidden">
+  <div class="board-card glass">
+    <div class="boardtop">
+      <div><div class="logo small">Case board</div><div class="sub" id="boardWho"></div></div>
+      <div class="row small"><button class="btn ghost" id="boardFilms">Film library</button><button class="btn ghost" id="boardSettings">Settings</button><button class="btn ghost" id="boardTitle">Switch inspector</button></div>
+    </div>
+    <div class="episodes" id="episodes"></div>
+  </div>
+</section>
+
+<!-- In-episode HUD -->
+<section id="hud" class="hidden">
+  <div class="topbar glass">
+    <button class="btn small ghost" id="hudMenu">Menu</button>
+    <div class="brand" id="hudEp"></div>
+    <div class="objective" id="hudObj"></div>
+    <div class="spacer"></div>
+    <div class="stat"><b id="hudScore">0</b> pts</div>
+    <div class="escape" title="Kaagaz's escape meter"><span>Escape</span><div class="emeter"><div id="hudEsc"></div></div></div>
+  </div>
+</section>
+<div id="carry" class="glass hidden"></div>
+<div id="sortTimer" class="glass hidden"></div>
+
+<!-- Speech bar for dialogue between activities -->
+<div id="talk" class="glass hidden"><div class="twho" id="talkWho"></div><div class="ttext" id="talkText"></div><button class="btn small primary" id="talkNext">Next</button></div>
+
+<!-- Film player -->
+<section id="film" class="hidden">
+  <div class="ftop glass"><span class="fbadge">CASE FILM</span><span id="filmTitle"></span><div class="fprog"><div id="filmProg"></div></div></div>
+  <div id="filmBoard" class="glass hidden"></div>
+  <div class="fcap glass"><div class="fwho" id="filmWho"></div><div class="ftext" id="filmCap"></div>
+    <div class="fctl"><button class="btn small ghost" id="filmBack">Back</button><button class="btn small ghost" id="filmPause">Pause</button><button class="btn small ghost" id="filmNext">Next line</button><button class="btn small primary" id="filmSkip">Skip film</button></div>
+  </div>
+</section>
+
+<!-- Chase HUD -->
+<section id="chaseHud" class="hidden">
+  <div id="chaseQ" class="glass"></div>
+  <div class="gapbox glass"><span>Gap to Kaagaz</span><div class="gapm"><div id="chaseGap"></div></div></div>
+  <button id="laneL" class="lanebtn" aria-label="Steer left">◀</button>
+  <button id="laneR" class="lanebtn" aria-label="Steer right">▶</button>
+</section>
+
+<aside id="panel" class="glass hidden" aria-live="polite"></aside>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card glass" id="modalCard"></div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
