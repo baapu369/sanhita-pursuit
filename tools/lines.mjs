@@ -18,6 +18,8 @@ const { AMICUS } = await import(pathToFileURL(path.resolve('js/data/amicus.js'))
 const am = AMICUS[ep] || [];
 const amJudge = ep === 'ep1' ? 'judge' : JUDGE[((m.BEATS || []).find(b => b.t === 'amicus') || {}).place || 'magCourt'];
 const extra = [];
+const { INTRO, INTRO_END } = await import(pathToFileURL(path.resolve('js/data/intro.js')).href);
+if (INTRO[ep]) { extra.push({ text: INTRO[ep].lead, who: 'meera' }); for (const it of INTRO[ep].items) extra.push({ text: it[2], who: 'meera' }); extra.push({ text: INTRO_END, who: 'meera' }); }
 const { BOSS, TAUNTS, WINS } = await import(pathToFileURL(path.resolve('js/data/boss.js')).href);
 const { RAID, RAID_REVIEW } = await import(pathToFileURL(path.resolve('js/data/raid.js')).href);
 const B = BOSS[ep];

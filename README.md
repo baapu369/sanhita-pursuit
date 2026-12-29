@@ -148,3 +148,17 @@ Each inspector card keeps its own scores and the films watched, in this browser.
   game's recordings play.
 - **Real models later**: GLB/FBX files from Sketchfab, Poly Pizza or Mixamo can replace the code-built cars, buildings
   and people. Keep each file small (under about 5 MB) and note the author for credits if the licence is CC-BY.
+
+## Round 7 (Dec 29, evening): back to recorded voices, pause holds its place, film-style talk
+
+- **Voices**: the game's recordings are the default again. "This device's Indian voice" stays in Settings → Voices.
+- **Pause** freezes a recorded line mid-word and carries on from there (the audio is suspended, not stopped).
+  Talk-bar text and the two-line bursts follow the game clock, so they wait too. Captions stay up until the voice ends.
+- **CrPC beside BNSS**: `js/data/crpcnotes.js` shows every line that names a BNSS section with the old CrPC number
+  beside it (old IPC or Evidence Act for the other codes). The voices speak it too, from `tools/crpc-say.json`.
+  Statute text read from the bare Act is left exactly as written. Add new lines there when a script names a section.
+- **Level intro**: `js/data/intro.js` lists each level's sections (BNSS, old CrPC, one line on what it does);
+  `js/intro.js` shows it at the start and Meera reads it.
+- **Film-style conversation**: `makeDirector` (engine.js) cuts the camera to whoever speaks, over alternating
+  shoulders; speakers gesture, judges nod, listeners turn. Courts and the city have it; the camera returns afterwards.
+- Films have ↻ Again too.

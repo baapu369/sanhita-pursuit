@@ -1,7 +1,7 @@
 // Episode 4: played by the episode kit from its script. © 2026 Aristotle. All rights reserved.
-import * as S from './script.js?v=4b6bab68';
-import { CLIPS } from '../data/voice-ep4.js?v=4b6bab68';
-import { episode } from '../epkit.js?v=4b6bab68';
+import * as S from './script.js?v=1afdcf5e';
+import { CLIPS } from '../data/voice-ep4.js?v=1afdcf5e';
+import { episode } from '../epkit.js?v=1afdcf5e';
 const M = episode(S, CLIPS);
 export const { EP, FILMS, DIARY, PARTS, stage, run } = M;
 export { CLIPS };

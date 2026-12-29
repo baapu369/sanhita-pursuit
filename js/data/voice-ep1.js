@@ -283,7 +283,7 @@ export const CLIPS = {
 "Level and fair. Now Kaagaz has run to the High Court to get the FIR quashed. Follow him to the High Court.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-4-a8d9307b.mp3",
+"audio/ep1/meera-4-853e634c.mp3",
 0.0,
 8.273
 ]
@@ -291,7 +291,7 @@ export const CLIPS = {
 "He will fire his arguments at you. Block each one with the exact law before it reaches you.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-4-a8d9307b.mp3",
+"audio/ep1/meera-4-853e634c.mp3",
 8.523,
 6.583
 ]
@@ -299,7 +299,7 @@ export const CLIPS = {
 "Go, go, go!": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-4-a8d9307b.mp3",
+"audio/ep1/meera-4-853e634c.mp3",
 15.356,
 1.148
 ]
@@ -307,7 +307,7 @@ export const CLIPS = {
 "Wrong lane! He is pulling away.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-4-a8d9307b.mp3",
+"audio/ep1/meera-4-853e634c.mp3",
 16.754,
 2.694
 ]
@@ -315,7 +315,7 @@ export const CLIPS = {
 "Right lane. Closing in!": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-4-a8d9307b.mp3",
+"audio/ep1/meera-4-853e634c.mp3",
 19.698,
 2.409
 ]
@@ -323,7 +323,7 @@ export const CLIPS = {
 "Case diary updated. Well done, Inspector.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-4-a8d9307b.mp3",
+"audio/ep1/meera-4-853e634c.mp3",
 22.357,
 3.671
 ]
@@ -331,7 +331,7 @@ export const CLIPS = {
 "Then rebuild it, piece by piece, in the exact words and the exact order of the bare Act. Some pieces are fakes he slipped in.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-4-a8d9307b.mp3",
+"audio/ep1/meera-4-853e634c.mp3",
 26.278,
 8.961
 ]
@@ -339,15 +339,63 @@ export const CLIPS = {
 "Section 528. Saving of inherent powers of High Court. Nothing in this Sanhita shall be deemed to limit or affect the inherent powers of the High Court to make such orders as may be necessary to give effect to any order under this Sanhita, or to prevent abuse of the process of any Court or otherwise to secure the ends of justice.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-4-a8d9307b.mp3",
+"audio/ep1/meera-4-853e634c.mp3",
 35.489,
-24.117
+25.814
+]
+},
+"Before we start, here are the sections this case turns on. Each BNSS section comes with its old CrPC number.": {
+"who": "meera",
+"a": [
+"audio/ep1/meera-4-853e634c.mp3",
+61.553,
+8.977
+]
+},
+"Section 173, old CrPC 154: recording the FIR, and writing to the Superintendent of Police when the station refuses.": {
+"who": "meera",
+"a": [
+"audio/ep1/meera-4-853e634c.mp3",
+70.78,
+10.608
+]
+},
+"Section 175(3), old CrPC 156(3): the Magistrate can order the police to investigate, now on an application backed by an affidavit.": {
+"who": "meera",
+"a": [
+"audio/ep1/meera-4-853e634c.mp3",
+81.638,
+11.114
+]
+},
+"Section 210, old CrPC 190: the three ways a Magistrate takes cognizance of an offence.": {
+"who": "meera",
+"a": [
+"audio/ep1/meera-5-9b4108eb.mp3",
+0.0,
+6.958
+]
+},
+"Section 528, old CrPC 482: the inherent powers of the High Court.": {
+"who": "meera",
+"a": [
+"audio/ep1/meera-5-9b4108eb.mp3",
+7.208,
+6.597
+]
+},
+"That is the map. Now let us catch Kaagaz.": {
+"who": "meera",
+"a": [
+"audio/ep1/meera-5-9b4108eb.mp3",
+14.054,
+3.664
 ]
 },
 "Paper never lies, madam. People do.": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0-e97df3fa.mp3",
+"audio/ep1/kaagaz-0-2de65b02.mp3",
 0.0,
 3.137
 ]
@@ -355,7 +403,7 @@ export const CLIPS = {
 "Catch me if your procedure can, Inspector. Every rule has a hole, and I know all of them.": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0-e97df3fa.mp3",
+"audio/ep1/kaagaz-0-2de65b02.mp3",
 3.387,
 6.017
 ]
@@ -363,7 +411,7 @@ export const CLIPS = {
 "Lovely lecture, madam. Now watch me use it against you.": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0-e97df3fa.mp3",
+"audio/ep1/kaagaz-0-2de65b02.mp3",
 9.654,
 4.105
 ]
@@ -371,7 +419,7 @@ export const CLIPS = {
 "Then I will be out of this city before your Inspector finds the car keys!": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0-e97df3fa.mp3",
+"audio/ep1/kaagaz-0-2de65b02.mp3",
 14.009,
 4.933
 ]
@@ -379,7 +427,7 @@ export const CLIPS = {
 "Arrest is the start, not the end, madam. In court I will find the weakest rung of the ladder.": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0-e97df3fa.mp3",
+"audio/ep1/kaagaz-0-2de65b02.mp3",
 19.192,
 6.548
 ]
@@ -387,7 +435,7 @@ export const CLIPS = {
 "No affidavit? Then no order! The BNSS demands one, Inspector.": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0-e97df3fa.mp3",
+"audio/ep1/kaagaz-0-2de65b02.mp3",
 25.99,
 5.868
 ]
@@ -395,7 +443,7 @@ export const CLIPS = {
 "Ha! Your Lordship heard that? The Inspector does not know the law!": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0-e97df3fa.mp3",
+"audio/ep1/kaagaz-0-2de65b02.mp3",
 32.108,
 4.745
 ]
@@ -403,7 +451,7 @@ export const CLIPS = {
 "Hmm. That was the exact word. Fine.": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0-e97df3fa.mp3",
+"audio/ep1/kaagaz-0-2de65b02.mp3",
 37.103,
 3.742
 ]
@@ -411,64 +459,64 @@ export const CLIPS = {
 "Section 528? I tore that page of the bare Act to pieces. Read it now, Inspector!": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0-e97df3fa.mp3",
+"audio/ep1/kaagaz-0-2de65b02.mp3",
 41.094,
-6.406
+8.404
 ]
 },
 "The police station refused your FIR? Then you have no remedy at all, Inspector. Ha!": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0-e97df3fa.mp3",
-47.751,
+"audio/ep1/kaagaz-0-2de65b02.mp3",
+49.748,
 6.891
 ]
 },
 "Fine, you wrote to the Superintendent. He ignored you too. Now you are stuck!": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0-e97df3fa.mp3",
-54.891,
+"audio/ep1/kaagaz-0-2de65b02.mp3",
+56.889,
 5.439
 ]
 },
 "And the High Court? No section gives it any power to stop my game!": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0-e97df3fa.mp3",
-60.58,
+"audio/ep1/kaagaz-0-2de65b02.mp3",
+62.578,
 4.627
 ]
 },
 "Argh! Blocked again.": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0-e97df3fa.mp3",
-65.457,
+"audio/ep1/kaagaz-0-2de65b02.mp3",
+67.455,
 1.963
 ]
 },
 "How do you know every section, Inspector?": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0-e97df3fa.mp3",
-67.67,
+"audio/ep1/kaagaz-0-2de65b02.mp3",
+69.667,
 2.747
 ]
 },
 "This is not over. I have one more trick!": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0-e97df3fa.mp3",
-70.667,
+"audio/ep1/kaagaz-0-2de65b02.mp3",
+72.665,
 3.338
 ]
 },
 "Ha! You froze. That one goes to me.": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0-e97df3fa.mp3",
-74.255,
+"audio/ep1/kaagaz-0-2de65b02.mp3",
+76.253,
 3.686
 ]
 },
@@ -507,7 +555,7 @@ export const CLIPS = {
 "The petition is dismissed. This FIR rests on forged securities and a real loss. There is no abuse of process to prevent.": {
 "who": "judge",
 "a": [
-"audio/ep1/judge-0-a415b6c8.mp3",
+"audio/ep1/judge-0-e41a156d.mp3",
 0.0,
 10.333
 ]
@@ -515,7 +563,7 @@ export const CLIPS = {
 "Before I decide, the Court will hear the amicus curiae, Mr. Anand Rao, Senior Advocate. Inspector, listen carefully.": {
 "who": "judge",
 "a": [
-"audio/ep1/judge-0-a415b6c8.mp3",
+"audio/ep1/judge-0-e41a156d.mp3",
 10.583,
 9.619
 ]
@@ -523,71 +571,71 @@ export const CLIPS = {
 "Why are you here? Go to the Magistrate. Under section 175(3) he can order the investigation and see that it is done properly.": {
 "who": "judge",
 "a": [
-"audio/ep1/judge-0-a415b6c8.mp3",
+"audio/ep1/judge-0-e41a156d.mp3",
 20.451,
-11.915
+14.429
 ]
 },
 "Before the accused addresses me himself, I will hear his counsel and the Public Prosecutor on the law.": {
 "who": "judge",
 "a": [
-"audio/ep1/judge-0-a415b6c8.mp3",
-32.616,
+"audio/ep1/judge-0-e41a156d.mp3",
+35.131,
 7.818
 ]
 },
 "Mr. Rao, one of Kaagaz's forged deposit receipts is from March 2024; the rest are from 2025, and the FIR was registered in 2025. Which law charges him, and which Code governs the investigation?": {
 "who": "judge",
 "a": [
-"audio/ep1/judge-0-a415b6c8.mp3",
-40.685,
+"audio/ep1/judge-0-e41a156d.mp3",
+43.199,
 19.873
 ]
 },
 "Mr. Rao, can this Court use its inherent power under section 528 where the Sanhita itself gives the petitioner a specific remedy?": {
 "who": "judge",
 "a": [
-"audio/ep1/judge-0-a415b6c8.mp3",
-60.808,
-11.488
+"audio/ep1/judge-0-e41a156d.mp3",
+63.322,
+14.064
 ]
 },
 "Objection sustained. The submission is rejected.": {
 "who": "judge",
 "a": [
-"audio/ep1/judge-0-a415b6c8.mp3",
-72.546,
+"audio/ep1/judge-0-e41a156d.mp3",
+77.636,
 4.326
 ]
 },
 "The submission is correct. It is accepted.": {
 "who": "judge",
 "a": [
-"audio/ep1/judge-0-a415b6c8.mp3",
-77.122,
+"audio/ep1/judge-0-e41a156d.mp3",
+82.212,
 4.04
 ]
 },
 "Objection overruled. The submission stands.": {
 "who": "judge",
 "a": [
-"audio/ep1/judge-0-a415b6c8.mp3",
-81.412,
+"audio/ep1/judge-0-e41a156d.mp3",
+86.502,
 4.075
 ]
 },
 "Inspector, the patience of this Court is running out.": {
 "who": "judge",
 "a": [
-"audio/ep1/judge-0-a415b6c8.mp3",
-85.737,
+"audio/ep1/judge-1-e8229ee1.mp3",
+0.0,
 3.958
 ]
 },
 "Quick drill before the chase, Inspector! Lawyers still quote the old CrPC numbers. Name each old number, then tell me what changed.": {
 "who": "vidhi",
 "a": [
-"audio/ep1/vidhi-0-9170adc7.mp3",
+"audio/ep1/vidhi-0-15e960a1.mp3",
 0.0,
 9.577
 ]
@@ -595,7 +643,7 @@ export const CLIPS = {
 "Hello, Inspector. I am Vidhi, your tutor. Before the High Court hears the lawyers, let us read section 528 beside the old section 482.": {
 "who": "vidhi",
 "a": [
-"audio/ep1/vidhi-0-9170adc7.mp3",
+"audio/ep1/vidhi-0-15e960a1.mp3",
 9.827,
 11.333
 ]
@@ -603,7 +651,7 @@ export const CLIPS = {
 "The body is the same. \"Code\" became \"Sanhita\". And the heading in the official copy of the old Code says power, in the singular. The BNSS says powers.": {
 "who": "vidhi",
 "a": [
-"audio/ep1/vidhi-0-9170adc7.mp3",
+"audio/ep1/vidhi-0-15e960a1.mp3",
 21.41,
 11.603
 ]
@@ -611,33 +659,33 @@ export const CLIPS = {
 "Open the book at section 528 and find the changed words.": {
 "who": "vidhi",
 "a": [
-"audio/ep1/vidhi-0-9170adc7.mp3",
+"audio/ep1/vidhi-0-15e960a1.mp3",
 33.263,
-4.781
+7.003
 ]
 },
 "Section 175(3) is where Sakiri Vasu meets the BNSS. The Magistrate can still order an investigation, but now on an application supported by an affidavit made under section 173(4), after any inquiry he thinks necessary, and after hearing the police officer.": {
 "who": "vidhi",
 "a": [
-"audio/ep1/vidhi-0-9170adc7.mp3",
-38.294,
-20.632
+"audio/ep1/vidhi-0-15e960a1.mp3",
+40.516,
+25.621
 ]
 },
 "He has incidental and ancillary powers to see that the investigation is proper. That is not inherent power. Inherent power belongs only to the High Court.": {
 "who": "vidhi",
 "a": [
-"audio/ep1/vidhi-0-9170adc7.mp3",
-59.176,
+"audio/ep1/vidhi-0-15e960a1.mp3",
+66.387,
 11.579
 ]
 },
 "Open the book at section 175(3). The highlighted words are all new.": {
 "who": "vidhi",
 "a": [
-"audio/ep1/vidhi-0-9170adc7.mp3",
-71.005,
-5.957
+"audio/ep1/vidhi-0-15e960a1.mp3",
+78.216,
+8.59
 ]
 },
 "Forged FDs? That is the bank's internal matter. Settle it with your borrower. No FIR.": {
@@ -659,48 +707,48 @@ export const CLIPS = {
 "My Lord, this petition is under section 482 of the Code of Criminal Procedure, which gives this Court power to quash.": {
 "who": "def",
 "a": [
-"audio/ep1/def-0-c468f513.mp3",
+"audio/ep1/def-0-b4d6768b.mp3",
 0.0,
-8.39
+10.771
 ]
 },
 "This Court's inherent power may be used to prevent abuse of the process of any Court.": {
 "who": "def",
 "a": [
-"audio/ep1/def-0-c468f513.mp3",
-8.64,
+"audio/ep1/def-0-b4d6768b.mp3",
+11.021,
 5.771
 ]
 },
 "The Magistrate who ordered the investigation under section 175(3) can also use inherent power. He can deal with this himself.": {
 "who": "pp",
 "a": [
-"audio/ep1/pp-0-e24c35df.mp3",
+"audio/ep1/pp-0-1d68328d.mp3",
 0.0,
-8.882
+11.213
 ]
 },
 "Under section 156(3) the Magistrate could order investigation on a plain application. No affidavit is needed now either.": {
 "who": "pp",
 "a": [
-"audio/ep1/pp-0-e24c35df.mp3",
-9.132,
+"audio/ep1/pp-0-1d68328d.mp3",
+11.463,
 8.089
 ]
 },
 "Objection, My Lord! That is not what the section says.": {
 "who": "pp",
 "a": [
-"audio/ep1/pp-0-e24c35df.mp3",
-17.471,
+"audio/ep1/pp-0-1d68328d.mp3",
+19.802,
 3.63
 ]
 },
 "I stand corrected, My Lord.": {
 "who": "pp",
 "a": [
-"audio/ep1/pp-0-e24c35df.mp3",
-21.351,
+"audio/ep1/pp-0-1d68328d.mp3",
+23.681,
 2.044
 ]
 },

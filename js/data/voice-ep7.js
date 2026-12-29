@@ -3,7 +3,7 @@ export const CLIPS = {
 "The trial for Ravi Sawant's death has begun in the Court of Session. Pakya, Munna's man, is in the dock. Ravi told the police who pushed him. Ten days later he died.": {
 "who": "meera",
 "a": [
-"audio/ep7/meera-0-1ce79e32.mp3",
+"audio/ep7/meera-0-3c57926e.mp3",
 0.0,
 11.946
 ]
@@ -11,7 +11,7 @@ export const CLIPS = {
 "Today the defence will attack every FIR in this case. When was it lodged? Who made it? What can it prove? Kaagaz is watching from the gallery, out on interim bail.": {
 "who": "meera",
 "a": [
-"audio/ep7/meera-0-1ce79e32.mp3",
+"audio/ep7/meera-0-3c57926e.mp3",
 12.196,
 12.591
 ]
@@ -19,7 +19,7 @@ export const CLIPS = {
 "An FIR is not usually substantive evidence. It is used to corroborate or contradict the person who gave it. Only in a few situations does it prove its own contents.": {
 "who": "meera",
 "a": [
-"audio/ep7/meera-0-1ce79e32.mp3",
+"audio/ep7/meera-0-3c57926e.mp3",
 25.037,
 12.444
 ]
@@ -27,7 +27,7 @@ export const CLIPS = {
 "Kaagaz, the High Court has quashed your false FIR against me, and your interim bail is cancelled for running. Seven levels, and every hole you found was closed by the exact words of the law.": {
 "who": "meera",
 "a": [
-"audio/ep7/meera-0-1ce79e32.mp3",
+"audio/ep7/meera-0-3c57926e.mp3",
 37.731,
 12.909
 ]
@@ -35,7 +35,7 @@ export const CLIPS = {
 "Then we will learn them one class at a time. The tracker is waiting.": {
 "who": "meera",
 "a": [
-"audio/ep7/meera-0-1ce79e32.mp3",
+"audio/ep7/meera-0-3c57926e.mp3",
 50.891,
 4.994
 ]
@@ -43,7 +43,7 @@ export const CLIPS = {
 "Kaagaz is in cuffs again. Same rule as before: twenty-four hours to a Magistrate, and the whole city's traffic in between.": {
 "who": "meera",
 "a": [
-"audio/ep7/meera-0-1ce79e32.mp3",
+"audio/ep7/meera-0-3c57926e.mp3",
 56.135,
 8.644
 ]
@@ -51,31 +51,31 @@ export const CLIPS = {
 "Produced in time. Section 58 is satisfied, and the Magistrate can now decide on custody under section 187.": {
 "who": "meera",
 "a": [
-"audio/ep7/meera-0-1ce79e32.mp3",
+"audio/ep7/meera-0-3c57926e.mp3",
 65.029,
-9.327
+13.868
 ]
 },
 "So he had to be released. We arrested him again on a warrant, but the defence will remember this.": {
 "who": "meera",
 "a": [
-"audio/ep7/meera-0-1ce79e32.mp3",
-74.606,
+"audio/ep7/meera-0-3c57926e.mp3",
+79.147,
 6.95
 ]
 },
 "Kaagaz has filed an FIR against me, saying I took a bribe. It is a counterblast. Walk to the High Court.": {
 "who": "meera",
 "a": [
-"audio/ep7/meera-0-1ce79e32.mp3",
-81.806,
+"audio/ep7/meera-0-3c57926e.mp3",
+86.347,
 8.498
 ]
 },
 "Kaagaz has jumped bail and is on the sea link one last time. Every gate is a question. Bring him in.": {
 "who": "meera",
 "a": [
-"audio/ep7/meera-1-148a4ee6.mp3",
+"audio/ep7/meera-1-e95b4961.mp3",
 0.0,
 7.362
 ]
@@ -83,7 +83,7 @@ export const CLIPS = {
 "Right lane. Nearly there.": {
 "who": "meera",
 "a": [
-"audio/ep7/meera-1-148a4ee6.mp3",
+"audio/ep7/meera-1-e95b4961.mp3",
 7.612,
 2.464
 ]
@@ -91,23 +91,79 @@ export const CLIPS = {
 "Wrong lane. He is slipping away.": {
 "who": "meera",
 "a": [
-"audio/ep7/meera-1-148a4ee6.mp3",
+"audio/ep7/meera-1-e95b4961.mp3",
 10.326,
 2.764
+]
+},
+"This is Kaagaz's trial. It brings back sections from earlier levels, with their old CrPC numbers.": {
+"who": "meera",
+"a": [
+"audio/ep7/meera-1-e95b4961.mp3",
+13.34,
+7.55
+]
+},
+"Sections 58 and 187, old CrPC 57 and 167: twenty-four hours to a Magistrate, then custody only on his order.": {
+"who": "meera",
+"a": [
+"audio/ep7/meera-1-e95b4961.mp3",
+21.14,
+11.218
+]
+},
+"Section 173, old CrPC 154: the FIR.": {
+"who": "meera",
+"a": [
+"audio/ep7/meera-1-e95b4961.mp3",
+32.608,
+5.377
+]
+},
+"Section 181, old CrPC 162: statements to the police.": {
+"who": "meera",
+"a": [
+"audio/ep7/meera-1-e95b4961.mp3",
+38.235,
+5.633
+]
+},
+"Sections 103, 105 and 185, old CrPC 100 and 165: the search, its witnesses and its recording.": {
+"who": "meera",
+"a": [
+"audio/ep7/meera-1-e95b4961.mp3",
+44.118,
+9.819
+]
+},
+"Section 528, old CrPC 482: the inherent powers of the High Court.": {
+"who": "meera",
+"a": [
+"audio/ep7/meera-1-e95b4961.mp3",
+54.186,
+6.597
+]
+},
+"That is the map. Now let us catch Kaagaz.": {
+"who": "meera",
+"a": [
+"audio/ep7/meera-1-e95b4961.mp3",
+61.033,
+3.664
 ]
 },
 "The defence wants to attack our search of Shree Printers. You haven't run that search yet: it is in Level 5.": {
 "who": "meera",
 "a": [
-"audio/ep7/meera-1-148a4ee6.mp3",
-13.34,
+"audio/ep7/meera-1-e95b4961.mp3",
+64.947,
 7.535
 ]
 },
 "There are still five hundred sections left, Inspector.": {
 "who": "kaagaz",
 "a": [
-"audio/ep7/kaagaz-0-0071d663.mp3",
+"audio/ep7/kaagaz-0-54934636.mp3",
 0.0,
 3.555
 ]
@@ -115,7 +171,7 @@ export const CLIPS = {
 "Drive fast, Inspector. Every red light is my friend.": {
 "who": "kaagaz",
 "a": [
-"audio/ep7/kaagaz-0-0071d663.mp3",
+"audio/ep7/kaagaz-0-54934636.mp3",
 3.805,
 4.004
 ]
@@ -123,7 +179,7 @@ export const CLIPS = {
 "Twenty-four hours are up! Open the lock-up, Inspector. Goodbye!": {
 "who": "kaagaz",
 "a": [
-"audio/ep7/kaagaz-0-0071d663.mp3",
+"audio/ep7/kaagaz-0-54934636.mp3",
 8.06,
 4.842
 ]
@@ -131,71 +187,71 @@ export const CLIPS = {
 "Police statements are worth zero, my lawyer says. And section 181 agrees, now that I have torn it.": {
 "who": "kaagaz",
 "a": [
-"audio/ep7/kaagaz-0-0071d663.mp3",
+"audio/ep7/kaagaz-0-54934636.mp3",
 13.152,
-7.33
+9.84
 ]
 },
 "My statement to the police? Zero value! Nobody can ever use it in court!": {
 "who": "kaagaz",
 "a": [
-"audio/ep7/kaagaz-0-0071d663.mp3",
-20.732,
+"audio/ep7/kaagaz-0-54934636.mp3",
+23.243,
 5.574
 ]
 },
 "Ravi is dead. His FIR is a piece of paper. You cannot read it against me!": {
 "who": "kaagaz",
 "a": [
-"audio/ep7/kaagaz-0-0071d663.mp3",
-26.556,
+"audio/ep7/kaagaz-0-54934636.mp3",
+29.067,
 6.063
 ]
 },
 "The FIR can never support anyone's evidence. It is not substantive!": {
 "who": "kaagaz",
 "a": [
-"audio/ep7/kaagaz-0-0071d663.mp3",
-32.869,
+"audio/ep7/kaagaz-0-54934636.mp3",
+35.38,
 5.371
 ]
 },
 "Argh! Blocked again.": {
 "who": "kaagaz",
 "a": [
-"audio/ep7/kaagaz-0-0071d663.mp3",
-38.49,
+"audio/ep7/kaagaz-0-54934636.mp3",
+41.001,
 1.963
 ]
 },
 "How do you know every section, Inspector?": {
 "who": "kaagaz",
 "a": [
-"audio/ep7/kaagaz-0-0071d663.mp3",
-40.703,
+"audio/ep7/kaagaz-0-54934636.mp3",
+43.214,
 2.747
 ]
 },
 "This is not over. I have one more trick!": {
 "who": "kaagaz",
 "a": [
-"audio/ep7/kaagaz-0-0071d663.mp3",
-43.7,
+"audio/ep7/kaagaz-0-54934636.mp3",
+46.211,
 3.338
 ]
 },
 "Ha! You froze. That one goes to me.": {
 "who": "kaagaz",
 "a": [
-"audio/ep7/kaagaz-0-0071d663.mp3",
-47.288,
+"audio/ep7/kaagaz-0-54934636.mp3",
+49.799,
 3.686
 ]
 },
 "Section 58 of the BNSS, old section 57 of the CrPC. A person arrested without a warrant cannot be detained for more than twenty-four hours, not counting the journey to the Magistrate, unless a Magistrate orders it under section 187. Article 22(2) of the Constitution says the same. Miss it, and the detention becomes illegal.": {
 "who": "vidhi",
 "a": [
-"audio/ep7/vidhi-0-65998400.mp3",
+"audio/ep7/vidhi-0-c356f1b4.mp3",
 0.0,
 27.139
 ]
@@ -203,7 +259,7 @@ export const CLIPS = {
 "Quick drill before the chase, Inspector! Lawyers still quote the old CrPC numbers. Name each old number, then tell me what changed.": {
 "who": "vidhi",
 "a": [
-"audio/ep7/vidhi-0-65998400.mp3",
+"audio/ep7/vidhi-0-c356f1b4.mp3",
 27.389,
 9.577
 ]
@@ -211,64 +267,64 @@ export const CLIPS = {
 "The proviso to section 181(1). When any witness is called for the prosecution, any part of his statement to the police, if duly proved, may be used by the accused, and with the permission of the Court, by the prosecution, to contradict such witness in the manner provided by section 148 of the Bharatiya Sakshya Adhiniyam, 2023.": {
 "who": "vidhi",
 "a": [
-"audio/ep7/vidhi-0-65998400.mp3",
+"audio/ep7/vidhi-0-c356f1b4.mp3",
 37.216,
-23.938
+26.558
 ]
 },
 "Hello, Inspector. An FIR is usually not substantive evidence. Its ordinary use is procedural. If the informant says the same thing at the trial, the FIR corroborates him. If he says something different, it contradicts him.": {
 "who": "vidhi",
 "a": [
-"audio/ep7/vidhi-0-65998400.mp3",
-61.404,
+"audio/ep7/vidhi-0-c356f1b4.mp3",
+64.024,
 16.717
 ]
 },
 "Statements made to the police during the investigation are different. Under section 181 they cannot be used for any purpose, except that the accused, and the prosecution with the Court's permission, may use them to contradict a witness. Your teacher said they have zero value. The proviso is worth remembering.": {
 "who": "vidhi",
 "a": [
-"audio/ep7/vidhi-0-65998400.mp3",
-78.37,
-21.784
+"audio/ep7/vidhi-0-c356f1b4.mp3",
+80.991,
+24.279
 ]
 },
 "Open the book at section 181 and read the proviso. Notice the new reference to the Bharatiya Sakshya Adhiniyam.": {
 "who": "vidhi",
 "a": [
-"audio/ep7/vidhi-1-215362a4.mp3",
+"audio/ep7/vidhi-1-43910faa.mp3",
 0.0,
-8.528
+10.886
 ]
 },
 "Three situations make an FIR substantive. A dying declaration, when the informant dies. An admission, when the accused himself lodged it and admitted a fact. And a discovery statement, when the information from an accused in custody leads to a fact being found.": {
 "who": "vidhi",
 "a": [
-"audio/ep7/vidhi-1-215362a4.mp3",
-8.778,
+"audio/ep7/vidhi-1-43910faa.mp3",
+11.136,
 19.212
 ]
 },
 "Delay in lodging an FIR matters at the trial. If it is explained well, it does no harm. If not, the evidence loses weight. In sexual offences, the Supreme Court in Gurmit Singh said delay is common and not by itself fatal.": {
 "who": "vidhi",
 "a": [
-"audio/ep7/vidhi-1-215362a4.mp3",
-28.24,
+"audio/ep7/vidhi-1-43910faa.mp3",
+30.597,
 16.573
 ]
 },
 "Police often hesitate to register FIRs, sometimes to keep their crime figures low. Lalita Kumari settled it: if the information discloses a cognizable offence, registration is mandatory. And a false FIR can be quashed by the High Court under section 528.": {
 "who": "vidhi",
 "a": [
-"audio/ep7/vidhi-1-215362a4.mp3",
-45.063,
-19.824
+"audio/ep7/vidhi-1-43910faa.mp3",
+47.42,
+22.156
 ]
 },
 "An illegal search does not throw out what was seized. In Radhakishan against the State of U.P., the Supreme Court said the Court may then examine the evidence about the seizure carefully. That is what happened here: our recovery lost weight.": {
 "who": "vidhi",
 "a": [
-"audio/ep7/vidhi-1-215362a4.mp3",
-65.137,
+"audio/ep7/vidhi-1-43910faa.mp3",
+69.826,
 16.044
 ]
 },
@@ -387,7 +443,7 @@ export const CLIPS = {
 "An FIR is only a report to the police. It can never prove what is said in it. Ravi Sawant's FIR must be ignored.": {
 "who": "def",
 "a": [
-"audio/ep7/def-0-b7fe0725.mp3",
+"audio/ep7/def-0-9df64964.mp3",
 0.0,
 8.915
 ]
@@ -395,7 +451,7 @@ export const CLIPS = {
 "Mr Deshmukh lodged his FIR nine days late. A late FIR is fatal. His whole evidence must be thrown out.": {
 "who": "def",
 "a": [
-"audio/ep7/def-0-b7fe0725.mp3",
+"audio/ep7/def-0-9df64964.mp3",
 9.165,
 8.434
 ]
@@ -403,7 +459,7 @@ export const CLIPS = {
 "The FIR was written down by the police, not by the witness. So it cannot be used to show that he changed his story.": {
 "who": "def",
 "a": [
-"audio/ep7/def-0-b7fe0725.mp3",
+"audio/ep7/def-0-9df64964.mp3",
 17.85,
 8.522
 ]
@@ -411,7 +467,7 @@ export const CLIPS = {
 "My client's FIR against the officer must run its course. No court can stop an FIR before trial.": {
 "who": "def",
 "a": [
-"audio/ep7/def-0-b7fe0725.mp3",
+"audio/ep7/def-0-9df64964.mp3",
 26.622,
 7.662
 ]
@@ -419,7 +475,7 @@ export const CLIPS = {
 "The SHO first held back the complaint for a week to check whether it was true. That was his duty.": {
 "who": "def",
 "a": [
-"audio/ep7/def-0-b7fe0725.mp3",
+"audio/ep7/def-0-9df64964.mp3",
 34.534,
 6.991
 ]
@@ -427,41 +483,41 @@ export const CLIPS = {
 "My Lord, the Inspector searched without a warrant and never wrote the grounds of his belief in the case diary, as section 185 requires.": {
 "who": "def",
 "a": [
-"audio/ep7/def-0-b7fe0725.mp3",
+"audio/ep7/def-0-9df64964.mp3",
 41.774,
-9.835
+12.728
 ]
 },
 "My Lord, the so-called witnesses were the accused's own people and a constable. Not two independent and respectable inhabitants of the locality, as section 103(4) requires!": {
 "who": "def",
 "a": [
-"audio/ep7/def-0-b7fe0725.mp3",
-51.859,
-12.089
+"audio/ep7/def-0-9df64964.mp3",
+54.753,
+14.487
 ]
 },
 "There is no audio-video recording of this search, which section 105 now makes compulsory. Who knows what was planted in that shop?": {
 "who": "def",
 "a": [
-"audio/ep7/def-0-b7fe0725.mp3",
-64.198,
-9.45
+"audio/ep7/def-0-9df64964.mp3",
+69.489,
+10.111
 ]
 },
 "And no list of the things seized was signed by witnesses at the spot. The list was written later, at the police station!": {
 "who": "def",
 "a": [
-"audio/ep7/def-0-b7fe0725.mp3",
-73.898,
+"audio/ep7/def-0-9df64964.mp3",
+79.851,
 7.604
 ]
 },
 "And the occupant of the shop was not even allowed to watch, though section 103(6) says he shall be permitted to attend.": {
 "who": "def",
 "a": [
-"audio/ep7/def-0-b7fe0725.mp3",
-81.753,
-8.637
+"audio/ep7/def-0-9df64964.mp3",
+87.705,
+11.159
 ]
 },
 "My Lord, I have looked for a flaw in this search, and I must admit I found none.": {
@@ -523,16 +579,16 @@ export const CLIPS = {
 "No, My Lord. An FIR is not substantive evidence. It may be used to corroborate its maker under section 160, or to contradict him under section 148, of the Bharatiya Sakshya Adhiniyam. But where the maker has died, and the FIR states the cause of his death, it may be admitted as a dying declaration under section 26(a).": {
 "who": "amicus",
 "a": [
-"audio/ep7/amicus-0-4856c6e6.mp3",
+"audio/ep7/amicus-0-2a9cccec.mp3",
 0.0,
-26.99
+32.494
 ]
 },
 "Not by itself, My Lord. In Ramdas against the State of Maharashtra, 2006, the Supreme Court said an unexplained delay may make the Court suspicious, and the prosecution should explain it. A delay that is properly explained does not hurt the case.": {
 "who": "amicus",
 "a": [
-"audio/ep7/amicus-0-4856c6e6.mp3",
-27.24,
+"audio/ep7/amicus-0-2a9cccec.mp3",
+32.744,
 19.003
 ]
 }

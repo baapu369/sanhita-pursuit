@@ -1,10 +1,10 @@
 // The objection duel: the accused fires an argument (a glowing scroll) across the courtroom. Block it with the
 // exact law before it reaches you. Wrong or late blocks let it hit, and the accused's escape meter rises.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, glow, textPlane, tween, flyCam } from '../engine.js?v=4b6bab68';
-import E from '../engine.js?v=4b6bab68';
-import { sfx, fx, say } from '../audio.js?v=4b6bab68';
-import { choose, reveal } from './choice.js?v=4b6bab68';
+import { THREE, glow, textPlane, tween, flyCam } from '../engine.js?v=1afdcf5e';
+import E from '../engine.js?v=1afdcf5e';
+import { sfx, fx, say } from '../audio.js?v=1afdcf5e';
+import { choose, reveal } from './choice.js?v=1afdcf5e';
 
 function wrap(s, n = 30) { const out = []; let line = ''; for (const w of s.split(' ')) { if ((line + ' ' + w).trim().length > n) { out.push(line.trim()); line = w; } else line += ' ' + w; } if (line.trim()) out.push(line.trim()); return out.join('\n'); }
 

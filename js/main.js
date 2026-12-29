@@ -1,15 +1,16 @@
 // Sanhita Pursuit — title, inspectors, case board, settings, film library, results.
 // © 2026 Aristotle. All rights reserved.
-import { init, setScene, flyCam, clearTweens, setPaused, untilResumed, setGfx } from './engine.js?v=4b6bab68';
-import E from './engine.js?v=4b6bab68';
-import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic, clipDur, voiceInfo } from './audio.js?v=4b6bab68';
-import { PAIRS, OFFENCES } from './data/sections.js?v=4b6bab68';
-import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js?v=4b6bab68';
-import { setEp, setTopic, topicPairs, teacherHTML, teacherForPair, TOPIC } from './topic.js?v=4b6bab68';
-import { buildCity } from './world/city.js?v=4b6bab68';
-import { playFilm } from './film.js?v=4b6bab68';
-import { EPISODES } from './data/episodes.js?v=4b6bab68';
-import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js?v=4b6bab68';
+import { init, setScene, flyCam, clearTweens, setPaused, untilResumed, setGfx, gameNow, camExact } from './engine.js?v=1afdcf5e';
+import E from './engine.js?v=1afdcf5e';
+import { shown } from './data/crpcnotes.js?v=1afdcf5e';
+import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic, resumeAudio, clipDur, voiceInfo } from './audio.js?v=1afdcf5e';
+import { PAIRS, OFFENCES } from './data/sections.js?v=1afdcf5e';
+import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js?v=1afdcf5e';
+import { setEp, setTopic, topicPairs, teacherHTML, teacherForPair, TOPIC } from './topic.js?v=1afdcf5e';
+import { buildCity } from './world/city.js?v=1afdcf5e';
+import { playFilm } from './film.js?v=1afdcf5e';
+import { EPISODES } from './data/episodes.js?v=1afdcf5e';
+import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js?v=1afdcf5e';
 
 const KEY = 'sanhita-pursuit-v1';
 let S = load();
@@ -17,6 +18,7 @@ function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } 
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } }
 if (!S) S = { players: [], cur: -1, mode: 'learn', settings: {} };
 Object.assign(settings, S.settings || {});
+if (settings.voiceSrc !== 'device') settings.voiceSrc = 'recorded';
 const me = () => S.players[S.cur];
 
 // ---------- 3D background for menus ----------
@@ -86,7 +88,7 @@ function openSettings(push = false) {
   const c = modal(`<h2>Voice, sound, text and graphics</h2>
     <div class="setrow"><span>Text size</span><div class="seg" id="sTs"><button data-v="normal">Normal</button><button data-v="large">Large</button><button data-v="xl">Extra large</button></div></div>
     <div class="setrow"><span>Graphics</span><div class="seg" id="sGfx"><button data-v="fast">Fast</button><button data-v="normal">Normal</button><button data-v="best">Best</button></div></div>
-    <div class="setrow"><span>Voices</span><div class="seg" id="sSrc"><button data-v="auto">Indian voice of this device</button><button data-v="recorded">Game recordings</button></div></div>
+    <div class="setrow"><span>Voices</span><div class="seg" id="sSrc"><button data-v="recorded">Game recordings</button><button data-v="device">This device's Indian voice</button></div></div>
     <p class="muted small" id="sSrcInfo"></p>
     <div class="setrow"><span>Character voices</span><div class="seg" id="sNar"><button data-v="1">On</button><button data-v="0">Off (captions only)</button></div></div>
     <div class="setrow"><span>Voice speed</span><input type="range" id="sRate" min="0.9" max="1.1" step="0.05" value="${settings.rate}"></div>
@@ -97,7 +99,7 @@ function openSettings(push = false) {
   const paintTs = () => ts.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (settings.textSize || 'large')));
   paintTs(); ts.onclick = e => { const b = e.target.closest('button'); if (!b) return; settings.textSize = b.dataset.v; applyText(); paintTs(); persist(); };
   const src = c.querySelector('#sSrc'), srcInfo = c.querySelector('#sSrcInfo');
-  const paintSrc = () => { src.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (settings.voiceSrc === 'recorded' ? 'recorded' : 'auto'))); srcInfo.textContent = voiceInfo().text; };
+  const paintSrc = () => { src.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (settings.voiceSrc === 'device' ? 'device' : 'recorded'))); srcInfo.textContent = voiceInfo().text; };
   paintSrc(); setTimeout(paintSrc, 600);
   src.onclick = e => { const b = e.target.closest('button'); if (!b) return; settings.voiceSrc = b.dataset.v; paintSrc(); persist(); };
   const gx = c.querySelector('#sGfx');
@@ -113,7 +115,7 @@ function openSettings(push = false) {
   c.querySelector('#sTest').onclick = () => { unlockAudio(); say('Then we answer every hole with the exact words of the law. In this case, every word matters.', { who: 'meera', force: true }); };
   c.querySelector('#sDone').onclick = () => { stop(); closeModal(); };
 }
-function persist() { S.settings = { narrate: settings.narrate, rate: settings.rate, music: settings.music, sfx: settings.sfx, textSize: settings.textSize || 'large', voiceSrc: settings.voiceSrc || 'auto' }; save(); }
+function persist() { S.settings = { narrate: settings.narrate, rate: settings.rate, music: settings.music, sfx: settings.sfx, textSize: settings.textSize || 'large', voiceSrc: settings.voiceSrc === 'device' ? 'device' : 'recorded' }; save(); }
 
 // ---------- dialogue bar ----------
 // Long lines are shown two lines at a time: sentences grouped into short bursts, timed to the voice.
@@ -126,28 +128,37 @@ function bursts(t) {
 }
 let burstT = [];
 function showBursts(l) {
-  burstT.forEach(clearTimeout); burstT = [];
-  const parts = bursts(l.text), el = $('#talkText');
+  burstT.forEach(b => (b && b.iv ? clearInterval(b.iv) : clearTimeout(b))); burstT = [];
+  const parts = bursts(shown(l.text)), el = $('#talkText');
   const paint = (i) => { el.textContent = parts[i]; el.dataset.burst = parts.length > 1 ? `${i + 1}/${parts.length}` : ''; };
   paint(0);
   if (parts.length < 2) return;
   const dur = (clipDur(l.text, l.who) || l.text.split(' ').length * 0.38) * 1000;
-  const total = parts.reduce((a, p) => a + p.length, 0); let acc = parts[0].length;
-  for (let i = 1; i < parts.length; i++) { burstT.push(setTimeout(() => paint(i), dur * acc / total)); acc += parts[i].length; }
+  const total = parts.reduce((a, p) => a + p.length, 0);
+  const at = []; let acc = 0; for (const p of parts) { at.push(dur * acc / total); acc += p.length; }
+  const t0 = gameNow(); let cur = 0;
+  const iv = setInterval(() => { const e = gameNow() - t0; let k = cur; while (k + 1 < parts.length && e >= at[k + 1]) k++; if (k !== cur) { cur = k; paint(k); } if (cur >= parts.length - 1) clearInterval(iv); }, 100);
+  burstT.push({ iv });
 }
 let talkToken = 0;
 // Listen again: the ↻ button (or R) replays the line on screen; ◀ (or B) goes back one line and plays on from there.
 let talkCtl = null;
-function talk(lines) {
+function talk(lines, opts = {}) {
   const my = ++talkToken;
   const bar = $('#talk');
+  // film-style: the camera cuts to each speaker; after the talk it goes back to where the scene had it
+  const sc = E.current, D = !opts.still && sc && sc.direct && lines.length ? sc.direct : null;
+  const saved = D ? [E.camera.position.toArray(), E.camera.userData.look.toArray()] : null;
   return (async () => {
     let i = 0;
+    try {
     while (i < lines.length) {
       if (my !== talkToken) return;
       const l = lines[i];
+      if (opts.onLine) opts.onLine(i);
+      if (D && E.current === sc) D(l.who, l.text);
       const c = CAST[l.who] || CAST.meera;
-      $('#talkWho').textContent = c.name; $('#talkWho').style.color = c.color; $('#talkText').textContent = l.text;
+      $('#talkWho').textContent = c.name; $('#talkWho').style.color = c.color; $('#talkText').textContent = shown(l.text);
       $('#talkNext').classList.remove('hidden');
       $('#talkBack').classList.toggle('hidden', i === 0);
       const tb = $('#talkTeach'); const teach = /teacher|the class (said|put|called|mentioned|stressed|gave|on)|your class/i.test(l.text);
@@ -158,7 +169,11 @@ function talk(lines) {
         let done = false, rep = 0;
         const fin = (v = 1) => { if (!done) { done = true; talkCtl = null; res(v); } };
         $('#talkNext').onclick = () => { sfx.click(); stop(); fin(1); };
-        const speak = () => { const r = ++rep, ep0 = E.pauseEpoch; showBursts(l); say(l.text, { who: l.who }).then(() => { if (done || r !== rep) return; if (E.pauseEpoch !== ep0 || E.paused) untilResumed().then(() => { if (r === rep) speak(); }); else setTimeout(() => { if (r === rep) fin(1); }, 500); }); };
+        const speak = () => { const r = ++rep, ep0 = E.pauseEpoch; showBursts(l); say(l.text, { who: l.who }).then((ok) => {
+          if (done || r !== rep) return;
+          if (E.paused) { untilResumed().then(() => { if (r !== rep || done) return; if (ok) setTimeout(() => { if (r === rep) fin(1); }, 500); else speak(); }); return; }
+          if (!ok && E.pauseEpoch !== ep0) { speak(); return; }
+          setTimeout(() => { if (r === rep) fin(1); }, 500); }); };
         talkCtl = { again: () => { if (done) return; stop(); speak(); }, back: () => { if (done || i === 0) return; stop(); fin(-1); } };
         $('#talkAgain').onclick = () => { sfx.click(); talkCtl && talkCtl.again(); };
         $('#talkBack').onclick = () => { sfx.click(); talkCtl && talkCtl.back(); };
@@ -166,19 +181,23 @@ function talk(lines) {
       i = Math.max(0, i + step);
     }
     if (my === talkToken) bar.classList.add('hidden');
+    } finally { if (D && E.current === sc) { D(null); camExact(saved[0], saved[1], 0.6); } }
   })();
 }
 let capT = null;
-function caption(l) {
+function caption(l, voice) {
   const my = ++talkToken;
   const c = CAST[l.who] || CAST.meera;
-  burstT.forEach(clearTimeout); burstT = [];
-  $('#talkWho').textContent = c.name; $('#talkWho').style.color = c.color; $('#talkText').textContent = l.text; $('#talkText').dataset.burst = '';
+  burstT.forEach(b => (b && b.iv ? clearInterval(b.iv) : clearTimeout(b))); burstT = [];
+  $('#talkWho').textContent = c.name; $('#talkWho').style.color = c.color; $('#talkText').textContent = shown(l.text); $('#talkText').dataset.burst = '';
   $('#talkNext').classList.add('hidden'); $('#talkBack').classList.add('hidden');
   talkCtl = { again: () => { stop(); say(l.text, { who: l.who }); }, back: () => {} };
   $('#talkAgain').onclick = () => { sfx.click(); talkCtl.again(); };
   $('#talk').classList.remove('hidden');
-  clearTimeout(capT); capT = setTimeout(() => { if (my === talkToken) $('#talk').classList.add('hidden'); }, Math.max(4000, l.text.split(' ').length * 420));
+  clearTimeout(capT);
+  const hide = () => { if (my === talkToken) $('#talk').classList.add('hidden'); };
+  if (voice && voice.then) voice.then(() => { if (E.paused) untilResumed().then(() => { capT = setTimeout(hide, 1200); }); else capT = setTimeout(hide, 1200); });
+  else capT = setTimeout(hide, Math.max(4000, l.text.split(' ').length * 420));
 }
 
 // ---------- playing an episode ----------
@@ -202,7 +221,7 @@ async function startEpisode(ep) {
     escape: (n) => { esc2 = Math.min(100, esc2 + n); setEsc(); },
     record: (cat, ok) => { const r = tally[cat] ||= { ok: 0, n: 0 }; r.n++; if (ok) r.ok++; },
     toast: (t) => toast(t, 4200),
-    caption, talk,
+    caption, talk, endTalk: () => { talkToken++; talkCtl = null; stop(); $('#talk').classList.add('hidden'); },
     filmSeen: (k) => { p.films ||= {}; p.films[ep.id + ':' + k] = 1; save(); },
     onQuit: (f) => quitFns.push(f),
     setTopic: (...a) => setTopic(...a),
@@ -318,7 +337,7 @@ function resumeGame() {
   while (modalDepth() > base.depth) closeModal();
   if (!base.open) hideModal();
   $('#pauseDock').classList.add('hidden');
-  pauseOpen = false; dockSpace(); setPaused(false); resumeMusic(); sfx.click();
+  pauseOpen = false; dockSpace(); setPaused(false); resumeAudio(); sfx.click();
 }
 $('#hudPause').onclick = pauseGame; $('#talkPause').onclick = pauseGame; $('#chasePause').onclick = pauseGame;
 document.addEventListener('sp:pause', () => { if (pauseOpen) { const t = $('#pauseDock .teachrow'); const h = teacherHTML(); if (t) t.outerHTML = h; else if (h) $('#dSet').insertAdjacentHTML('beforebegin', h); } else pauseGame(); });

@@ -1,6 +1,6 @@
 // Sanhita Pursuit — 3D engine helpers (three.js, everything built in code)
 // © 2026 Aristotle. All rights reserved.
-import * as THREE from './lib/three.module.min.js?v=4b6bab68';
+import * as THREE from './lib/three.module.min.js?v=1afdcf5e';
 export { THREE };
 
 const E = {
@@ -144,6 +144,47 @@ export function flyCam(pos, look, dur = 1.6) {
   });
   E.camTw = E.tweens[E.tweens.length - 1];
   return pr;
+}
+
+// Move the camera to an exact place (no fit factor), e.g. back to where a scene had it.
+export function camExact(pos, look, dur = 0.7) {
+  const cam = E.camera, P = new THREE.Vector3(...pos), L = new THREE.Vector3(...look);
+  if (E.camTw) { const i = E.tweens.indexOf(E.camTw); if (i >= 0) { E.tweens.splice(i, 1); E.camTw.res(); } E.camTw = null; }
+  const p0 = cam.position.clone(), l0 = cam.userData.look.clone();
+  const pr = tween(dur, t => { cam.position.lerpVectors(p0, P, t); cam.userData.look.lerpVectors(l0, L, t); cam.lookAt(cam.userData.look); });
+  E.camTw = E.tweens[E.tweens.length - 1];
+  return pr;
+}
+
+// The director: in a conversation the camera cuts to whoever speaks, over the shoulder, like a film.
+// The speaker talks with their hands, the judge nods, and listeners turn to the speaker.
+export function makeDirector(H, map) {
+  const v = new THREE.Vector3(), f = new THREE.Vector3();
+  let last = null, side = 1;
+  return (who, text) => {
+    if (last) { last.userData.armPose = last.userData.prevPose ?? null; if (last.userData.mood === 'nod') last.userData.mood = 'idle'; last = null; }
+    if (!who) { for (const p of Object.values(H.people)) if (p.userData.facing0 !== undefined) { p.rotation.y = p.userData.facing0; delete p.userData.facing0; } return; }
+    const p = H.people[map[who] || who];
+    if (!p || !p.visible) return;
+    p.getWorldPosition(v); const head = v.clone(); head.y += 1.62 * p.scale.y;
+    f.set(Math.sin(p.rotation.y), 0, Math.cos(p.rotation.y));
+    const right = new THREE.Vector3(f.z, 0, -f.x);
+    side = -side; // alternate the shoulder between lines, as films do
+    const cam = head.clone().addScaledVector(f, 2.3).addScaledVector(right, 0.75 * side); cam.y += 0.15;
+    camExact(cam.toArray(), head.clone().addScaledVector(f, 0.1).toArray(), 0.55);
+    p.userData.prevPose = p.userData.armPose;
+    const isJudge = /judge|magistrate/.test(p.userData.kind);
+    if (isJudge) p.userData.mood = 'nod'; else if (p.userData.armPose !== 'cuffed') p.userData.armPose = 'argue';
+    last = p;
+    // listeners nearby turn a little toward the speaker
+    for (const [k, q] of Object.entries(H.people)) {
+      if (q === p || !q.visible || k === 'player') continue;
+      const dx = v.x - q.position.x, dz = v.z - q.position.z; if (dx * dx + dz * dz > 120) continue;
+      if (q.userData.facing0 === undefined) q.userData.facing0 = q.rotation.y;
+      const want = Math.atan2(dx, dz); let d = want - q.userData.facing0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+      q.rotation.y = q.userData.facing0 + Math.max(-0.7, Math.min(0.7, d));
+    }
+  };
 }
 
 // ---------- loop ----------

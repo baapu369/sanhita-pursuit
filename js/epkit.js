@@ -1,31 +1,32 @@
 // The episode kit: plays an episode written as a list of beats (walk, film, class break, arguments, quiz,
 // word by word, sorting, chase). Episodes 2 onwards are written this way, so a new class only needs a script.
 // © 2026 Aristotle. All rights reserved.
-import { setScene, flyCam, wait, removeLabels, disposeScene, textPlane } from './engine.js?v=4b6bab68';
-import { say, stop, registerClips, preloadClips, setMusic, fx, sfx } from './audio.js?v=4b6bab68';
-import { buildCity, BOUNDS } from './world/city.js?v=4b6bab68';
-import { buildCourt } from './world/court.js?v=4b6bab68';
-import { buildRoad } from './world/road.js?v=4b6bab68';
-import { buildClassroom } from './world/classroom.js?v=4b6bab68';
-import { makePerson } from './world/people.js?v=4b6bab68';
-import { makeWalker } from './walker.js?v=4b6bab68';
-import { playFilm } from './film.js?v=4b6bab68';
-import { choose, reveal } from './games/choice.js?v=4b6bab68';
-import { runSort } from './games/sort.js?v=4b6bab68';
-import { runChase } from './games/chase.js?v=4b6bab68';
-import { runWordByWord } from './games/wordbyword.js?v=4b6bab68';
-import { runArgue, runAmicus } from './games/argue.js?v=4b6bab68';
-import { runDrill } from './games/drill.js?v=4b6bab68';
-import { AMICUS } from './data/amicus.js?v=4b6bab68';
-import { runDeadline } from './games/deadline.js?v=4b6bab68';
-import { runRaid, runRaidReview } from './games/raid.js?v=4b6bab68';
-import { runBoss } from './games/boss.js?v=4b6bab68';
-import { BOSS } from './data/boss.js?v=4b6bab68';
-import { RAID, RAID_REVIEW } from './data/raid.js?v=4b6bab68';
-import { DIAGRAMS } from './data/diagrams.js?v=4b6bab68';
-import { showDiagram, hideDiagram } from './diagram.js?v=4b6bab68';
-import { buildDen } from './world/den.js?v=4b6bab68';
-import { esc, showPanel, hidePanel } from './ui.js?v=4b6bab68';
+import { setScene, flyCam, wait, removeLabels, disposeScene, textPlane } from './engine.js?v=1afdcf5e';
+import { say, stop, registerClips, preloadClips, setMusic, fx, sfx } from './audio.js?v=1afdcf5e';
+import { buildCity, BOUNDS } from './world/city.js?v=1afdcf5e';
+import { buildCourt } from './world/court.js?v=1afdcf5e';
+import { buildRoad } from './world/road.js?v=1afdcf5e';
+import { buildClassroom } from './world/classroom.js?v=1afdcf5e';
+import { makePerson } from './world/people.js?v=1afdcf5e';
+import { makeWalker } from './walker.js?v=1afdcf5e';
+import { playFilm } from './film.js?v=1afdcf5e';
+import { choose, reveal } from './games/choice.js?v=1afdcf5e';
+import { runSort } from './games/sort.js?v=1afdcf5e';
+import { runChase } from './games/chase.js?v=1afdcf5e';
+import { runWordByWord } from './games/wordbyword.js?v=1afdcf5e';
+import { runArgue, runAmicus } from './games/argue.js?v=1afdcf5e';
+import { runDrill } from './games/drill.js?v=1afdcf5e';
+import { AMICUS } from './data/amicus.js?v=1afdcf5e';
+import { runDeadline } from './games/deadline.js?v=1afdcf5e';
+import { runRaid, runRaidReview } from './games/raid.js?v=1afdcf5e';
+import { runBoss } from './games/boss.js?v=1afdcf5e';
+import { BOSS } from './data/boss.js?v=1afdcf5e';
+import { RAID, RAID_REVIEW } from './data/raid.js?v=1afdcf5e';
+import { DIAGRAMS } from './data/diagrams.js?v=1afdcf5e';
+import { showDiagram, hideDiagram } from './diagram.js?v=1afdcf5e';
+import { runIntro } from './intro.js?v=1afdcf5e';
+import { buildDen } from './world/den.js?v=1afdcf5e';
+import { esc, showPanel, hidePanel } from './ui.js?v=1afdcf5e';
 
 const COURTS = { magCourt: 'mag', hcHall: 'hc', sessions: 'sessions', cjm: 'cjm' };
 export const JUDGE_OF = { magCourt: 'mag', hcHall: 'judge', sessions: 'sj', cjm: 'cjm' };
@@ -99,7 +100,7 @@ export function makeRun(S, CLIPS) {
         if (!inCity || ST.cur !== H) { usePlace('city'); W.place(...(b.at || [0, 20, Math.PI])); W.camNow(); }
         inCity = true; W.enabled = true; setMusic('city');
         G.objective(b.obj);
-        if (b.line) { const l = lineOf(b.line); G.caption(l); say(l.text, { who: l.who }); }
+        if (b.line) { const l = lineOf(b.line); G.caption(l, say(l.text, { who: l.who })); }
         if (b.follow && H.people[b.follow]) { const p = H.people[b.follow]; p.visible = true; if (b.followAt) p.position.set(b.followAt[0], 0, b.followAt[1]); W.follow(p, 1.6); }
         const [x, z, label, col] = b.ring;
         const r = W.addRing('r', x, z, label, col || 0x7fd3ff);
@@ -220,6 +221,7 @@ export function makeRun(S, CLIPS) {
           onLine: (ok) => { const l = ok ? L.chaseGood : L.chaseHit; if (l && Math.random() < 0.6) say(l.text, { who: l.who }); } });
       },
     };
+    if (S.EP && S.EP.id) await runIntro(G, S.EP.id);
     for (const b of S.BEATS) { await beats[b.t](b); }
     W.dispose(); setMusic('calm');
     return { dispose: ST.dispose };

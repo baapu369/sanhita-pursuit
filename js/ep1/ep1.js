@@ -1,27 +1,28 @@
 // Episode 1 — The Paper King (Class 1). Walk the city, watch the case films, and stop Kaagaz at every step.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, setScene, flyCam, wait, removeLabels, disposeScene, tween } from '../engine.js?v=4b6bab68';
-import { say, stop, sayLines, registerClips, preloadClips, setMusic, fx, sfx } from '../audio.js?v=4b6bab68';
-import { buildCity, BOUNDS } from '../world/city.js?v=4b6bab68';
-import { buildCourt } from '../world/court.js?v=4b6bab68';
-import { buildRoad } from '../world/road.js?v=4b6bab68';
-import { makeWalker } from '../walker.js?v=4b6bab68';
-import { playFilm } from '../film.js?v=4b6bab68';
-import { choose, reveal } from '../games/choice.js?v=4b6bab68';
-import { runSort } from '../games/sort.js?v=4b6bab68';
-import { runDuel } from '../games/duel.js?v=4b6bab68';
-import { runChase } from '../games/chase.js?v=4b6bab68';
-import { runWordByWord } from '../games/wordbyword.js?v=4b6bab68';
-import { stepToward } from '../world/people.js?v=4b6bab68';
-import { EP, FILMS, L, CARDS, BALANCE, DUEL, GATES, DIARY, WBW, PARTS, CLASSES, ARGUE } from './script.js?v=4b6bab68';
-import { buildClassroom } from '../world/classroom.js?v=4b6bab68';
-import { runArgue, runAmicus } from '../games/argue.js?v=4b6bab68';
-import { runDrill } from '../games/drill.js?v=4b6bab68';
-import { AMICUS } from '../data/amicus.js?v=4b6bab68';
-import { runBoss } from '../games/boss.js?v=4b6bab68';
-import { BOSS } from '../data/boss.js?v=4b6bab68';
-import { classBreak } from '../epkit.js?v=4b6bab68';
-import { CLIPS } from '../data/voice-ep1.js?v=4b6bab68';
+import { THREE, setScene, flyCam, wait, removeLabels, disposeScene, tween } from '../engine.js?v=1afdcf5e';
+import { say, stop, sayLines, registerClips, preloadClips, setMusic, fx, sfx } from '../audio.js?v=1afdcf5e';
+import { buildCity, BOUNDS } from '../world/city.js?v=1afdcf5e';
+import { buildCourt } from '../world/court.js?v=1afdcf5e';
+import { buildRoad } from '../world/road.js?v=1afdcf5e';
+import { makeWalker } from '../walker.js?v=1afdcf5e';
+import { runIntro } from '../intro.js?v=1afdcf5e';
+import { playFilm } from '../film.js?v=1afdcf5e';
+import { choose, reveal } from '../games/choice.js?v=1afdcf5e';
+import { runSort } from '../games/sort.js?v=1afdcf5e';
+import { runDuel } from '../games/duel.js?v=1afdcf5e';
+import { runChase } from '../games/chase.js?v=1afdcf5e';
+import { runWordByWord } from '../games/wordbyword.js?v=1afdcf5e';
+import { stepToward } from '../world/people.js?v=1afdcf5e';
+import { EP, FILMS, L, CARDS, BALANCE, DUEL, GATES, DIARY, WBW, PARTS, CLASSES, ARGUE } from './script.js?v=1afdcf5e';
+import { buildClassroom } from '../world/classroom.js?v=1afdcf5e';
+import { runArgue, runAmicus } from '../games/argue.js?v=1afdcf5e';
+import { runDrill } from '../games/drill.js?v=1afdcf5e';
+import { AMICUS } from '../data/amicus.js?v=1afdcf5e';
+import { runBoss } from '../games/boss.js?v=1afdcf5e';
+import { BOSS } from '../data/boss.js?v=1afdcf5e';
+import { classBreak } from '../epkit.js?v=1afdcf5e';
+import { CLIPS } from '../data/voice-ep1.js?v=1afdcf5e';
 
 export { EP, FILMS, DIARY, CLIPS, PARTS };
 
@@ -70,10 +71,12 @@ export async function run(G) {
   G.onQuit(() => { W.dispose(); });
   const film = async (key) => { W.enabled = false; G.hud(false); setMusic('calm'); await playFilm(FILMS[key], { usePlace, acts }); G.filmSeen(key); G.hud(true); };
   const toCity = (x, z, ry = Math.PI) => { usePlace('city'); W.place(x, z, ry); W.camNow(); W.enabled = true; setMusic('city'); };
-  const line = (l) => { G.caption(l); return say(l.text, { who: l.who }); };
+  const line = (l) => { const p = say(l.text, { who: l.who }); G.caption(l, p); return p; };
 
   // ---------- Part 1: the bank and film 1 ----------
-  usePlace('city'); W.camNow(); flyCam([2, 9, 44], [0, 1, 26], 0); await W.camTo(2.2);
+  usePlace('city'); W.camNow(); flyCam([2, 9, 44], [0, 1, 26], 0);
+  await runIntro(G, 'ep1');
+  await W.camTo(2.2);
   G.objective('Watch case film 1 at the screen by the bank');
   W.enabled = true; setMusic('city');
   line(L.start);

@@ -1,10 +1,10 @@
 // The city block for Episode 1: bank, Justice Square, police station, Magistrate's court, the street with the scale,
 // and the High Court at the far end. Everything is built in code.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, mat, glow, textPlane, canvasTex, skyDome, lights, roundRect } from '../engine.js?v=4b6bab68';
-import { makePerson } from './people.js?v=4b6bab68';
-import E from '../engine.js?v=4b6bab68';
-import { TEX, surface, walkers } from './look.js?v=4b6bab68';
+import { THREE, mat, glow, textPlane, canvasTex, skyDome, lights, roundRect, makeDirector } from '../engine.js?v=1afdcf5e';
+import { makePerson } from './people.js?v=1afdcf5e';
+import E from '../engine.js?v=1afdcf5e';
+import { TEX, surface, walkers } from './look.js?v=1afdcf5e';
 
 export const BOUNDS = { x0: -9.2, x1: 9.2, z0: -27, z1: 33 };
 
@@ -243,6 +243,7 @@ export function buildCity() {
   const wl = walkers(scene, { n: per, path: [[-7.4, 31], [-7.4, -22]] }), wr = walkers(scene, { n: per, path: [[7.4, 31], [7.4, -22]] });
   H.walkers = [...wl.list, ...wr.list].map(w => w.p);
   H.ticks.push(wl.tick, wr.tick);
+  H.direct = makeDirector(H, { meera: 'meera', kaagaz: 'kaagaz', desh: 'desh', sho: 'sho', munna: 'munna', asha: 'asha' });
   H.update = (dt, t) => { H.ticks.forEach(f => f(dt, t)); };
   return H;
 }

@@ -2,9 +2,9 @@
 // moving sea water, a night-lit Mumbai skyline, rain, walking crowds and headlight glow.
 // Everything here is drawn at run time, so it adds almost nothing to the download.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, glow } from '../engine.js?v=4b6bab68';
-import E from '../engine.js?v=4b6bab68';
-import { makePerson } from './people.js?v=4b6bab68';
+import { THREE, glow } from '../engine.js?v=1afdcf5e';
+import E from '../engine.js?v=1afdcf5e';
+import { makePerson } from './people.js?v=1afdcf5e';
 
 const cache = new Map();
 const rnd = (a, b) => a + Math.random() * (b - a);

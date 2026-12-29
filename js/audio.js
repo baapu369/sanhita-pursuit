@@ -2,7 +2,7 @@
 // © 2026 Aristotle. All rights reserved.
 export const settings = {
   voice: 'recorded', rate: 1, narrate: true, music: 0.35, sfx: 0.8, muted: false,
-  voiceSrc: 'auto', // 'auto': this device's Indian English voices when it has them, else the recordings; 'device'; 'recorded'
+  voiceSrc: 'recorded', // 'recorded' (default): the game's recordings; 'device': this device's Indian English voices
 };
 
 // ================= Narration =================
@@ -47,7 +47,7 @@ export function indianVoices() {
   return list.sort((a, b) => (/natural|online/i.test(b.name) ? 1 : 0) - (/natural|online/i.test(a.name) ? 1 : 0));
 }
 export function usingDevice() {
-  if (settings.voiceSrc === 'recorded') return false;
+  if (settings.voiceSrc !== 'device') return false;
   return indianVoices().length > 0;
 }
 function deviceVoiceFor(who) {
@@ -66,7 +66,7 @@ export function voiceInfo() {
   if (!voices.length) loadVoices();
   if (!chosen) return { ok: false, text: 'No voices found yet. Captions still show every word. Try Test voice once more in a moment.' };
   const ind = indianVoices();
-  if (settings.voiceSrc === 'recorded') return { ok: true, indian: false, text: ind.length ? `Using the game's recorded voices. This device also has Indian English voices: ${ind.slice(0, 4).map(v => v.name).join(', ')}.` : "Using the game's recorded voices." };
+  if (settings.voiceSrc !== 'device') return { ok: true, indian: false, text: ind.length ? `Using the game's recorded voices. This device also has Indian English voices: ${ind.slice(0, 4).map(v => v.name).join(', ')}.` : "Using the game's recorded voices." };
   if (ind.length) return { ok: true, indian: true, text: `Using this device's Indian English voices: ${ind.slice(0, 4).map(v => v.name).join(', ')}.` };
   if (settings.voiceSrc === 'device') return { ok: false, text: "This device has no Indian English voice yet, so the game's recordings play. On Windows, open the game in Microsoft Edge for Neerja and Prabhat. On Android, add Google's English (India) voice in Settings, Text-to-speech." };
   const indian = /en[-_]IN/i.test(chosen.lang) || /india/i.test(chosen.name);
@@ -181,10 +181,11 @@ function playClip(clip, my) {
     let done = false;
     const end = (v) => { if (done) return; done = true; clearInterval(poll); clearTimeout(cut); try { s.stop(); } catch (e) { /* ignore */ } res(v); };
     s.onended = () => end(my === token);
-    const poll = setInterval(() => { if (my !== token) end(false); }, 80);
+    const t0 = ctx.currentTime, maxT = (len || buf.duration) / rate + 1.5;
+    const poll = setInterval(() => { if (my !== token) end(false); else if (ctx.currentTime - t0 > maxT) end(true); }, 80); // safety net in audio time
     srcNode = s;
     if (len > 0) { s.start(0, off, len); } else s.start();
-    const cut = setTimeout(() => end(my === token), ((len || buf.duration) / rate + 1.5) * 1000); // safety net
+    const cut = null;
   }));
 }
 // speak several lines in a row, each with its own character
@@ -416,4 +417,15 @@ export const fx = {
 };
 export function sayAny(text, who) { return say(text, { who, force: false }); }
 // stop speech and music while the game is paused (resumeMusic starts the music again)
-export function pauseAudio() { stop(); if (timer) { clearInterval(timer); timer = null; } }
+// Pause holds the line where it is: recorded lines freeze mid-word and carry on from there on resume.
+let held = false;
+export function pauseAudio() {
+  if (timer) { clearInterval(timer); timer = null; }
+  if (ctx && srcNode && ctx.state === 'running') { held = true; ctx.suspend().catch(() => {}); }
+  if (synth && (synth.speaking || synth.pending)) { token++; synth.cancel(); } // browser voices cannot hold their place reliably
+}
+export function resumeAudio() {
+  if (ctx && (held || ctx.state === 'suspended')) ctx.resume().catch(() => {});
+  held = false;
+  resumeMusic();
+}

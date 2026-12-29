@@ -1,10 +1,11 @@
 // Case films: short animated, voiced lessons played in the 3D scenes, with a "board" like the teacher's.
 // Controls: pause, back one line, next line, skip film. Every line also shows as a caption.
 // © 2026 Aristotle. All rights reserved.
-import { flyCam, wait, untilResumed } from './engine.js?v=4b6bab68';
-import E from './engine.js?v=4b6bab68';
-import { say, stop, CAST, sfx } from './audio.js?v=4b6bab68';
-import { esc } from './ui.js?v=4b6bab68';
+import { shown } from './data/crpcnotes.js?v=1afdcf5e';
+import { flyCam, wait, untilResumed } from './engine.js?v=1afdcf5e';
+import E from './engine.js?v=1afdcf5e';
+import { say, stop, CAST, sfx } from './audio.js?v=1afdcf5e';
+import { esc } from './ui.js?v=1afdcf5e';
 
 const $ = id => document.getElementById(id);
 
@@ -41,6 +42,7 @@ export function playFilm(film, ctx) {
     btn('filmPause', () => document.dispatchEvent(new CustomEvent('sp:pause')));
     btn('filmBook', () => document.dispatchEvent(new CustomEvent('sp:sections')));
     btn('filmBack', () => { jump = Math.max(0, i - 1); stop(); });
+    btn('filmAgain', () => { jump = i; stop(); });
     btn('filmNext', () => { jump = Math.min(flat.length, i + 1); stop(); });
     btn('filmSkip', () => { skip = true; stop(); });
     const finish = () => { stop(); el.classList.add('hidden'); board.classList.add('hidden'); resolve(); };
@@ -50,12 +52,14 @@ export function playFilm(film, ctx) {
         await showShot(si);
         const c = CAST[l.who] || CAST.meera;
         who.textContent = c.name; who.style.color = c.color;
-        cap.textContent = l.text;
+        cap.textContent = shown(l.text);
         prog.style.width = ((i + 1) / flat.length * 100).toFixed(1) + '%';
         const my = i, epoch = E.pauseEpoch;
-        await say(l.text, { who: l.who });
+        const ok = await say(l.text, { who: l.who });
         if (skip) break;
-        if (E.pauseEpoch !== epoch || E.paused) { await untilResumed(); if (jump === null) jump = i; }
+        // a pause holds the line; it is replayed only if it was cut off
+        if (E.paused) await untilResumed();
+        if (!ok && E.pauseEpoch !== epoch && jump === null) jump = i;
         if (jump !== null) { i = jump; jump = null; if (i < flat.length && flat[i].si !== shot) shot = -1; continue; }
         if (my === i) { await wait(0.35); i++; }
       }

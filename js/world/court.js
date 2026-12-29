@@ -1,8 +1,8 @@
 // High Court courtroom interior and the Magistrate's courtroom (shared builder with different dressing).
 // © 2026 Aristotle. All rights reserved.
-import { THREE, mat, glow, textPlane, canvasTex, lights } from '../engine.js?v=4b6bab68';
-import { makePerson } from './people.js?v=4b6bab68';
-import { TEX, surface } from './look.js?v=4b6bab68';
+import { THREE, mat, glow, textPlane, canvasTex, lights, makeDirector } from '../engine.js?v=1afdcf5e';
+import { makePerson } from './people.js?v=1afdcf5e';
+import { TEX, surface } from './look.js?v=1afdcf5e';
 
 function box(w, h, d, m) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.castShadow = true; b.receiveShadow = true; return b; }
 
@@ -65,6 +65,7 @@ export function buildCourt(kind = 'hc') {
     amicus: [[0.9, 2.2, 0.2], [0.2, 1.75, 3.0]],
     kaagaz: [[-1.4, 2.1, 0.6], [-3.2, 1.7, -2.3]],
   };
+  H.direct = makeDirector(H, { pp: 'pp', def: 'defence', mag: 'judge', judge: 'judge', sj: 'judge', cjm: 'judge', amicus: 'amicus', kaagaz: 'kaagaz', meera: 'meera' });
   H.update = (dt, t) => H.ticks.forEach(f => f(dt, t));
   return H;
 }

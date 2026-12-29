@@ -102,13 +102,16 @@ def main(ep):
     k = Kokoro('/home/user/ttswork/models/kokoro-v1.0.onnx', '/home/user/ttswork/models/voices-v1.0.bin')
     cache = f'tools/clips-{ep}'; os.makedirs(cache, exist_ok=True)
     clips = []
+    # lines that name a BNSS section are spoken with the old CrPC number beside it (see js/data/crpcnotes.js)
+    SAY = json.load(open('tools/crpc-say.json')) if os.path.exists('tools/crpc-say.json') else {}
     for ln in lines:
         text, who = ln['text'], ln['who']
+        spoken = SAY.get(text, text)
         c = CAST[who]
-        h = hashlib.sha1((VERSION + who + '|' + text).encode()).hexdigest()[:12]
+        h = hashlib.sha1((VERSION + who + '|' + spoken).encode()).hexdigest()[:12]
         path = os.path.join(cache, f'{who}-{h}.wav')
         if not os.path.exists(path):
-            audio, sr = speak(k, text, c, int(h[:6], 16))
+            audio, sr = speak(k, spoken, c, int(h[:6], 16))
             with tempfile.TemporaryDirectory() as d:
                 raw = os.path.join(d, 'a.wav'); sf.write(raw, audio, sr)
                 af = (c['fx'] + ',' if c['fx'] else '') + CHAIN + ',loudnorm=I=-15:TP=-1.5'

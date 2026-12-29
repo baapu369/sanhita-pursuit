@@ -40,10 +40,10 @@ function flow(d) {
 }
 function roads(d) {
   const n = d.roads.length, at = d.at ?? -1;
-  let s = '<svg viewBox="0 0 760 240" role="img">';
+ let s = '<svg viewBox="0 0 760 280" role="img">';
   s += `<rect x="560" y="70" width="180" height="110" rx="12" fill="rgba(233,196,106,.16)" stroke="${C.gold}" stroke-width="2"/><text text-anchor="middle" fill="${C.gold}" font-size="17" font-weight="900">${tspans(d.into, 650, 115, 16, 19)}</text>`;
   d.roads.forEach((t, i) => {
-    const y = 30 + i * (180 / Math.max(1, n - 1)), on = at < 0 || i === at;
+    const y = 30 + i * (165 / Math.max(1, n - 1)), on = at < 0 || i === at;
     s += `<path d="M180 ${y} C 380 ${y}, 420 125, 560 125" fill="none" stroke="${on ? C.blue : C.line}" stroke-width="${on ? 6 : 3}" stroke-dasharray="${on ? '0' : '6 8'}"/>`;
     s += `<text x="10" y="${y + 5}" fill="${on ? C.ink : C.mute}" font-size="15" font-weight="700">${tspans(t, 10, y + 5, 20, 16)}</text>`;
     if (on && at >= 0) s += `<circle r="9" fill="${C.green}"><animateMotion dur="1.8s" repeatCount="indefinite" path="M180 ${y} C 380 ${y}, 420 125, 560 125"/></circle>`;

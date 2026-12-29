@@ -312,3 +312,13 @@ a.teach:hover{background:rgba(255,60,60,.25)}
   #talk .tbtns{grid-column:1;grid-row:auto;justify-content:flex-end;flex-wrap:wrap}
 }
 #sSrcInfo{font-size:13px;margin:-4px 0 8px;line-height:1.4}
+
+#diagram{max-height:calc(100vh - 250px);overflow:auto}
+#diagram svg{max-height:calc(100vh - 320px)}
+.introlist{margin:6px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.introlist li{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid transparent;transition:background .3s,border-color .3s}
+.introlist li.on{background:rgba(233,196,106,.14);border-color:var(--gold)}
+.introlist .inos{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.introlist .inos b{color:#9ff0b8}
+.introlist .inos span{color:var(--amber);font-weight:800;font-size:14px}
+.introlist p{margin:4px 0 0;font-size:15px;line-height:1.4}
