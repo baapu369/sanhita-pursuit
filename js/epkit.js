@@ -1,31 +1,31 @@
 // The episode kit: plays an episode written as a list of beats (walk, film, class break, arguments, quiz,
 // word by word, sorting, chase). Episodes 2 onwards are written this way, so a new class only needs a script.
 // © 2026 Aristotle. All rights reserved.
-import { setScene, flyCam, wait, removeLabels, disposeScene, textPlane } from './engine.js?v=157ae768';
-import { say, stop, registerClips, preloadClips, setMusic, fx, sfx } from './audio.js?v=157ae768';
-import { buildCity, BOUNDS } from './world/city.js?v=157ae768';
-import { buildCourt } from './world/court.js?v=157ae768';
-import { buildRoad } from './world/road.js?v=157ae768';
-import { buildClassroom } from './world/classroom.js?v=157ae768';
-import { makePerson } from './world/people.js?v=157ae768';
-import { makeWalker } from './walker.js?v=157ae768';
-import { playFilm } from './film.js?v=157ae768';
-import { choose, reveal } from './games/choice.js?v=157ae768';
-import { runSort } from './games/sort.js?v=157ae768';
-import { runChase } from './games/chase.js?v=157ae768';
-import { runWordByWord } from './games/wordbyword.js?v=157ae768';
-import { runArgue, runAmicus } from './games/argue.js?v=157ae768';
-import { runDrill } from './games/drill.js?v=157ae768';
-import { AMICUS } from './data/amicus.js?v=157ae768';
-import { runDeadline } from './games/deadline.js?v=157ae768';
-import { runRaid, runRaidReview } from './games/raid.js?v=157ae768';
-import { runBoss } from './games/boss.js?v=157ae768';
-import { BOSS } from './data/boss.js?v=157ae768';
-import { RAID, RAID_REVIEW } from './data/raid.js?v=157ae768';
-import { DIAGRAMS } from './data/diagrams.js?v=157ae768';
-import { showDiagram, hideDiagram } from './diagram.js?v=157ae768';
-import { buildDen } from './world/den.js?v=157ae768';
-import { esc, showPanel, hidePanel } from './ui.js?v=157ae768';
+import { setScene, flyCam, wait, removeLabels, disposeScene, textPlane } from './engine.js?v=4b6bab68';
+import { say, stop, registerClips, preloadClips, setMusic, fx, sfx } from './audio.js?v=4b6bab68';
+import { buildCity, BOUNDS } from './world/city.js?v=4b6bab68';
+import { buildCourt } from './world/court.js?v=4b6bab68';
+import { buildRoad } from './world/road.js?v=4b6bab68';
+import { buildClassroom } from './world/classroom.js?v=4b6bab68';
+import { makePerson } from './world/people.js?v=4b6bab68';
+import { makeWalker } from './walker.js?v=4b6bab68';
+import { playFilm } from './film.js?v=4b6bab68';
+import { choose, reveal } from './games/choice.js?v=4b6bab68';
+import { runSort } from './games/sort.js?v=4b6bab68';
+import { runChase } from './games/chase.js?v=4b6bab68';
+import { runWordByWord } from './games/wordbyword.js?v=4b6bab68';
+import { runArgue, runAmicus } from './games/argue.js?v=4b6bab68';
+import { runDrill } from './games/drill.js?v=4b6bab68';
+import { AMICUS } from './data/amicus.js?v=4b6bab68';
+import { runDeadline } from './games/deadline.js?v=4b6bab68';
+import { runRaid, runRaidReview } from './games/raid.js?v=4b6bab68';
+import { runBoss } from './games/boss.js?v=4b6bab68';
+import { BOSS } from './data/boss.js?v=4b6bab68';
+import { RAID, RAID_REVIEW } from './data/raid.js?v=4b6bab68';
+import { DIAGRAMS } from './data/diagrams.js?v=4b6bab68';
+import { showDiagram, hideDiagram } from './diagram.js?v=4b6bab68';
+import { buildDen } from './world/den.js?v=4b6bab68';
+import { esc, showPanel, hidePanel } from './ui.js?v=4b6bab68';
 
 const COURTS = { magCourt: 'mag', hcHall: 'hc', sessions: 'sessions', cjm: 'cjm' };
 export const JUDGE_OF = { magCourt: 'mag', hcHall: 'judge', sessions: 'sj', cjm: 'cjm' };
@@ -41,7 +41,7 @@ export function makeStage(S) {
     for (const k of Object.keys(COURTS)) places[k] = () => (ST.built[k] ||= buildCourt(COURTS[k]));
     places.class = () => (ST.built.class ||= buildClassroom());
     places.chase = () => (ST.built.chase ||= buildRoad((S.GATES || []).length || 6));
-    places.deadline = () => (ST.built.deadline ||= buildRoad((S.DEADLINE && S.DEADLINE.gates.length) || 4, { plaza: "MAGISTRATE'S COURT", traffic: true }));
+    places.deadline = () => (ST.built.deadline ||= buildRoad((S.DEADLINE && S.DEADLINE.gates.length) || 4, { plaza: "MAGISTRATE'S COURT", traffic: true, rain: true }));
     places.den = () => (ST.built.den ||= buildDen());
     ST.places = places;
     ST.usePlace = (name) => { const X = (places[name] || places.city)(); if (X !== ST.cur) { setScene(X); ST.cur = X; } return X; };

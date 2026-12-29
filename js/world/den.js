@@ -1,7 +1,8 @@
 // Kaagaz's den: the back-room print shop where the forged deposit receipts were made. Used for the search raid.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, mat, glow, textPlane, canvasTex, lights } from '../engine.js?v=157ae768';
-import { makePerson } from './people.js?v=157ae768';
+import { THREE, mat, glow, textPlane, canvasTex, lights } from '../engine.js?v=4b6bab68';
+import { makePerson } from './people.js?v=4b6bab68';
+import { TEX, surface } from './look.js?v=4b6bab68';
 
 function box(w, h, d, m) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.castShadow = true; b.receiveShadow = true; return b; }
 export function buildDen() {
@@ -9,8 +10,8 @@ export function buildDen() {
   scene.background = new THREE.Color(0x1d1a16);
   lights(scene, { sunPos: [3, 10, 6], shadowSize: 12, sun: 1.2, hemi: 0.7, sky: 0xffe2b0, ground: 0x2a2018 });
   const H = { scene, ticks: [], people: {} };
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 14), mat(0x5b5248, { r: 0.9 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-  const wallM = mat(0x8c7f6a, { r: 0.95 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 14), surface(TEX.concrete(0x6b6258, [4, 4]), { r: 1 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const wallM = surface(TEX.plaster(0x9c8f7a, [4, 2]), { r: 1 });
   const back = box(16, 6, 0.3, wallM); back.position.set(0, 3, -7); scene.add(back);
   for (const s of [-1, 1]) { const w = box(0.3, 6, 14, wallM); w.position.set(8 * s, 3, 0); scene.add(w); }
   const sign = textPlane('SHREE PRINTERS', { w: 512, h: 100, size: 56, color: '#ffe9a8', bg: 'rgba(90,20,20,.92)', pw: 4.2 }); sign.position.set(0, 4.8, -6.8); scene.add(sign);

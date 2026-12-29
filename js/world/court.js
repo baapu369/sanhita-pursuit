@@ -1,7 +1,8 @@
 // High Court courtroom interior and the Magistrate's courtroom (shared builder with different dressing).
 // © 2026 Aristotle. All rights reserved.
-import { THREE, mat, glow, textPlane, canvasTex, lights } from '../engine.js?v=157ae768';
-import { makePerson } from './people.js?v=157ae768';
+import { THREE, mat, glow, textPlane, canvasTex, lights } from '../engine.js?v=4b6bab68';
+import { makePerson } from './people.js?v=4b6bab68';
+import { TEX, surface } from './look.js?v=4b6bab68';
 
 function box(w, h, d, m) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.castShadow = true; b.receiveShadow = true; return b; }
 
@@ -11,10 +12,8 @@ export function buildCourt(kind = 'hc') {
   scene.background = new THREE.Color(kind === 'hc' ? 0x2a1c12 : 0x2b2118);
   const L = lights(scene, { sunPos: [4, 14, 10], shadowSize: 16, sun: 1.6, hemi: 0.9, sky: 0xffe8c8, ground: 0x3a2a1a });
   const H = { scene, ticks: [], people: {} };
-  const wood = mat(0x6b3f22, { r: 0.55 }), woodD = mat(0x4a2a16, { r: 0.5 }), cream = mat(0xe8dcc4, { r: 0.9 });
-  const floorTex = canvasTex(256, 256, (g, w, h) => { for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = (i + j) % 2 ? '#7a5534' : '#8a6340'; g.fillRect(i * 32, j * 32, 32, 32); } });
-  floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(5, 5);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(22, 26), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.7 }));
+  const wood = surface(TEX.wood(0x7a4a26, 0x4a2a14, [1, 1]), { r: 0.8, env: 1.1 }), woodD = surface(TEX.wood(0x5a3218, 0x2e1a0c, [1, 1]), { r: 0.8, env: 1.1 }), cream = surface(TEX.plaster(0xe8dcc4, [3, 2]), { r: 1 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(22, 26), surface(TEX.marble(0xe6ddcc, 0x8a7f6c, [6, 7]), { r: 0.9, env: 1.2 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   // walls
   const back = box(22, 10, 0.4, cream); back.position.set(0, 5, -11); scene.add(back);

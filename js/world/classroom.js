@@ -1,7 +1,8 @@
 // The class break: a bright classroom where Vidhi, the robot tutor, teaches CrPC and BNSS on a big board.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, mat, glow, textPlane, canvasTex, lights } from '../engine.js?v=157ae768';
-import { makePerson } from './people.js?v=157ae768';
+import { THREE, mat, glow, textPlane, canvasTex, lights } from '../engine.js?v=4b6bab68';
+import { makePerson } from './people.js?v=4b6bab68';
+import { TEX, surface } from './look.js?v=4b6bab68';
 
 function box(w, h, d, m) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.castShadow = true; b.receiveShadow = true; return b; }
 
@@ -71,7 +72,7 @@ export function buildClassroom() {
   scene.background = new THREE.Color(0xdfe9f2);
   lights(scene, { sunPos: [6, 12, 9], shadowSize: 14, sun: 1.5, hemi: 1.1, sky: 0xffffff, ground: 0xb9c7d6 });
   const H = { scene, ticks: [], people: {} };
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), mat(0xc9b08a, { r: 0.8 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), surface(TEX.wood(0xc9a070, 0x8a6440, [5, 5]), { r: 0.8, env: 1 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   const wallM = mat(0xf2f5f8, { r: 0.95 });
   const back = box(20, 8, 0.3, wallM); back.position.set(0, 4, -6); scene.add(back);
   for (const s of [-1, 1]) { const w = box(0.3, 8, 20, wallM); w.position.set(8 * s, 4, 3); scene.add(w); }
@@ -105,7 +106,7 @@ export function buildClassroom() {
   H.setBoard({ head: 'Class break with Vidhi', lines: ['CrPC 1973 and BNSS 2023, side by side'] });
   const sign = textPlane('LAW CLASSROOM', { w: 1024, h: 110, size: 60, color: '#ffffff', bg: 'rgba(47,111,214,.95)', pw: 5 }); sign.position.set(0, 7, -5.84); scene.add(sign);
   // desks and students
-  const deskM = mat(0x8a6a48, { r: 0.6 }), legM = mat(0x2b2b2b, { r: 0.5 });
+  const deskM = surface(TEX.wood(0x9a7650, 0x6a4a2c, [1, 1]), { r: 0.8 }), legM = mat(0x2b2b2b, { r: 0.5 });
   for (let r = 0; r < 3; r++) for (let c = -2; c <= 2; c++) {
     if (c === 0) continue;
     const x = c * 2.4, z = 1 + r * 2.2;

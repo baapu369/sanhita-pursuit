@@ -129,3 +129,22 @@ Each inspector card keeps its own scores and the films watched, in this browser.
   - Class breaks: add a moving diagram per step in js/data/diagrams.js, keyed "level:class:step" (kinds: lift, flow, roads, compare). Long lines are shown two lines at a time.
 - **Typed answers** (js/games/typein.js) accept 167, s.167, sec 167, section 167, u/s 167, 167 CrPC and sub-sections like 154(3).
 - **Legal note on the raid:** under Radhakishan v. State of U.P. (AIR 1963 SC 822), an illegal search does not void the seizure; the court examines the recovery with care. The trial scene says exactly that.
+
+## Round 6 (Dec 29): realistic look, listen again, tablets, Indian voices
+
+- **Look, all made in code** (`js/world/look.js`): textures with surface relief (wood, marble, plaster, stone, concrete,
+  asphalt) baked at load time; moving sea water that reflects the sky; a Mumbai skyline with lit windows and red
+  aviation lights; rain; people walking the boulevard; glowing headlights and polished car paint. The sky now has a
+  sun, haze and clouds, and every scene gets soft shadows and bounced light. The zip barely grows, since nothing is
+  stored as image files.
+- **Graphics setting**: Settings → Graphics: Fast, Normal or Best (saved in the browser). Phones start on Fast. If a
+  laptop drops below about 28 frames a second, the game lowers the resolution by itself.
+- **Listen again**: ↻ Again in the talk bar (or R) replays the line; ◀ (or B) goes back one line and plays on.
+- **Tablets and touch**: when paused, the talk bar and film captions move aside so the pause panel never covers them;
+  on narrow screens the pause panel is a strip at the top. Tap targets are at least 44 px.
+- **Voices**: Settings → Voices. "Indian voice of this device" (the default) uses the device's own Indian English
+  speech voices when it has them: Microsoft Neerja and Prabhat in Edge, Heera and Ravi on Windows, Google's English
+  (India) voice on Android. Women's and men's parts get different voices where the device has both. Otherwise the
+  game's recordings play.
+- **Real models later**: GLB/FBX files from Sketchfab, Poly Pizza or Mixamo can replace the code-built cars, buildings
+  and people. Keep each file small (under about 5 MB) and note the author for credits if the licence is CC-BY.

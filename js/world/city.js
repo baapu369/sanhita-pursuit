@@ -1,8 +1,10 @@
 // The city block for Episode 1: bank, Justice Square, police station, Magistrate's court, the street with the scale,
 // and the High Court at the far end. Everything is built in code.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, mat, glow, textPlane, canvasTex, skyDome, lights, roundRect } from '../engine.js?v=157ae768';
-import { makePerson } from './people.js?v=157ae768';
+import { THREE, mat, glow, textPlane, canvasTex, skyDome, lights, roundRect } from '../engine.js?v=4b6bab68';
+import { makePerson } from './people.js?v=4b6bab68';
+import E from '../engine.js?v=4b6bab68';
+import { TEX, surface, walkers } from './look.js?v=4b6bab68';
 
 export const BOUNDS = { x0: -9.2, x1: 9.2, z0: -27, z1: 33 };
 
@@ -32,7 +34,7 @@ export function buildCity() {
   L.sun.target.position.set(0, 0, 0); scene.add(L.sun.target);
 
   // ground: paving, boulevard stones and grass beyond
-  const grass = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), mat(0x7a9a5a, { r: 1 }));
+  const grass = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), surface(TEX.plaster(0x6f9050, [60, 60]), { r: 1, env: 0.3 }));
   grass.rotation.x = -Math.PI / 2; grass.position.y = -0.02; grass.receiveShadow = true; scene.add(grass);
   const paveTex = canvasTex(256, 256, (g, w, h) => {
     g.fillStyle = '#cdbfa6'; g.fillRect(0, 0, w, h);
@@ -41,7 +43,8 @@ export function buildCity() {
     for (let j = 0; j < 8; j++) for (let i = 0; i <= 4; i++) { const x = i * 64 + (j % 2) * 32; g.beginPath(); g.moveTo(x, j * 32); g.lineTo(x, j * 32 + 32); g.stroke(); }
   });
   paveTex.wrapS = paveTex.wrapT = THREE.RepeatWrapping; paveTex.repeat.set(14, 22);
-  const pave = new THREE.Mesh(new THREE.PlaneGeometry(56, 90), new THREE.MeshStandardMaterial({ map: paveTex, roughness: 0.95 }));
+  const paveN = TEX.stone(0xcdbfa6, [14, 22]);
+  const pave = new THREE.Mesh(new THREE.PlaneGeometry(56, 90), new THREE.MeshStandardMaterial({ map: paveTex, normalMap: paveN.normalMap, roughnessMap: paveN.roughnessMap, roughness: 1, envMap: E.envMap, envMapIntensity: 0.5 }));
   pave.rotation.x = -Math.PI / 2; pave.position.set(0, 0, 2); pave.receiveShadow = true; scene.add(pave);
   // a red carpet-like walkway stripe down the middle
   const stripe = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 62), mat(0xa8553a, { r: 0.9 }));
@@ -53,7 +56,7 @@ export function buildCity() {
   const bank = new THREE.Group(); bank.position.set(-15, 0, 25); scene.add(bank);
   const bankBody = box(10, 9, 12, new THREE.MeshStandardMaterial({ map: windowsTex(5, 4, '#e9e4d6', '#2f6f8f', 0.15), roughness: 0.7 }));
   bankBody.position.y = 4.5; bank.add(bankBody);
-  const bankPorch = box(1.2, 4, 6, mat(0xf3f0e8)); bankPorch.position.set(5.4, 2, 0); bank.add(bankPorch);
+  const bankPorch = box(1.2, 4, 6, surface(TEX.marble(0xf3f0e8, 0xb8b2a6, [1, 2]), { r: 1 })); bankPorch.position.set(5.4, 2, 0); bank.add(bankPorch);
   for (const z of [-2.4, -0.8, 0.8, 2.4]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 4.4, 12), mat(0xffffff, { r: 0.4 })); c.position.set(6.3, 2.2, z); c.castShadow = true; bank.add(c); }
   const bankSign = sign('SAHYADRI URBAN CO-OP BANK', { bg: 'rgba(20,90,60,.95)', pw: 7, size: 64 }); bankSign.position.set(6.45, 5.2, 0); bankSign.rotation.y = Math.PI / 2; bank.add(bankSign);
   H.spots.bankDoor = new THREE.Vector3(-8, 0, 25);
@@ -83,7 +86,7 @@ export function buildCity() {
   const hc = new THREE.Group(); hc.position.set(0, 0, -40); scene.add(hc);
   const stone = new THREE.MeshStandardMaterial({ map: windowsTex(10, 4, '#d8c9a8', '#4a3b2a', 0.05), roughness: 0.9 });
   const hcBody = box(34, 12, 14, stone); hcBody.position.y = 6; hc.add(hcBody);
-  const tower = box(6, 24, 6, mat(0xd2c19c, { r: 0.9 })); tower.position.set(0, 12, 4); hc.add(tower);
+  const tower = box(6, 24, 6, surface(TEX.stone(0xd2c19c, [2, 8]), { r: 1 })); tower.position.set(0, 12, 4); hc.add(tower);
   const spire = new THREE.Mesh(new THREE.ConeGeometry(4.2, 7, 4), mat(0x5a6a7a, { r: 0.6 })); spire.position.set(0, 27.5, 4); spire.rotation.y = Math.PI / 4; hc.add(spire);
   for (const x of [-15, -7.5, 7.5, 15]) { const t = new THREE.Mesh(new THREE.ConeGeometry(1.4, 4, 4), mat(0x5a6a7a)); t.position.set(x, 14, 0); t.rotation.y = Math.PI / 4; hc.add(t); }
   for (let i = -3; i <= 3; i++) { // pointed arches
@@ -95,7 +98,7 @@ export function buildCity() {
   const hands = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.2, 0.05), mat(0x222222)); hands.position.set(0, 18.4, 7.08); hc.add(hands);
   const hcSign = sign('HIGH COURT', { bg: 'rgba(40,30,20,.95)', color: '#ffe9a8', pw: 7, size: 84 }); hcSign.position.set(0, 9.5, 7.08); hc.add(hcSign);
   const hcDoor = box(3.4, 5, 0.4, mat(0x2a1d12)); hcDoor.position.set(0, 2.5, 7.1); hc.add(hcDoor);
-  const steps = box(10, 0.5, 3, mat(0xcfc2a4)); steps.position.set(0, 0.25, 8.6); hc.add(steps);
+  const steps = box(10, 0.5, 3, surface(TEX.stone(0xcfc2a4, [4, 1]), { r: 1 })); steps.position.set(0, 0.25, 8.6); hc.add(steps);
   H.spots.hcDoor = new THREE.Vector3(0, 0, -26);
 
   // ---------- background towers (Mumbai skyline) ----------
@@ -235,13 +238,19 @@ export function buildCity() {
     square: [[0, 6, 26], [0, 2, 10]],
     skyline: [[14, 18, 40], [0, 2, -2]],
   };
+  // people going about their day on both sides of the boulevard
+  const per = E.gfx === 'fast' ? 3 : E.gfx === 'best' ? 9 : 6;
+  const wl = walkers(scene, { n: per, path: [[-7.4, 31], [-7.4, -22]] }), wr = walkers(scene, { n: per, path: [[7.4, 31], [7.4, -22]] });
+  H.walkers = [...wl.list, ...wr.list].map(w => w.p);
+  H.ticks.push(wl.tick, wr.tick);
   H.update = (dt, t) => { H.ticks.forEach(f => f(dt, t)); };
   return H;
 }
 
 export function makeCar(body = 0x1d1d1d, top = 0xf2c200, o = {}) {
   const g = new THREE.Group();
-  const b = box(1.8, 0.7, 3.8, mat(body, { r: 0.35, m: 0.4 })); b.position.y = 0.6; g.add(b);
+  const paint = new THREE.MeshPhysicalMaterial({ color: body, roughness: 0.3, metalness: 0.5, clearcoat: 1, clearcoatRoughness: 0.08, envMap: E.envMap, envMapIntensity: 1.2 });
+  const b = box(1.8, 0.7, 3.8, paint); b.position.y = 0.6; g.add(b);
   const c = box(1.6, 0.6, 2, mat(top, { r: 0.35, m: 0.3 })); c.position.set(0, 1.2, -0.2); g.add(c);
   const glassM = mat(0x9fc6e0, { r: 0.05, m: 0.5, env: 1.6 });
   const w1 = box(1.5, 0.45, 0.05, glassM); w1.position.set(0, 1.22, 0.82); w1.rotation.x = -0.3; g.add(w1);
@@ -258,6 +267,7 @@ export function makeCar(body = 0x1d1d1d, top = 0xf2c200, o = {}) {
     const txt2 = txt.clone(); txt2.position.x = -0.91; txt2.rotation.y = -Math.PI / 2; g.add(txt2);
   }
   g.traverse(o2 => { if (o2.isMesh) o2.castShadow = true; });
+  for (const x of [-0.6, 0.6]) { const hg = glow(0xfff2c8, 1.0, 0.8); hg.position.set(x, 0.65, 2.0); g.add(hg); const tg = glow(0xff3030, 0.6, 0.65); tg.position.set(x, 0.7, -1.95); g.add(tg); }
   return g;
 }
 

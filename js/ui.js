@@ -1,7 +1,7 @@
 // Small DOM helpers for panels, modals and toasts
 // © 2026 Aristotle. All rights reserved.
-import { setInsets } from './engine.js?v=157ae768';
-import { sfx } from './audio.js?v=157ae768';
+import { setInsets } from './engine.js?v=4b6bab68';
+import { sfx } from './audio.js?v=4b6bab68';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];

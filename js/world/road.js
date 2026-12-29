@@ -1,8 +1,10 @@
 // The sea link for the chase: a long bridge over the sea with cable pylons, toll gantries and the toll plaza.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, mat, glow, textPlane, canvasTex, skyDome, lights } from '../engine.js?v=157ae768';
-import { makeCar } from './city.js?v=157ae768';
-import { makePerson } from './people.js?v=157ae768';
+import { THREE, mat, glow, textPlane, canvasTex, skyDome, lights } from '../engine.js?v=4b6bab68';
+import E from '../engine.js?v=4b6bab68';
+import { makeCar } from './city.js?v=4b6bab68';
+import { makePerson } from './people.js?v=4b6bab68';
+import { TEX, surface, water, skyline, rain } from './look.js?v=4b6bab68';
 
 export const LANES = [-3.2, 0, 3.2];
 export const GATE_GAP = 170, FIRST_GATE = 160;
@@ -11,32 +13,31 @@ function box(w, h, d, m) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 
 
 export function buildRoad(nGates = 8, opts = {}) {
   const scene = new THREE.Scene();
-  scene.add(skyDome(0x1d5fb8, 0xffc48a, 900));
-  scene.fog = new THREE.Fog(0xffc9a0, 80, 520);
-  const L = lights(scene, { sunPos: [-30, 40, 20], shadowSize: 30, sun: 2.2, hemi: 1 });
+  const wet = !!opts.rain;
+  scene.add(wet ? skyDome(0x4a5a6e, 0x9aa4ae, 900, [-0.4, 0.2, -1]) : skyDome(0x1d5fb8, 0xffc48a, 900, [-0.45, 0.1, -1]));
+  scene.fog = wet ? new THREE.Fog(0x9aa4ae, 50, 360) : new THREE.Fog(0xffc9a0, 80, 520);
+  const L = lights(scene, wet ? { sunPos: [-30, 40, 20], shadowSize: 30, sun: 1.1, hemi: 1.3, sky: 0xc8d2de, ground: 0x404850 } : { sunPos: [-30, 40, 20], shadowSize: 30, sun: 2.2, hemi: 1 });
   scene.add(L.sun.target);
   const H = { scene, ticks: [], gates: [], sun: L.sun };
   const length = FIRST_GATE + GATE_GAP * nGates + 200;
   H.length = length;
-  // sea
-  const seaTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#1f5f8a'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,255,255,.18)'; for (let i = 0; i < 40; i++) { const x = Math.random() * w, y = Math.random() * h; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 10, y - 4, x + 20, y); g.stroke(); } });
-  seaTex.wrapS = seaTex.wrapT = THREE.RepeatWrapping; seaTex.repeat.set(40, 160);
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(1200, length + 900), new THREE.MeshStandardMaterial({ map: seaTex, roughness: 0.35, metalness: 0.2 }));
-  sea.rotation.x = -Math.PI / 2; sea.position.set(0, -6, -length / 2 + 100); scene.add(sea);
-  H.ticks.push((dt) => { seaTex.offset.y += dt * 0.02; });
+  // sea: moving water that reflects the sky
+  const sea = water(1200, length + 900, wet ? 0x2a4a5e : 0x1d5a80);
+  sea.position.set(0, -6, -length / 2 + 100); scene.add(sea);
+  H.ticks.push(sea.userData.tick);
   // road deck
-  const roadTex = canvasTex(256, 512, (g, w, h) => {
-    g.fillStyle = '#3b3f45'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#ffffff'; for (const x of [w * 0.33, w * 0.66]) for (let y = 0; y < h; y += 64) g.fillRect(x - 3, y, 6, 34);
-    g.fillStyle = '#f2c200'; g.fillRect(6, 0, 6, h); g.fillRect(w - 12, 0, 6, h);
-  });
-  roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping; roadTex.repeat.set(1, length / 30);
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(10.5, length + 300), new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.85 }));
+  // asphalt with grain and raised lane paint; in rain it turns dark and shiny
+  const at = TEX.asphalt([1, length / 30]);
+  for (const k of ['map', 'normalMap', 'roughnessMap']) { at[k] = at[k].clone(); at[k].repeat.set(1, (length + 300) / 30); at[k].needsUpdate = true; }
+  const roadM = surface(at, { r: wet ? 0.35 : 1, env: wet ? 1.8 : 0.6 });
+  if (wet) roadM.color.setScalar(0.7);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(10.5, length + 300), roadM);
   road.rotation.x = -Math.PI / 2; road.position.set(0, 0, -length / 2 + 100); road.receiveShadow = true; scene.add(road);
-  const deck = box(12, 1, length + 300, mat(0x9aa0a6)); deck.position.set(0, -0.55, -length / 2 + 100); scene.add(deck);
+  const conc = TEX.concrete(0xa8a39a, [1, 40]);
+  const deck = box(12, 1, length + 300, surface(conc, { r: 1 })); deck.position.set(0, -0.55, -length / 2 + 100); scene.add(deck);
   for (const s of [-1, 1]) { const rail = box(0.3, 0.9, length + 300, mat(0xd0d4d8, { m: 0.5, r: 0.4 })); rail.position.set(5.6 * s, 0.45, -length / 2 + 100); scene.add(rail); }
   // cable-stayed pylons
-  const pyM = mat(0xd9d4cc, { r: 0.8 }), cableM = new THREE.LineBasicMaterial({ color: 0xf0f0f0 });
+  const pyM = surface(TEX.concrete(0xd9d4cc, [1, 6]), { r: 1 }), cableM = new THREE.LineBasicMaterial({ color: 0xf0f0f0 });
   for (let z = -60; z > -length; z -= 260) {
     const py = new THREE.Group(); py.position.z = z; scene.add(py);
     for (const s of [-1, 1]) { const leg = box(1, 46, 1.4, pyM); leg.position.set(7 * s, 17, 0); leg.rotation.z = -0.12 * s; py.add(leg); }
@@ -46,8 +47,11 @@ export function buildRoad(nGates = 8, opts = {}) {
     const geo = new THREE.BufferGeometry().setFromPoints(pts);
     py.add(new THREE.LineSegments(geo, cableM));
   }
-  // skyline far left
-  for (let i = 0; i < 40; i++) { const h = 20 + Math.random() * 60; const b = box(10 + Math.random() * 14, h, 10 + Math.random() * 10, mat([0xb7a58c, 0x9fb3c8, 0xd6cbb8][i % 3], { r: 0.9 })); b.position.set(-180 - Math.random() * 120, h / 2 - 6, -Math.random() * length); scene.add(b); }
+  // Mumbai skyline across the water, with lit windows and red lights on the tallest towers
+  const sky1 = skyline(scene, { x0: -340, x1: -170, z0: -length, z1: 60, count: E.gfx === 'fast' ? 34 : 60, hMin: 20, hMax: 130, night: wet });
+  const sky2 = skyline(scene, { x0: 200, x1: 320, z0: -length * 0.7, z1: -length * 0.2, count: E.gfx === 'fast' ? 10 : 18, hMin: 15, hMax: 70, night: wet });
+  H.ticks.push(sky1.tick, sky2.tick);
+  if (wet) { const R = rain(scene); H.ticks.push(R.tick); H.rain = R; }
 
   // toll gantries with three lanes
   const gateM = mat(0x2a3a4a, { m: 0.5, r: 0.4 });

@@ -2,6 +2,7 @@
 // © 2026 Aristotle. All rights reserved.
 export const settings = {
   voice: 'recorded', rate: 1, narrate: true, music: 0.35, sfx: 0.8, muted: false,
+  voiceSrc: 'auto', // 'auto': this device's Indian English voices when it has them, else the recordings; 'device'; 'recorded'
 };
 
 // ================= Narration =================
@@ -34,10 +35,40 @@ export function pickVoice() {
   if (want === 'female') return (chosen = en.find(v => fem.test(v.name)) || en[0] || voices[0]);
   return (chosen = en.find(v => mal.test(v.name) && !/female/i.test(v.name)) || en[0] || voices[0]);
 }
+// ---- this device's own Indian English voices (Edge: Neerja, Prabhat; Windows: Heera, Ravi; Android: Google English India) ----
+const FEMALE = new Set(['meera', 'mag', 'pp', 'vidhi', 'cjm', 'asha']);
+const isIN = v => /en[-_]IN/i.test(v.lang) || /india/i.test(v.name);
+const FEM_RE = /neerja|heera|aditi|veena|isha|kajal|swara|female/i, MAL_RE = /prabhat|ravi|hemant|rishi|madhur|\bmale/i;
+export function indianVoices() {
+  if (!synth) return [];
+  if (!voices.length) voices = synth.getVoices();
+  const list = voices.filter(isIN);
+  // natural (online) voices first: they sound far better
+  return list.sort((a, b) => (/natural|online/i.test(b.name) ? 1 : 0) - (/natural|online/i.test(a.name) ? 1 : 0));
+}
+export function usingDevice() {
+  if (settings.voiceSrc === 'recorded') return false;
+  return indianVoices().length > 0;
+}
+function deviceVoiceFor(who) {
+  const list = indianVoices(); if (!list.length) return null;
+  const fem = FEMALE.has(who || 'meera');
+  const want = list.filter(v => (fem ? FEM_RE.test(v.name) && !/\bmale/i.test(v.name.replace(/female/i, '')) : MAL_RE.test(v.name) && !/female/i.test(v.name)));
+  const pool = want.length ? want : list;
+  const keys = Object.keys(CAST).filter(k => FEMALE.has(k) === fem);
+  const v = pool[Math.max(0, keys.indexOf(who || 'meera')) % pool.length];
+  // no voice of the right kind on this device: shift the pitch so men and women still sound different
+  const shift = want.length ? 0 : FEM_RE.test(v.name) ? (fem ? 0 : -0.28) : MAL_RE.test(v.name) ? (fem ? 0.25 : 0) : (fem ? 0.08 : -0.22);
+  return { v, shift };
+}
 export function voiceInfo() {
   if (!synth) return { ok: false, text: 'This browser has no speech engine, so the lessons show as captions only.' };
   if (!voices.length) loadVoices();
   if (!chosen) return { ok: false, text: 'No voices found yet. Captions still show every word. Try Test voice once more in a moment.' };
+  const ind = indianVoices();
+  if (settings.voiceSrc === 'recorded') return { ok: true, indian: false, text: ind.length ? `Using the game's recorded voices. This device also has Indian English voices: ${ind.slice(0, 4).map(v => v.name).join(', ')}.` : "Using the game's recorded voices." };
+  if (ind.length) return { ok: true, indian: true, text: `Using this device's Indian English voices: ${ind.slice(0, 4).map(v => v.name).join(', ')}.` };
+  if (settings.voiceSrc === 'device') return { ok: false, text: "This device has no Indian English voice yet, so the game's recordings play. On Windows, open the game in Microsoft Edge for Neerja and Prabhat. On Android, add Google's English (India) voice in Settings, Text-to-speech." };
   const indian = /en[-_]IN/i.test(chosen.lang) || /india/i.test(chosen.name);
   return {
     ok: true, indian,
@@ -175,7 +206,7 @@ export function say(text, { force = false, who = null, chain = false } = {}) {
   const silent = () => new Promise(res => setTimeout(() => res(my === token), readTime(text) * 1000));
   if (!clipFor(text, who)) (globalThis.__missing ||= new Map()).set(String(text).trim(), who || 'meera');
   if (settings.muted || (!settings.narrate && !force)) return silent();
-  const file = clipFor(text, who);
+  const file = usingDevice() ? null : clipFor(text, who);
   if (file) return playClip(file, my).then(r => (r === null ? (my === token ? tts() : false) : r));
   return tts();
   function tts() {
@@ -189,8 +220,11 @@ export function say(text, { force = false, who = null, chain = false } = {}) {
       if (my !== token) return res(false);
       if (i >= parts.length) return res(true);
       const u = new SpeechSynthesisUtterance(parts[i++]);
-      if (chosen) { u.voice = chosen; u.lang = chosen.lang; } else u.lang = 'en-IN';
-      u.rate = settings.rate * cast.rate; u.pitch = cast.pitch; u.volume = 1;
+      const dd = usingDevice() ? deviceVoiceFor(who) : null, dv = dd && dd.v;
+      const vv = dv || chosen;
+      if (vv) { u.voice = vv; u.lang = vv.lang; } else u.lang = 'en-IN';
+      // with a real Indian voice, keep pitch near natural so it does not sound robotic
+      u.rate = settings.rate * (dv ? 0.5 + cast.rate * 0.5 : cast.rate); u.pitch = dv ? Math.max(0.5, Math.min(1.6, 1 + (cast.pitch - 1) * 0.35 + dd.shift)) : cast.pitch; u.volume = 1;
       live.add(u);
       let done = false, started = false;
       const words = u.text.split(' ').length;

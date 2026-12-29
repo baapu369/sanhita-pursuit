@@ -1,27 +1,27 @@
 // Episode 1 — The Paper King (Class 1). Walk the city, watch the case films, and stop Kaagaz at every step.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, setScene, flyCam, wait, removeLabels, disposeScene, tween } from '../engine.js?v=157ae768';
-import { say, stop, sayLines, registerClips, preloadClips, setMusic, fx, sfx } from '../audio.js?v=157ae768';
-import { buildCity, BOUNDS } from '../world/city.js?v=157ae768';
-import { buildCourt } from '../world/court.js?v=157ae768';
-import { buildRoad } from '../world/road.js?v=157ae768';
-import { makeWalker } from '../walker.js?v=157ae768';
-import { playFilm } from '../film.js?v=157ae768';
-import { choose, reveal } from '../games/choice.js?v=157ae768';
-import { runSort } from '../games/sort.js?v=157ae768';
-import { runDuel } from '../games/duel.js?v=157ae768';
-import { runChase } from '../games/chase.js?v=157ae768';
-import { runWordByWord } from '../games/wordbyword.js?v=157ae768';
-import { stepToward } from '../world/people.js?v=157ae768';
-import { EP, FILMS, L, CARDS, BALANCE, DUEL, GATES, DIARY, WBW, PARTS, CLASSES, ARGUE } from './script.js?v=157ae768';
-import { buildClassroom } from '../world/classroom.js?v=157ae768';
-import { runArgue, runAmicus } from '../games/argue.js?v=157ae768';
-import { runDrill } from '../games/drill.js?v=157ae768';
-import { AMICUS } from '../data/amicus.js?v=157ae768';
-import { runBoss } from '../games/boss.js?v=157ae768';
-import { BOSS } from '../data/boss.js?v=157ae768';
-import { classBreak } from '../epkit.js?v=157ae768';
-import { CLIPS } from '../data/voice-ep1.js?v=157ae768';
+import { THREE, setScene, flyCam, wait, removeLabels, disposeScene, tween } from '../engine.js?v=4b6bab68';
+import { say, stop, sayLines, registerClips, preloadClips, setMusic, fx, sfx } from '../audio.js?v=4b6bab68';
+import { buildCity, BOUNDS } from '../world/city.js?v=4b6bab68';
+import { buildCourt } from '../world/court.js?v=4b6bab68';
+import { buildRoad } from '../world/road.js?v=4b6bab68';
+import { makeWalker } from '../walker.js?v=4b6bab68';
+import { playFilm } from '../film.js?v=4b6bab68';
+import { choose, reveal } from '../games/choice.js?v=4b6bab68';
+import { runSort } from '../games/sort.js?v=4b6bab68';
+import { runDuel } from '../games/duel.js?v=4b6bab68';
+import { runChase } from '../games/chase.js?v=4b6bab68';
+import { runWordByWord } from '../games/wordbyword.js?v=4b6bab68';
+import { stepToward } from '../world/people.js?v=4b6bab68';
+import { EP, FILMS, L, CARDS, BALANCE, DUEL, GATES, DIARY, WBW, PARTS, CLASSES, ARGUE } from './script.js?v=4b6bab68';
+import { buildClassroom } from '../world/classroom.js?v=4b6bab68';
+import { runArgue, runAmicus } from '../games/argue.js?v=4b6bab68';
+import { runDrill } from '../games/drill.js?v=4b6bab68';
+import { AMICUS } from '../data/amicus.js?v=4b6bab68';
+import { runBoss } from '../games/boss.js?v=4b6bab68';
+import { BOSS } from '../data/boss.js?v=4b6bab68';
+import { classBreak } from '../epkit.js?v=4b6bab68';
+import { CLIPS } from '../data/voice-ep1.js?v=4b6bab68';
 
 export { EP, FILMS, DIARY, CLIPS, PARTS };
 

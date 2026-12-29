@@ -1,6 +1,6 @@
 // Sanhita Pursuit — 3D engine helpers (three.js, everything built in code)
 // © 2026 Aristotle. All rights reserved.
-import * as THREE from './lib/three.module.min.js?v=157ae768';
+import * as THREE from './lib/three.module.min.js?v=4b6bab68';
 export { THREE };
 
 const E = {
@@ -23,15 +23,30 @@ export function glowTexture() {
   return glowTex;
 }
 
+// Graphics level: 'fast' for older laptops and phones, 'normal', 'best'. Saved in this browser.
+export function gfxLevel() {
+  try { const v = localStorage.getItem('sp-gfx'); if (v === 'fast' || v === 'normal' || v === 'best') return v; } catch (e) {}
+  return Math.min(innerWidth, innerHeight) < 600 ? 'fast' : 'normal';
+}
+export function setGfx(v) { try { localStorage.setItem('sp-gfx', v); } catch (e) {} applyGfx(v); }
+function applyGfx(v) {
+  E.gfx = v; E.quality = v === 'fast' ? 0.75 : 1;
+  if (!E.renderer) return;
+  const dpr = devicePixelRatio || 1;
+  E.renderer.setPixelRatio(v === 'fast' ? 1 : v === 'best' ? Math.min(dpr, 2) : Math.min(dpr, 1.5));
+  E.renderer.shadowMap.type = v === 'fast' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+  E.renderer.shadowMap.needsUpdate = true;
+  resize();
+}
+
 export function init(canvas) {
-  const small = Math.min(innerWidth, innerHeight) < 600;
-  E.quality = small ? 0.75 : 1;
-  const r = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: 'high-performance' });
-  r.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
+  const lvl = gfxLevel();
+  const r = new THREE.WebGLRenderer({ canvas, antialias: lvl !== 'fast', powerPreference: 'high-performance' });
   r.outputColorSpace = THREE.SRGBColorSpace;
-  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
-  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
+  r.shadowMap.enabled = true;
   E.renderer = r;
+  applyGfx(lvl);
   E.camera = new THREE.PerspectiveCamera(50, 1, 0.05, 2000);
   E.camera.userData.look = new THREE.Vector3();
   E.labelLayer = document.getElementById('labels');
@@ -42,23 +57,29 @@ export function init(canvas) {
   r.setAnimationLoop(loop);
 }
 
+// The reflection map every shiny surface uses: a sky with a bright sun, a warm horizon, the ground,
+// and a few soft window panels so polished wood and marble indoors show highlights.
 function buildEnv(renderer) {
   const s = new THREE.Scene();
-  const geo = new THREE.SphereGeometry(10, 32, 16);
+  const geo = new THREE.SphereGeometry(10, 48, 24);
   const cols = [];
   const pos = geo.attributes.position;
+  const top = new THREE.Color(0x5a9be0), hor = new THREE.Color(0xfde6c8), bot = new THREE.Color(0x4f4840);
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i) / 10;
-    const top = new THREE.Color(0x9fd4ff), mid = new THREE.Color(0xf2f6ff), bot = new THREE.Color(0x6d6a66);
-    const c = y > 0 ? mid.clone().lerp(top, y) : mid.clone().lerp(bot, -y);
+    const c = y > 0 ? hor.clone().lerp(top, Math.pow(y, 0.6)) : hor.clone().lerp(bot, Math.min(1, -y * 3));
     cols.push(c.r, c.g, c.b);
   }
   geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
   s.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
-  const panel = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-  panel.material.color.multiplyScalar(4); panel.position.set(0, 6, -6); panel.lookAt(0, 0, 0); s.add(panel);
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(0.7, 16, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff1d6).multiplyScalar(30) }));
+  sun.position.set(5, 6.5, 4); s.add(sun);
+  const panelM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).multiplyScalar(3) });
+  for (const [x, z, ry] of [[0, -8, 0], [-8, 0, Math.PI / 2], [8, 0, -Math.PI / 2]]) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.4), panelM); p.position.set(x, 3.4, z); p.rotation.y = ry; s.add(p);
+  }
   const pm = new THREE.PMREMGenerator(renderer);
-  const rt = pm.fromScene(s, 0.04);
+  const rt = pm.fromScene(s, 0.03);
   pm.dispose();
   return rt.texture;
 }
@@ -66,7 +87,7 @@ function buildEnv(renderer) {
 export function setInsets(right, bottom) { E.insets.right = right; E.insets.bottom = bottom; resize(); }
 
 export function resize() {
-  if (!E.renderer) return;
+  if (!E.renderer || !E.camera) return;
   const w = innerWidth, h = innerHeight;
   E.renderer.setSize(w, h, false);
   const cam = E.camera;
@@ -138,8 +159,17 @@ export function setPaused(v) {
 export function gameNow() { return (E.paused ? pausedAt : performance.now()) - pausedTotal; }
 export function untilResumed() { return new Promise(res => { const c = () => (E.paused ? setTimeout(c, 120) : res()); c(); }); }
 
+let fpsT = 0, fpsN = 0, fpsChecks = 0;
+function watchFps(dt) {
+  if (fpsChecks > 3 || E.gfx === 'fast' || E.paused) return;
+  fpsT += dt; fpsN++;
+  if (fpsT < 4) return;
+  const fps = fpsN / fpsT; fpsT = 0; fpsN = 0; fpsChecks++;
+  if (fps < 28 && E.renderer.getPixelRatio() > 1) { E.renderer.setPixelRatio(Math.max(1, E.renderer.getPixelRatio() - 0.5)); resize(); }
+}
 function loop() {
   const dt = Math.min(0.1, E.clock.getDelta());
+  watchFps(dt);
   const t = E.clock.elapsedTime;
   if (E.paused) { if (E.current) E.renderer.render(E.current.scene, E.camera); return; }
   for (let i = E.tweens.length - 1; i >= 0; i--) {
@@ -250,14 +280,29 @@ export function roundRect(g, x, y, w, h, r) {
   g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
 }
 
-export function skyDome(top = 0x3d8fe0, bottom = 0xcfe8ff, radius = 400) {
+export function skyDome(top = 0x3d8fe0, bottom = 0xcfe8ff, radius = 400, sunDir = [0.45, 0.35, -0.8]) {
   const m = new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false,
-    uniforms: { top: { value: new THREE.Color(top) }, bottom: { value: new THREE.Color(bottom) } },
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { top: { value: new THREE.Color(top) }, bottom: { value: new THREE.Color(bottom) }, sun: { value: new THREE.Vector3(...sunDir).normalize() } },
     vertexShader: 'varying vec3 vp; void main(){ vp = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-    fragmentShader: 'uniform vec3 top; uniform vec3 bottom; varying vec3 vp; void main(){ float h = clamp(vp.y*0.5+0.5,0.0,1.0); gl_FragColor = vec4(mix(bottom, top, pow(h,1.4)),1.0);\n#include <colorspace_fragment>\n}',
+    fragmentShader: `uniform vec3 top; uniform vec3 bottom; uniform vec3 sun; varying vec3 vp;
+      float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+      float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
+      void main(){
+        float h = clamp(vp.y*0.5+0.5,0.0,1.0);
+        vec3 c = mix(bottom, top, pow(h,1.4));
+        float d = max(dot(normalize(vp), sun), 0.0);
+        c += vec3(1.0,0.82,0.55) * (pow(d, 8.0)*0.35 + pow(d, 64.0)*0.6) + vec3(1.0,0.97,0.9) * smoothstep(0.9993, 0.9997, d) * 2.5;
+        float haze = 1.0 - smoothstep(0.0, 0.18, vp.y);
+        c = mix(c, bottom*1.05, haze*0.55);
+        if (vp.y > 0.04) { vec2 q = vp.xz/(vp.y+0.15)*1.6; float n = vn(q)*0.55 + vn(q*2.3)*0.3 + vn(q*5.1)*0.15; float cl = smoothstep(0.55, 0.85, n) * smoothstep(0.04, 0.3, vp.y); c = mix(c, vec3(1.0,0.97,0.94) + vec3(1.0,0.8,0.6)*pow(d,6.0)*0.3, cl*0.6); }
+        gl_FragColor = vec4(c,1.0);
+        #include <colorspace_fragment>
+      }`,
   });
-  return new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 16), m);
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 24), m);
+  mesh.renderOrder = -1; mesh.frustumCulled = false;
+  return mesh;
 }
 
 export function cloudPuff(scale = 1) {
@@ -282,10 +327,15 @@ export function lights(scene, o = {}) {
   sun.castShadow = true;
   const s = o.shadowSize ?? 10;
   sun.shadow.camera.left = -s; sun.shadow.camera.right = s; sun.shadow.camera.top = s; sun.shadow.camera.bottom = -s;
-  sun.shadow.mapSize.set(E.quality < 1 ? 1024 : 2048, E.quality < 1 ? 1024 : 2048);
-  sun.shadow.bias = -0.0005; sun.shadow.radius = 4;
+  const ms = E.gfx === 'fast' ? 1024 : E.gfx === 'best' ? 4096 : 2048;
+  sun.shadow.mapSize.set(ms, ms);
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = E.gfx === 'best' ? 6 : 4;
   scene.add(sun);
-  return { hemi, sun };
+  // light bounced back from the ground and walls, so shadows are soft and not black
+  const bounce = new THREE.DirectionalLight(o.bounceColor ?? 0xffe0c0, o.bounce ?? 0.35);
+  const sp = o.sunPos ?? [6, 12, 8]; bounce.position.set(-sp[0], sp[1] * 0.4, -sp[2]);
+  scene.add(bounce);
+  return { hemi, sun, bounce };
 }
 
 export function disposeScene(scene) {
@@ -293,7 +343,7 @@ export function disposeScene(scene) {
     if (o.geometry) o.geometry.dispose();
     if (o.material) {
       const ms = Array.isArray(o.material) ? o.material : [o.material];
-      ms.forEach(m => { if (m.map && m.map !== glowTex) m.map.dispose(); m.dispose(); });
+      ms.forEach(m => { for (const k of ['map', 'normalMap', 'roughnessMap', 'emissiveMap']) if (m[k] && m[k] !== glowTex) m[k].dispose(); m.dispose(); });
     }
   });
 }

@@ -287,3 +287,28 @@ a.teach:hover{background:rgba(255,60,60,.25)}
 #diagram svg{width:100%;height:auto;display:block}
 #diagram svg text{font-family:"Nunito",sans-serif}
 #talkText[data-burst]:not([data-burst=""])::after{content:attr(data-burst);margin-left:8px;font-size:12px;color:var(--mute);vertical-align:super}
+
+/* ---- pause dock makes room on any screen (tablets included) ---- */
+@media(min-width:901px){
+  body.docked #talk, body.docked .fcap{left:var(--dockW,272px);right:12px;width:auto;transform:none}
+  body.docked #panel{left:auto}
+}
+@media(max-width:900px){
+  /* the dock becomes a strip at the top; the bars at the bottom stay readable */
+  #pauseDock{left:8px;right:8px;top:8px;bottom:auto;width:auto;max-height:42vh;flex-direction:row;flex-wrap:wrap;padding:10px;gap:6px}
+  #pauseDock .btn{width:auto;flex:1 1 140px;min-height:44px}
+  #pauseDock .dhead{flex-basis:100%;font-size:20px}
+  #pauseDock .dsub{flex-basis:100%;font-size:13px}
+  #pauseDock .teachrow{flex-direction:row;flex-wrap:wrap;flex-basis:100%}
+  body.docked #filmBoard{top:var(--dockH,40vh);max-height:calc(100% - var(--dockH,40vh) - 200px)}
+  body.docked #panel{top:auto;max-height:calc(100% - var(--dockH,40vh) - 12px)}
+}
+/* touch screens: bigger tap targets in the talk bar and film bar */
+@media (hover:none), (pointer:coarse){
+  #talk .tbtns .btn, .fctl .btn, #hudPause, #chasePause{min-height:44px;min-width:44px}
+}
+@media(max-width:700px){
+  #talk{grid-template-columns:1fr}
+  #talk .tbtns{grid-column:1;grid-row:auto;justify-content:flex-end;flex-wrap:wrap}
+}
+#sSrcInfo{font-size:13px;margin:-4px 0 8px;line-height:1.4}

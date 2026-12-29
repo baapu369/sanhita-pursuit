@@ -1,15 +1,15 @@
 // Sanhita Pursuit — title, inspectors, case board, settings, film library, results.
 // © 2026 Aristotle. All rights reserved.
-import { init, setScene, flyCam, clearTweens, setPaused, untilResumed } from './engine.js?v=157ae768';
-import E from './engine.js?v=157ae768';
-import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic, clipDur } from './audio.js?v=157ae768';
-import { PAIRS, OFFENCES } from './data/sections.js?v=157ae768';
-import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js?v=157ae768';
-import { setEp, setTopic, topicPairs, teacherHTML, teacherForPair, TOPIC } from './topic.js?v=157ae768';
-import { buildCity } from './world/city.js?v=157ae768';
-import { playFilm } from './film.js?v=157ae768';
-import { EPISODES } from './data/episodes.js?v=157ae768';
-import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js?v=157ae768';
+import { init, setScene, flyCam, clearTweens, setPaused, untilResumed, setGfx } from './engine.js?v=4b6bab68';
+import E from './engine.js?v=4b6bab68';
+import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic, clipDur, voiceInfo } from './audio.js?v=4b6bab68';
+import { PAIRS, OFFENCES } from './data/sections.js?v=4b6bab68';
+import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js?v=4b6bab68';
+import { setEp, setTopic, topicPairs, teacherHTML, teacherForPair, TOPIC } from './topic.js?v=4b6bab68';
+import { buildCity } from './world/city.js?v=4b6bab68';
+import { playFilm } from './film.js?v=4b6bab68';
+import { EPISODES } from './data/episodes.js?v=4b6bab68';
+import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js?v=4b6bab68';
 
 const KEY = 'sanhita-pursuit-v1';
 let S = load();
@@ -83,8 +83,11 @@ const TS = { normal: 1, large: 1.15, xl: 1.32 };
 function applyText() { document.documentElement.style.setProperty('--ts', TS[settings.textSize || 'large'] || 1.15); }
 applyText();
 function openSettings(push = false) {
-  const c = modal(`<h2>Voice, sound and text</h2>
+  const c = modal(`<h2>Voice, sound, text and graphics</h2>
     <div class="setrow"><span>Text size</span><div class="seg" id="sTs"><button data-v="normal">Normal</button><button data-v="large">Large</button><button data-v="xl">Extra large</button></div></div>
+    <div class="setrow"><span>Graphics</span><div class="seg" id="sGfx"><button data-v="fast">Fast</button><button data-v="normal">Normal</button><button data-v="best">Best</button></div></div>
+    <div class="setrow"><span>Voices</span><div class="seg" id="sSrc"><button data-v="auto">Indian voice of this device</button><button data-v="recorded">Game recordings</button></div></div>
+    <p class="muted small" id="sSrcInfo"></p>
     <div class="setrow"><span>Character voices</span><div class="seg" id="sNar"><button data-v="1">On</button><button data-v="0">Off (captions only)</button></div></div>
     <div class="setrow"><span>Voice speed</span><input type="range" id="sRate" min="0.9" max="1.1" step="0.05" value="${settings.rate}"></div>
     <div class="setrow"><span>Music</span><input type="range" id="sMus" min="0" max="1" step="0.05" value="${settings.music}"></div>
@@ -93,6 +96,13 @@ function openSettings(push = false) {
   const ts = c.querySelector('#sTs');
   const paintTs = () => ts.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (settings.textSize || 'large')));
   paintTs(); ts.onclick = e => { const b = e.target.closest('button'); if (!b) return; settings.textSize = b.dataset.v; applyText(); paintTs(); persist(); };
+  const src = c.querySelector('#sSrc'), srcInfo = c.querySelector('#sSrcInfo');
+  const paintSrc = () => { src.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (settings.voiceSrc === 'recorded' ? 'recorded' : 'auto'))); srcInfo.textContent = voiceInfo().text; };
+  paintSrc(); setTimeout(paintSrc, 600);
+  src.onclick = e => { const b = e.target.closest('button'); if (!b) return; settings.voiceSrc = b.dataset.v; paintSrc(); persist(); };
+  const gx = c.querySelector('#sGfx');
+  const paintGx = () => gx.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === E.gfx));
+  paintGx(); gx.onclick = e => { const b = e.target.closest('button'); if (!b) return; setGfx(b.dataset.v); paintGx(); toast(b.dataset.v === 'fast' ? 'Fast graphics: smoother on older laptops. Shadows are simpler.' : b.dataset.v === 'best' ? 'Best graphics: sharpest picture. Rain and shadows are fullest from the next scene.' : 'Normal graphics.'); };
   const seg = c.querySelector('#sNar');
   const paint = () => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', (+b.dataset.v === 1) === settings.narrate));
   paint();
@@ -103,7 +113,7 @@ function openSettings(push = false) {
   c.querySelector('#sTest').onclick = () => { unlockAudio(); say('Then we answer every hole with the exact words of the law. In this case, every word matters.', { who: 'meera', force: true }); };
   c.querySelector('#sDone').onclick = () => { stop(); closeModal(); };
 }
-function persist() { S.settings = { narrate: settings.narrate, rate: settings.rate, music: settings.music, sfx: settings.sfx, textSize: settings.textSize || 'large' }; save(); }
+function persist() { S.settings = { narrate: settings.narrate, rate: settings.rate, music: settings.music, sfx: settings.sfx, textSize: settings.textSize || 'large', voiceSrc: settings.voiceSrc || 'auto' }; save(); }
 
 // ---------- dialogue bar ----------
 // Long lines are shown two lines at a time: sentences grouped into short bursts, timed to the voice.
@@ -126,22 +136,34 @@ function showBursts(l) {
   for (let i = 1; i < parts.length; i++) { burstT.push(setTimeout(() => paint(i), dur * acc / total)); acc += parts[i].length; }
 }
 let talkToken = 0;
+// Listen again: the ↻ button (or R) replays the line on screen; ◀ (or B) goes back one line and plays on from there.
+let talkCtl = null;
 function talk(lines) {
   const my = ++talkToken;
   const bar = $('#talk');
   return (async () => {
-    for (const l of lines) {
+    let i = 0;
+    while (i < lines.length) {
       if (my !== talkToken) return;
+      const l = lines[i];
       const c = CAST[l.who] || CAST.meera;
       $('#talkWho').textContent = c.name; $('#talkWho').style.color = c.color; $('#talkText').textContent = l.text;
       $('#talkNext').classList.remove('hidden');
+      $('#talkBack').classList.toggle('hidden', i === 0);
       const tb = $('#talkTeach'); const teach = /teacher|the class (said|put|called|mentioned|stressed|gave|on)|your class/i.test(l.text);
       tb.classList.toggle('hidden', !teach); tb.onclick = () => { setTopic(TOPIC.keys, l.text); document.dispatchEvent(new CustomEvent('sp:pause')); };
       if (!teach) setTopic(TOPIC.keys.length ? TOPIC.keys : [], l.text);
       bar.classList.remove('hidden');
-      await new Promise(res => { let done = false; const fin = () => { if (!done) { done = true; res(); } }; $('#talkNext').onclick = () => { sfx.click(); stop(); fin(); };
-        const speak = () => { const ep0 = E.pauseEpoch; showBursts(l); say(l.text, { who: l.who }).then(() => { if (done) return; if (E.pauseEpoch !== ep0 || E.paused) untilResumed().then(speak); else setTimeout(fin, 500); }); };
+      const step = await new Promise(res => {
+        let done = false, rep = 0;
+        const fin = (v = 1) => { if (!done) { done = true; talkCtl = null; res(v); } };
+        $('#talkNext').onclick = () => { sfx.click(); stop(); fin(1); };
+        const speak = () => { const r = ++rep, ep0 = E.pauseEpoch; showBursts(l); say(l.text, { who: l.who }).then(() => { if (done || r !== rep) return; if (E.pauseEpoch !== ep0 || E.paused) untilResumed().then(() => { if (r === rep) speak(); }); else setTimeout(() => { if (r === rep) fin(1); }, 500); }); };
+        talkCtl = { again: () => { if (done) return; stop(); speak(); }, back: () => { if (done || i === 0) return; stop(); fin(-1); } };
+        $('#talkAgain').onclick = () => { sfx.click(); talkCtl && talkCtl.again(); };
+        $('#talkBack').onclick = () => { sfx.click(); talkCtl && talkCtl.back(); };
         speak(); });
+      i = Math.max(0, i + step);
     }
     if (my === talkToken) bar.classList.add('hidden');
   })();
@@ -152,7 +174,9 @@ function caption(l) {
   const c = CAST[l.who] || CAST.meera;
   burstT.forEach(clearTimeout); burstT = [];
   $('#talkWho').textContent = c.name; $('#talkWho').style.color = c.color; $('#talkText').textContent = l.text; $('#talkText').dataset.burst = '';
-  $('#talkNext').classList.add('hidden');
+  $('#talkNext').classList.add('hidden'); $('#talkBack').classList.add('hidden');
+  talkCtl = { again: () => { stop(); say(l.text, { who: l.who }); }, back: () => {} };
+  $('#talkAgain').onclick = () => { sfx.click(); talkCtl.again(); };
   $('#talk').classList.remove('hidden');
   clearTimeout(capT); capT = setTimeout(() => { if (my === talkToken) $('#talk').classList.add('hidden'); }, Math.max(4000, l.text.split(' ').length * 420));
 }
@@ -257,13 +281,21 @@ async function openLibrary() {
 
 // ---------- pause: a dock at the side, so the screen stays visible; Space pauses and resumes ----------
 let pauseOpen = false, base = { depth: 0, open: false };
+const TOUCH = !!(globalThis.matchMedia && matchMedia('(hover: none), (pointer: coarse)').matches);
+// make room for the dock: the talk bar, film captions and panels move aside instead of sitting under it
+function dockSpace() {
+  const d = $('#pauseDock'), on = pauseOpen && !d.classList.contains('hidden');
+  document.body.classList.toggle('docked', on);
+  if (on) { const r = d.getBoundingClientRect(); document.documentElement.style.setProperty('--dockW', Math.ceil(r.right + 10) + 'px'); document.documentElement.style.setProperty('--dockH', Math.ceil(r.bottom + 8) + 'px'); }
+}
+addEventListener('resize', () => { if (pauseOpen) dockSpace(); });
 const canPause = () => !!running || !$('#film').classList.contains('hidden');
 function pauseGame() {
   if (pauseOpen || !canPause()) return;
   pauseOpen = true; setPaused(true); pauseAudio();
   base = { depth: modalDepth(), open: modalOpen() };
   const d = $('#pauseDock');
-  d.innerHTML = `<div class="dhead">❚❚ Paused</div><p class="dsub">Everything has stopped. Press <kbd>Space</kbd> to carry on.</p>
+  d.innerHTML = `<div class="dhead">❚❚ Paused</div><p class="dsub">${TOUCH ? 'Everything has stopped. Tap Resume to carry on. In the talk bar, ↻ Again plays a line again and ◀ goes back a line.' : 'Everything has stopped. Press <kbd>Space</kbd> to carry on. While someone speaks, <kbd>R</kbd> plays the line again and <kbd>B</kbd> goes back a line.'}</p>
     <button class="btn primary" id="dResume">▶ Resume</button>
     <button class="btn" id="dBook">CrPC ⇄ BNSS: sections now</button>
     <button class="btn" id="dAll">All sections in the game</button>
@@ -272,6 +304,7 @@ function pauseGame() {
     <button class="btn" id="dSet">Voice, sound and text size</button>
     <button class="btn ghost" id="dQuit">Leave the case</button>`;
   d.classList.remove('hidden');
+  dockSpace();
   d.querySelector('#dResume').onclick = resumeGame;
   d.querySelector('#dBook').onclick = () => openBook({ push: true });
   d.querySelector('#dAll').onclick = () => openBook({ push: true, view: 'all' });
@@ -285,7 +318,7 @@ function resumeGame() {
   while (modalDepth() > base.depth) closeModal();
   if (!base.open) hideModal();
   $('#pauseDock').classList.add('hidden');
-  pauseOpen = false; setPaused(false); resumeMusic(); sfx.click();
+  pauseOpen = false; dockSpace(); setPaused(false); resumeMusic(); sfx.click();
 }
 $('#hudPause').onclick = pauseGame; $('#talkPause').onclick = pauseGame; $('#chasePause').onclick = pauseGame;
 document.addEventListener('sp:pause', () => { if (pauseOpen) { const t = $('#pauseDock .teachrow'); const h = teacherHTML(); if (t) t.outerHTML = h; else if (h) $('#dSet').insertAdjacentHTML('beforebegin', h); } else pauseGame(); });
@@ -303,6 +336,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (k === 'p') { if (pauseOpen) resumeGame(); else pauseGame(); e.preventDefault(); }
+  if ((k === 'r' || k === 'b') && !pauseOpen && !modalOpen() && talkCtl && !$('#talk').classList.contains('hidden')) { e.preventDefault(); if (k === 'r') talkCtl.again(); else talkCtl.back(); }
   if (k === 'escape') { if (pauseOpen) { if (modalDepth() > base.depth || (modalOpen() && !base.open)) closeModal(); else resumeGame(); } else pauseGame(); e.preventDefault(); }
 });
 addEventListener('keyup', e => { if (spaceHandled && (e.code === 'Space' || e.key === ' ')) { e.preventDefault(); spaceHandled = false; } });
