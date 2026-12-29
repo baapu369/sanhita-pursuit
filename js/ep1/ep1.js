@@ -13,21 +13,25 @@ import { runDuel } from '../games/duel.js';
 import { runChase } from '../games/chase.js';
 import { runWordByWord } from '../games/wordbyword.js';
 import { stepToward } from '../world/people.js';
-import { EP, FILMS, L, CARDS, BALANCE, DUEL, GATES, DIARY, WBW } from './script.js';
+import { EP, FILMS, L, CARDS, BALANCE, DUEL, GATES, DIARY, WBW, PARTS, CLASSES, ARGUE } from './script.js';
+import { buildClassroom } from '../world/classroom.js';
+import { runArgue } from '../games/argue.js';
+import { classBreak } from '../epkit.js';
 import { CLIPS } from '../data/voice-ep1.js';
 
-export { EP, FILMS, DIARY, CLIPS };
+export { EP, FILMS, DIARY, CLIPS, PARTS };
 
 // The places and film actions, shared by the episode and the film library
 export function stage() {
   const H = buildCity();
-  const S = { H, CM: null, CH: null, R: null, cur: null };
+  const S = { H, CM: null, CH: null, R: null, CL: null, cur: null };
   const P = H.people;
   const places = {
     city: () => H, bank: () => H, square: () => H, street: () => H,
     magCourt: () => (S.CM ||= buildCourt('mag')),
     hcHall: () => (S.CH ||= buildCourt('hc')),
     chase: () => (S.R ||= buildRoad(GATES.length)),
+    class: () => (S.CL ||= buildClassroom()),
   };
   S.places = places;
   S.usePlace = (name) => { const X = (places[name] || places.city)(); if (X !== S.cur) { setScene(X); S.cur = X; } return X; };
@@ -45,7 +49,7 @@ export function stage() {
       fx.siren(3);
     },
   };
-  S.dispose = () => { for (const X of [H, S.CM, S.CH, S.R]) if (X) { removeLabels(X); disposeScene(X.scene); } };
+  S.dispose = () => { for (const X of [H, S.CM, S.CH, S.R, S.CL]) if (X) { removeLabels(X); disposeScene(X.scene); } };
   return S;
 }
 
@@ -162,8 +166,13 @@ export async function run(G) {
   const r5 = W.addRing('hcd', 0, -24.5, 'High Court', 0xffb347);
   await W.waitRing([r5]); r5.remove(); W.enabled = false; stop();
   await film('f5');
+  // class break with Vidhi, then counsel argue before the Judge
+  await classBreak({ G, X: usePlace('class'), C: CLASSES.inherent, challenge: G.mode === 'challenge' });
   const ch = usePlace('hcHall');
   setMusic('court');
+  G.objective('Judge each submission, then settle it with the exact law');
+  flyCam(...ch.cams.wide, 1); G.hud(false); await G.talk([L.hcArgue]); G.hud(true);
+  await runArgue({ G, CH: ch, items: ARGUE.hc, judge: 'judge', seconds: G.mode === 'challenge' ? 30 : 0, part: 'argue' });
   // the torn page: rebuild s.528 word by word
   flyCam(...ch.cams.duel, 1);
   ch.people.kaagaz.userData.armPose = 'argue'; fx.paper();

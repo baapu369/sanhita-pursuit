@@ -5,6 +5,7 @@ import { makePerson } from './people.js';
 
 function box(w, h, d, m) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.castShadow = true; b.receiveShadow = true; return b; }
 
+const TITLES = { hc: 'IN THE HIGH COURT OF JUDICATURE', mag: 'COURT OF THE JUDICIAL MAGISTRATE', sessions: 'COURT OF SESSION', cjm: 'COURT OF THE CHIEF JUDICIAL MAGISTRATE' };
 export function buildCourt(kind = 'hc') {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(kind === 'hc' ? 0x2a1c12 : 0x2b2118);
@@ -26,7 +27,7 @@ export function buildCourt(kind = 'hc') {
   const chairBack = box(1.4, 2.6, 0.3, mat(0x7a1d1d, { r: 0.6 })); chairBack.position.set(0, 2.9, -9.6); scene.add(chairBack);
   // scales of justice emblem on the back wall
   const emb = textPlane('⚖', { w: 256, h: 256, size: 200, color: '#e9c46a', pw: 2.2 }); emb.position.set(0, 6.6, -10.75); scene.add(emb);
-  const title = textPlane(kind === 'hc' ? 'IN THE HIGH COURT OF JUDICATURE' : "COURT OF THE JUDICIAL MAGISTRATE", { w: 1024, h: 110, size: 54, color: '#f3e3b5', bg: 'rgba(60,30,15,.9)', pw: 8 });
+  const title = textPlane(TITLES[kind] || TITLES.mag, { w: 1024, h: 110, size: 54, color: '#f3e3b5', bg: 'rgba(60,30,15,.9)', pw: 8 });
   title.position.set(0, 8.8, -10.75); scene.add(title);
   // lawyers' tables
   for (const s of [-1, 1]) { const t = box(3.4, 0.9, 1.4, wood); t.position.set(3.2 * s, 0.45, 0.5); scene.add(t); }
@@ -38,10 +39,14 @@ export function buildCourt(kind = 'hc') {
   for (const x of [-5, 5]) { const f = new THREE.Group(); f.position.set(x, 8.5, 0); scene.add(f); for (let i = 0; i < 3; i++) { const bl = box(2, 0.04, 0.3, woodD); bl.rotation.y = i * 2.09; bl.position.set(Math.cos(i * 2.09) * 0.0, 0, 0); f.add(bl); } H.ticks.push((dt) => { f.rotation.y += dt * 4; }); }
 
   const add = (k, kind2, x, z, ry = 0, y = 0) => { const p = makePerson(kind2); p.position.set(x, y, z); p.rotation.y = ry; scene.add(p); H.people[k] = p; return p; };
-  if (kind === 'hc') add('judge', 'judge', 0, -8.6, 0, 1.2); else add('judge', 'magistrate', 0, -8.6, 0, 1.2);
+  if (kind === 'hc' || kind === 'sessions') add('judge', 'judge', 0, -8.6, 0, 1.2); else add('judge', 'magistrate', 0, -8.6, 0, 1.2);
   add('kaagaz', 'kaagaz', -3.2, -2.3, 0.15);
-  add('meera', 'acp', 3.6, 1.6, -0.4);
-  add('lawyer', 'lawyer', -4.6, 1.4, 0.2);
+  add('meera', 'acp', 5.3, 2.6, -0.9);
+  add('defence', 'defence', -3.0, 1.7, Math.PI - 0.55);
+  add('pp', 'pp', 3.0, 1.7, Math.PI + 0.55);
+  // name boards on the lawyers' tables
+  const tag = (t, x) => { const b = textPlane(t, { w: 512, h: 90, size: 40, color: '#f3e3b5', bg: 'rgba(40,20,10,.92)', pw: 2.2 }); b.position.set(x, 1.05, 1.22); scene.add(b); };
+  tag('DEFENCE', -3.2); tag('PUBLIC PROSECUTOR', 3.2);
   for (let i = 0; i < 6; i++) { const p = makePerson('civilian'); p.position.set((i % 2 ? 1 : -1) * (2.5 + (i % 3) * 1.6), 0.25, 4.4 + Math.floor(i / 2) * 2); p.rotation.y = Math.PI; scene.add(p); p.scale.setScalar(0.98); H.ticks.push((dt, t) => p.userData.tick(dt, t + i)); }
   H.people.judge.position.y = 1.2;
   H.ticks.push((dt, t) => { for (const k in H.people) H.people[k].userData.tick(dt, t); });
@@ -51,6 +56,11 @@ export function buildCourt(kind = 'hc') {
     judgeClose: [[0.6, 3.6, -4.2], [0, 3.4, -8.6]],
     duel: [[2.8, 2.8, 6.5], [-2.2, 2.1, -3]],
     magBench: [[2.5, 4.2, 4.5], [0, 3.6, -8]],
+    bench: [[2.5, 4.2, 4.5], [0, 3.6, -8]],
+    wide: [[0, 5.2, 10], [0, 2, -5]],
+    pp: [[1.2, 2.3, -2.6], [3.2, 1.75, 1.8]],
+    def: [[-1.2, 2.3, -2.6], [-3.2, 1.75, 1.8]],
+    lawyers: [[0, 2.6, -4.4], [0, 1.6, 2.4]],
   };
   H.update = (dt, t) => H.ticks.forEach(f => f(dt, t));
   return H;

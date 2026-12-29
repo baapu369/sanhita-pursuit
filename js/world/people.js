@@ -4,7 +4,7 @@ import { THREE, mat } from '../engine.js';
 
 const SKIN = [0xc68a5a, 0xb87a4b, 0xd9a274, 0x9c6a44, 0xe0b08a];
 
-// kind: inspector | acp | constable | kaagaz | judge | magistrate | lawyer | manager | sho | civilian
+// kind: inspector | acp | constable | kaagaz | judge | magistrate | lawyer | pp | defence | manager | sho | civilian
 export function makePerson(kind = 'civilian', o = {}) {
   const g = new THREE.Group();
   const skin = mat(o.skin ?? SKIN[Math.floor(Math.random() * SKIN.length)], { r: 0.7 });
@@ -98,6 +98,8 @@ function paletteFor(kind, o) {
     case 'judge': return { shirt: 0xffffff, pants: 0x111111, hair: 0xcfcfcf, robe: 1, robeColor: 0x121212, hairStyle: o.bald ? 'bald' : '' };
     case 'magistrate': return { shirt: 0xffffff, pants: 0x111111, hair: 0x1a1410, hairStyle: 'bun', robe: 1, robeColor: 0x1b1b1b };
     case 'lawyer': return { shirt: 0xffffff, pants: 0x111111, hair: 0x1a1410, robe: 1, robeColor: 0x222222 };
+    case 'pp': return { shirt: 0xffffff, pants: 0x111111, hair: 0x120d0a, hairStyle: 'bun', robe: 1, robeColor: 0x1a1a22 };
+    case 'defence': return { shirt: 0xffffff, pants: 0x111111, hair: 0x2a2018, robe: 1, robeColor: 0x0f0f0f, moustache: 1, fat: 1.12 };
     case 'manager': return { shirt: 0x9cc3e6, pants: 0x34404e, hair: 0x2a2a2a, tie: 0x8a1f2b };
     default: {
       const shirts = [0xd94f4f, 0x4f8fd9, 0xe8c547, 0x5fbf77, 0xb065c9, 0xf08a3c, 0xeeeeee, 0x3fb8b0];

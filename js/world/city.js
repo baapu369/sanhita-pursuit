@@ -231,6 +231,9 @@ export function buildCity() {
     crowd: [[3, 3.5, -8], [-6, 1.5, -15]],
     scale: [[6, 6, -2], [0, 4.5, -12]],
     hcFront: [[0, 6, -12], [0, 9, -34]],
+    station: [[4, 3.2, 21.5], [9.6, 1.6, 17.4]],
+    square: [[0, 6, 26], [0, 2, 10]],
+    skyline: [[14, 18, 40], [0, 2, -2]],
   };
   H.update = (dt, t) => { H.ticks.forEach(f => f(dt, t)); };
   return H;

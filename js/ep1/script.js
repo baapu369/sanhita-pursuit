@@ -181,6 +181,7 @@ export const L = {
   affYes: { who: 'mag', text: 'Good. Everything is in order.' },
   goStreet: { who: 'meera', text: 'The EOW has the case. But the street outside the court is boiling. Walk to the giant scale.' },
   balanceDone: { who: 'meera', text: 'Level and fair. Now Kaagaz has run to the High Court to get the FIR quashed. Follow him to the High Court.' },
+  hcArgue: { who: 'judge', text: 'Before the accused addresses me himself, I will hear his counsel and the Public Prosecutor on the law.' },
   duelIntro: { who: 'meera', text: 'He will fire his arguments at you. Block each one with the exact law before it reaches you.' },
   kaagazWin: { who: 'kaagaz', text: 'Ha! Your Lordship heard that? The Inspector does not know the law!' },
   kaagazLose: { who: 'kaagaz', text: 'Hmm. That was the exact word. Fine.' },
@@ -330,7 +331,49 @@ export const DIARY = [
   ['When it is used', 'Express provisions (ss.1 to 531) first. Inherent power only where they cannot secure justice: cautiously, sparingly, with a judicial mind. Never as a routine matter.'],
   ['Three purposes (exact words)', '"to give effect to any order under this Sanhita, or to prevent abuse of the process of any Court or otherwise to secure the ends of justice". Example of the second: quashing a false FIR.'],
   ['"Nothing", not "Notwithstanding"', '"Nothing" makes it a saving clause. "Notwithstanding" would make it overriding and create conflict. The two complement each other: legislative and judicial wisdom in harmony.'],
-  ['s.528 word for word', '"Nothing in this Sanhita shall be deemed to limit or affect the inherent powers of the High Court to make such orders as may be necessary to give effect to any order under this Sanhita, or to prevent abuse of the process of any Court or otherwise to secure the ends of justice." (s.482 CrPC is the same, with "Code" for "Sanhita".)'],
+  ['s.528 word for word', '"Nothing in this Sanhita shall be deemed to limit or affect the inherent powers of the High Court to make such orders as may be necessary to give effect to any order under this Sanhita, or to prevent abuse of the process of any Court or otherwise to secure the ends of justice." (s.482 CrPC has the same body, with "Code" for "Sanhita". Its heading in the official India Code copy reads "inherent power", singular.)'],
   ['Sakiri Vasu v. State of U.P. (SC, 2007)', 'A Judicial Magistrate has incidental and ancillary powers. Under s.156(3) CrPC, now s.175(3) BNSS, he can order and see to a proper investigation, so the victim need not go to the High Court.'],
   ['New words in s.175(3) BNSS', 'Application supported by an affidavit made under s.173(4); the Magistrate may inquire and considers the police officer\'s submission. (Beyond the class.)'],
 ];
+
+// ---------- Class break and arguments before the High Court (added in round 3) ----------
+export const PARTS = { class: 'Class break: s.528 and s.175(3)', argue: 'Arguments before the High Court' };
+export const CLASSES = {
+  inherent: {
+    title: 'Inherent power and the Magistrate\'s order',
+    steps: [
+      { board: { head: 'Inherent power: s.528 BNSS (old s.482 CrPC)', cols: [
+          { title: 'CrPC s.482', lines: ['Heading: "Saving of inherent power of High Court." (India Code copy)', '"Nothing in this Code shall be deemed to limit or affect the inherent powers of the High Court..."', 'Three purposes: give effect to any order, prevent abuse of process, secure the ends of justice'] },
+          { title: 'BNSS s.528', lines: ['Heading: "Saving of inherent powers of High Court."', '"Nothing in this Sanhita shall be deemed to limit or affect the inherent powers of the High Court..."', 'The same three purposes'] }] },
+        lines: ['Hello, Inspector. I am Vidhi, your tutor. Before the High Court hears the lawyers, let us read section 528 beside the old section 482.', 'The body is the same. "Code" became "Sanhita". And the heading in the official copy of the old Code says power, in the singular. The BNSS says powers.'] },
+      { book: '528', say: 'Open the book at section 528 and find the changed words.', ask: 'Open the book at s.528 BNSS and compare it with s.482 CrPC.' },
+      { board: { head: 'Magistrate\'s order to investigate: s.175(3) BNSS (old s.156(3))', cols: [
+          { title: 'CrPC s.156(3)', lines: ['Any Magistrate empowered under s.190 may order such an investigation'] },
+          { title: 'BNSS s.175(3)', lines: ['Empowered under s.210', 'After considering the application supported by an affidavit made under s.173(4)', 'After such inquiry as he thinks necessary', 'And the submission of the police officer'] }] },
+        lines: ['Section 175(3) is where Sakiri Vasu meets the BNSS. The Magistrate can still order an investigation, but now on an application supported by an affidavit made under section 173(4), after any inquiry he thinks necessary, and after hearing the police officer.', 'He has incidental and ancillary powers to see that the investigation is proper. That is not inherent power. Inherent power belongs only to the High Court.'] },
+      { book: '175', say: 'Open the book at section 175(3). The highlighted words are all new.', ask: 'Open the book at s.175(3) BNSS and compare it with s.156(3) CrPC.' },
+    ],
+    check: [
+      { q: 'Which court holds inherent power under s.528?', options: ['Only the High Court', 'Every criminal court', 'The Court of Session and the High Court'], a: 0, why: 's.528 saves "the inherent powers of the High Court". In civil cases, by contrast, every court has inherent power under the CPC.' },
+      { q: 'What must support an application under s.175(3) BNSS?', options: ['An affidavit made under s.173(4)', 'A copy of the charge-sheet', 'Nothing more than the application'], a: 0, why: 's.175(3): "after considering the application supported by an affidavit made under sub-section (4) of section 173".' },
+    ],
+  },
+};
+export const ARGUE = {
+  hc: [
+    { who: 'def', tag: 'old', right: false, say: 'My Lord, this petition is under section 482 of the Code of Criminal Procedure, which gives this Court power to quash.',
+      verdictWhy: 'The FIR is of 2025. Since 1 July 2024 the BNSS governs it.',
+      options: ['The inherent power is now saved by s.528 BNSS: the same words, with "Sanhita" for "Code"', 'Section 482 CrPC still governs every FIR', 'There is no inherent power under the BNSS'], a: 0,
+      why: 'For proceedings under the BNSS, the petition lies under s.528. The power is the same and the section only saves it.' },
+    { who: 'pp', tag: 'meaning', right: false, say: 'The Magistrate who ordered the investigation under section 175(3) can also use inherent power. He can deal with this himself.',
+      verdictWhy: 'Even the prosecution can blur incidental power and inherent power.',
+      options: ['Only the High Court has inherent power. The Magistrate has incidental and ancillary powers to see the investigation is proper (Sakiri Vasu)', 'Every Magistrate has inherent power', 'The Magistrate may quash FIRs under s.175(3)'], a: 0,
+      why: 's.528 is for the High Court. Sakiri Vasu speaks of the Magistrate\'s incidental and ancillary powers under s.156(3), now s.175(3).' },
+    { who: 'def', tag: 'correct', right: true, say: 'This Court\'s inherent power may be used to prevent abuse of the process of any Court.',
+      options: ['Section 528: "to prevent abuse of the process of any Court"', 'Section 175(3): affidavit', 'Section 210: cognizance'], a: 0,
+      why: 'That is one of the three purposes in s.528. Whether there is abuse here is a separate question.' },
+    { who: 'pp', tag: 'old', right: false, say: 'Under section 156(3) the Magistrate could order investigation on a plain application. No affidavit is needed now either.',
+      options: ['Section 175(3) BNSS: the application must be supported by an affidavit made under s.173(4)', 'An affidavit is needed only in the High Court', 'No affidavit is ever needed'], a: 0,
+      why: 'The BNSS writes the affidavit into the section: "the application supported by an affidavit made under sub-section (4) of section 173".' },
+  ],
+};

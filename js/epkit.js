@@ -1,0 +1,204 @@
+// The episode kit: plays an episode written as a list of beats (walk, film, class break, arguments, quiz,
+// word by word, sorting, chase). Episodes 2 onwards are written this way, so a new class only needs a script.
+// © 2026 Aristotle. All rights reserved.
+import { setScene, flyCam, wait, removeLabels, disposeScene, textPlane } from './engine.js';
+import { say, stop, registerClips, preloadClips, setMusic, fx, sfx } from './audio.js';
+import { buildCity, BOUNDS } from './world/city.js';
+import { buildCourt } from './world/court.js';
+import { buildRoad } from './world/road.js';
+import { buildClassroom } from './world/classroom.js';
+import { makePerson } from './world/people.js';
+import { makeWalker } from './walker.js';
+import { playFilm } from './film.js';
+import { choose, reveal } from './games/choice.js';
+import { runSort } from './games/sort.js';
+import { runChase } from './games/chase.js';
+import { runWordByWord } from './games/wordbyword.js';
+import { runArgue } from './games/argue.js';
+import { esc, showPanel, hidePanel } from './ui.js';
+
+const COURTS = { magCourt: 'mag', hcHall: 'hc', sessions: 'sessions', cjm: 'cjm' };
+export const JUDGE_OF = { magCourt: 'mag', hcHall: 'judge', sessions: 'sj', cjm: 'cjm' };
+
+export function makeStage(S) {
+  return function stage() {
+    const H = buildCity();
+    const ST = { H, cur: null, built: {} };
+    const P = H.people;
+    if (!P.munna) { const m = makePerson('civilian', { shirt: 0x6a3d9a }); m.visible = false; H.scene.add(m); P.munna = m; }
+    if (!P.asha) { const a = makePerson('manager'); a.visible = false; H.scene.add(a); P.asha = a; }
+    const places = { city: () => H };
+    for (const k of Object.keys(COURTS)) places[k] = () => (ST.built[k] ||= buildCourt(COURTS[k]));
+    places.class = () => (ST.built.class ||= buildClassroom());
+    places.chase = () => (ST.built.chase ||= buildRoad((S.GATES || []).length || 6));
+    ST.places = places;
+    ST.usePlace = (name) => { const X = (places[name] || places.city)(); if (X !== ST.cur) { setScene(X); ST.cur = X; } return X; };
+    const base = {
+      kaagazStrut: () => { P.kaagaz.visible = true; P.kaagaz.position.set(-6.8, 0, 22.5); P.kaagaz.userData.armPose = 'argue'; },
+      kaagazLaugh: () => { P.kaagaz.userData.mood = 'laugh'; },
+      munnaAtStation: () => { P.munna.visible = true; P.munna.position.set(8.4, 0, 19.6); P.munna.rotation.y = -Math.PI / 2; P.munna.userData.armPose = 'cuffed'; },
+      munnaLurk: () => { P.munna.visible = true; P.munna.position.set(6.2, 0, 20.6); P.munna.rotation.y = -2.2; P.munna.userData.armPose = 'argue'; P.munna.userData.mood = 'laugh'; },
+      kaagazAtStation: () => { P.kaagaz.visible = true; P.kaagaz.position.set(8.4, 0, 19.6); P.kaagaz.rotation.y = -Math.PI / 2; P.kaagaz.userData.armPose = 'cuffed'; },
+      ashaAtStation: () => { P.asha.visible = true; P.asha.position.set(7.2, 0, 18.4); P.asha.rotation.y = -Math.PI / 2; },
+      kaagazHide: () => { P.kaagaz.visible = false; P.kaagaz.userData.mood = 'idle'; P.kaagaz.userData.armPose = null; },
+      fdPile: () => { H.fdPile.visible = true; },
+      crowdChant: () => { H.crowdChant = true; fx.crowd(3); },
+      siren: () => fx.siren(3),
+      dockArgue: () => { const C = ST.cur; if (C && C.people && C.people.kaagaz) C.people.kaagaz.userData.armPose = 'argue'; },
+      dockCuffed: () => { const C = ST.cur; if (C && C.people && C.people.kaagaz) C.people.kaagaz.userData.armPose = 'cuffed'; },
+      robotPoint: () => { const C = places.class(); C.people.vidhi.userData.armPose = 'point'; },
+      arrest: () => {
+        const X = places.chase();
+        X.kaagazMan.visible = true; X.meeraMan.visible = true;
+        X.kaagazMan.position.set(X.kaagaz.position.x + 1.6, 0, X.kaagaz.position.z + 1); X.kaagazMan.rotation.y = 0; X.kaagazMan.userData.armPose = 'cuffed';
+        X.meeraMan.position.set(X.kaagaz.position.x + 2.6, 0, X.kaagaz.position.z + 2); X.meeraMan.rotation.y = -2.2; X.meeraMan.userData.armPose = 'point';
+        fx.siren(3);
+      },
+    };
+    ST.acts = new Proxy(base, { get: (o, k) => (S.ACTS && S.ACTS[k] ? () => S.ACTS[k](ST) : o[k]) });
+    ST.dispose = () => { for (const X of [H, ...Object.values(ST.built)]) if (X) { removeLabels(X); disposeScene(X.scene); } };
+    return ST;
+  };
+}
+
+export function makeRun(S, CLIPS) {
+  const stage = makeStage(S);
+  return async function run(G) {
+    registerClips(CLIPS || {});
+    const firstFilm = S.FILMS[Object.keys(S.FILMS)[0]];
+    preloadClips(firstFilm ? firstFilm.shots.flatMap(s => s.lines.map(l => l.text)).slice(0, 6) : []);
+    const ST = stage();
+    const H = ST.H, usePlace = ST.usePlace, acts = ST.acts, places = ST.places;
+    const W = makeWalker(H, BOUNDS, { start: S.START || [0, 0, 31], block: (p) => {
+      const dx = p.x, dz = p.z + 12; const d = Math.hypot(dx, dz); if (d < 1.9) { p.x = dx / d * 1.9; p.z = dz / d * 1.9 - 12; }
+    } });
+    const baseUpdate = H.update; H.update = (dt, t) => { baseUpdate(dt, t); W.tick(dt, t); };
+    globalThis.__ep = { W, H, ST, S };
+    G.onQuit(() => { W.dispose(); });
+    const L = S.L || {};
+    const lineOf = (x) => (typeof x === 'string' ? L[x] : x);
+    const film = async (key) => { W.enabled = false; G.hud(false); setMusic('calm'); await playFilm(S.FILMS[key], { usePlace, acts }); G.filmSeen(key); G.hud(true); };
+    const challenge = G.mode === 'challenge';
+    let inCity = false;
+
+    const beats = {
+      async intro(b) { usePlace('city'); W.place(...(b.at || [0, 31, Math.PI])); W.camNow(); flyCam(...(b.from || [[2, 9, 44], [0, 1, 26]]), 0); await W.camTo(2.2); inCity = true; },
+      async walk(b) {
+        if (!inCity || ST.cur !== H) { usePlace('city'); W.place(...(b.at || [0, 20, Math.PI])); W.camNow(); }
+        inCity = true; W.enabled = true; setMusic('city');
+        G.objective(b.obj);
+        if (b.line) { const l = lineOf(b.line); G.caption(l); say(l.text, { who: l.who }); }
+        if (b.follow && H.people[b.follow]) { const p = H.people[b.follow]; p.visible = true; if (b.followAt) p.position.set(b.followAt[0], 0, b.followAt[1]); W.follow(p, 1.6); }
+        const [x, z, label, col] = b.ring;
+        const r = W.addRing('r', x, z, label, col || 0x7fd3ff);
+        await W.waitRing([r]); r.remove(); W.enabled = false; stop();
+        if (b.follow && H.people[b.follow]) W.unfollow(H.people[b.follow]);
+      },
+      async film(b) { await film(b.key); inCity = false; },
+      async talk(b) {
+        if (b.place) { const X = usePlace(b.place); if (b.cam && X.cams[b.cam]) flyCam(...X.cams[b.cam], b.fly ?? 1); inCity = b.place === 'city' && inCity; }
+        if (b.act) acts[b.act] && acts[b.act]();
+        G.hud(false); await G.talk(b.lines.map(lineOf)); G.hud(true);
+      },
+      async act(b) { acts[b.name] && acts[b.name](); if (b.wait) await wait(b.wait); },
+      async class(b) {
+        W.enabled = false; inCity = false;
+        await classBreak({ G, X: usePlace('class'), C: S.CLASSES[b.key], challenge });
+      },
+      async quiz(b) {
+        const items = S.QUIZ[b.key];
+        if (b.place) { const X = usePlace(b.place); if (b.cam && X.cams[b.cam]) flyCam(...X.cams[b.cam], 1); inCity = false; }
+        if (b.obj) G.objective(b.obj);
+        if (b.music) setMusic(b.music);
+        for (let n = 0; n < items.length; n++) {
+          const q = items[n];
+          const res = await choose({ kicker: (b.kicker || 'Your call') + ` · ${n + 1} of ${items.length}`, title: q.q, html: q.situ ? `<p class="situ">${esc(q.situ)}</p>` : '', options: q.options, seconds: challenge ? 30 : 0, shuffle: true });
+          const ok = res.i === q.a; G.record(b.part || 'quiz', ok);
+          if (ok) { sfx.correct(); G.score(100); } else { sfx.wrong(); G.score(-40); G.escape(6); }
+          await reveal(res, q.a, q.why);
+        }
+      },
+      async argue(b) {
+        const X = usePlace(b.place || 'magCourt'); inCity = false; W.enabled = false;
+        setMusic('court'); if (b.obj) G.objective(b.obj); else G.objective('Judge each submission, then settle it with the exact law');
+        if (b.intro) { flyCam(...X.cams.wide, 1); G.hud(false); await G.talk(b.intro.map(lineOf)); G.hud(true); }
+        await runArgue({ G, CH: X, items: S.ARGUE[b.key], judge: JUDGE_OF[b.place || 'magCourt'], seconds: challenge ? 30 : 0, part: b.part || 'argue' });
+      },
+      async wbw(b) {
+        const Wb = S.WBW[b.key];
+        if (b.place) { const X = usePlace(b.place); if (b.cam && X.cams[b.cam]) flyCam(...X.cams[b.cam], 1); inCity = false; }
+        G.objective('Rebuild ' + Wb.no + ' word by word');
+        if (b.before) {
+          if (b.act) acts[b.act] && acts[b.act]();
+          const C = ST.cur; const k = C && C !== H && C.people && C.people.kaagaz;
+          if (k) { k.visible = true; k.userData.armPose = 'argue'; k.userData.mood = 'laugh'; }
+          fx.paper && fx.paper();
+          G.hud(false); await G.talk(b.before.map(lineOf)); G.hud(true);
+          if (k) { k.userData.armPose = null; k.userData.mood = 'idle'; }
+        }
+        const res = await runWordByWord({ kicker: Wb.kicker || 'The torn bare Act · word by word', no: Wb.no, head: Wb.head, chunks: Wb.chunks, decoys: Wb.decoys, onMistake: () => { G.score(-15); G.escape(2); } });
+        G.record(b.part || 'bareact', res.mistakes === 0); G.score(Math.max(40, 200 - res.mistakes * 15));
+        if (b.after) { G.hud(false); await G.talk(b.after.map(lineOf)); G.hud(true); }
+      },
+      async sort(b) {
+        usePlace('city'); W.place(...(b.at || [0, 16.5, Math.PI])); W.camNow(); W.enabled = true; inCity = true; setMusic('city');
+        if (b.labels) for (const [k, txt] of Object.entries(b.labels)) {
+          const A = H.arches[k]; if (!A) continue;
+          A.group.remove(A.label); const lbl = textPlane(txt, { w: 512, h: 200, size: 46, bg: 'rgba(0,0,0,.6)', pw: 2.6 }); lbl.position.y = 5.6; A.group.add(lbl); A.label = lbl;
+        }
+        G.objective(b.obj);
+        const cards = S.CARDS[b.key];
+        const res = await runSort({ H, W, cards, bins: H.arches, area: { x0: -6.5, x1: 6.5, z0: 13, z1: 22 }, seconds: challenge ? 110 : 0,
+          onResult: (c, ok) => { G.record(b.part || 'sort', ok); if (ok) { G.score(100); G.toast(c.why); } else { G.score(-30); G.escape(6); G.toast('Wrong arch. ' + (c.hint || c.why)); } } });
+        res.missed.forEach(() => { G.record(b.part || 'sort', false); G.escape(6); });
+        W.enabled = false;
+      },
+      async chase(b) {
+        const rd = usePlace('chase'); inCity = false; W.enabled = false;
+        G.objective('Steer into the lane with the right answer');
+        setMusic('chase'); fx.siren(2);
+        if (b.line) { const l = lineOf(b.line); say(l.text, { who: l.who }); }
+        await runChase({ R: rd, gates: S.GATES, speed: challenge ? 24 : 15,
+          onResult: (g, ok) => { G.record('chase', ok); if (ok) G.score(80); else { G.score(-30); G.escape(8); } },
+          onLine: (ok) => { const l = ok ? L.chaseGood : L.chaseHit; if (l && Math.random() < 0.6) say(l.text, { who: l.who }); } });
+      },
+    };
+    for (const b of S.BEATS) { await beats[b.t](b); }
+    W.dispose(); setMusic('calm');
+    return { dispose: ST.dispose };
+  };
+}
+
+// A class break: Vidhi teaches at the board, asks the player to open the book, then checks with a question or two.
+export async function classBreak({ G, X, C, challenge = false }) {
+  const R = X.people.vidhi;
+  G.toast('Class break: the case is paused while Vidhi teaches.');
+  setMusic('calm'); flyCam(...X.cams.wide, 0); await wait(0.3); flyCam(...X.cams.board, 1.6);
+  G.objective('Class break with Vidhi: ' + C.title);
+  X.setBoard({ head: C.title, lines: C.intro || [] });
+  for (const st of C.steps) {
+    if (st.board) X.setBoard(st.board);
+    if (st.cam && X.cams[st.cam]) flyCam(...X.cams[st.cam], 1);
+    R.userData.armPose = st.point ? 'point' : null;
+    if (st.book) {
+      X.bookGlow(true); flyCam(...X.cams.book, 1); R.userData.armPose = 'point';
+      R.userData.talking = true; G.hud(false); await G.talk([{ who: 'vidhi', text: st.say }]); G.hud(true); R.userData.talking = false;
+      await G.openBookTask(st.book, st.ask || 'Vidhi asks you to open the book and read both columns.');
+      X.bookGlow(false); flyCam(...X.cams.board, 1); R.userData.armPose = null;
+      continue;
+    }
+    R.userData.talking = true; G.hud(false); await G.talk(st.lines.map(t => (typeof t === 'string' ? { who: 'vidhi', text: t } : t))); G.hud(true); R.userData.talking = false;
+  }
+  R.userData.armPose = null;
+  for (const q of (C.check || [])) {
+    const res = await choose({ kicker: 'Vidhi checks', title: q.q, options: q.options, seconds: challenge ? 35 : 0, shuffle: true });
+    const ok = res.i === q.a; G.record('class', ok); if (ok) { sfx.correct(); G.score(80); } else { sfx.wrong(); G.score(-30); }
+    await reveal(res, q.a, q.why);
+  }
+  G.toast('Back to the case.');
+}
+
+// Build the module an episode exports from its script and clips.
+export function episode(S, CLIPS) {
+  return { EP: S.EP, FILMS: S.FILMS, DIARY: S.DIARY, PARTS: S.PARTS || {}, CLIPS, stage: makeStage(S), run: makeRun(S, CLIPS) };
+}

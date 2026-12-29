@@ -221,3 +221,15 @@ input[type=range]{flex:1 1 160px;accent-color:var(--gold);min-height:32px}
 .wbw .tile.bad{border-color:var(--red);animation:shake .35s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .wbw .count{font-size:13px;color:var(--mute);margin-bottom:6px}
+/* round 3: tracker, book focus, court arguments */
+.pair.focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(233,196,106,.45)}
+.bookep{margin:18px 0 4px;color:var(--gold);font-size:16px;letter-spacing:.04em;text-transform:uppercase}
+.argq.small{font-size:15px;font-weight:600}
+.tracker .trow{border-top:1px solid var(--line);padding:8px 0}
+.tracker .tch{font-size:14px;margin-bottom:6px}
+.tracker .tcells{display:flex;flex-wrap:wrap;gap:3px}
+.sc{display:inline-block;min-width:30px;padding:1px 3px;border-radius:5px;font-size:11px;text-align:center;background:rgba(255,255,255,.06);color:#8f8a7c;border:1px solid rgba(255,255,255,.08)}
+.sc.ingame{background:rgba(233,196,106,.25);color:#fff3cf;border-color:var(--gold)}
+.sc.met{background:rgba(75,227,160,.3);color:#eafff5;border-color:var(--green)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;margin:8px 0}
+.small{font-size:13px}

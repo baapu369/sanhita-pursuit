@@ -1,6 +1,6 @@
 # Sanhita Pursuit
 
-A 3D police story game that teaches criminal procedure under the **Bharatiya Nagarik Suraksha Sanhita, 2023 (BNSS)**, with the old **CrPC** numbers beside the new ones. One episode per class of the PW Judiciary BNSS series.
+A 3D police story game that teaches criminal procedure under the **Bharatiya Nagarik Suraksha Sanhita, 2023 (BNSS)**, with the old **CrPC** numbers beside the new ones. One level per class of the PW Judiciary BNSS series.
 
 © 2026 Aristotle. All rights reserved. See `LICENSE`.
 
@@ -14,41 +14,59 @@ You are an Inspector of the Economic Offences Wing, Mumbai, working with **ACP M
 | 336(3) | 468 | Forgery for the purpose of cheating | Up to 7 years and fine | Cognizable, non-bailable, Magistrate of the first class |
 | 338 | 467 | Forgery of a valuable security, will, etc. | Life, or up to 10 years, and fine | Non-cognizable (cognizable only for a Central Government promissory note), non-bailable, Magistrate of the first class |
 
-Kaagaz tries a loophole at every step; you stop him with the exact words of the law. The life-sentence offence that a Magistrate of the first class tries (BNS 338) is the hook for Episodes 2 and 3, where he bets on the "weakest rung of the ladder".
+Kaagaz tries a loophole at every step; you stop him with the exact words of the law. The life-sentence offence that a Magistrate of the first class tries (BNS 338) is the hook for Levels 2 and 3. From Level 3 his stamp-maker Munna Stamp and the racket's victims, including bank officer Asha Patil, join the story.
 
-## Episodes
+## Levels
 
-| # | Episode | Class | Status |
+One level per class. Every level has case films, a class break with Vidhi the robot tutor, arguments in court between the Public Prosecutor and the defence, a word-by-word rebuild of one section, and the sea link chase.
+
+| Level | Title | Class | What it teaches |
 |---|---|---|---|
-| 1 | The Paper King | Class 1: three ways an offence reaches court, balancing of interests, inherent power of the High Court (s.528 BNSS / 482 CrPC), Sakiri Vasu (s.175(3) / 156(3)) | Built |
-| 2 | The Ladder of Courts | Class 2: s.6 classes of courts, ss.22, 23 sentencing powers, community service, s.24 (30) default imprisonment, s.21 and the First Schedule | Designed |
-| 3 | Commit or Submit | Class 3: why s.21 names the High Court and the Court of Session (s.447 / 407, s.222(2)), the three competencies, committal under ss.232 (209) and 362 (323), submission under s.364 (325) | Designed |
-| 4 to 13 | Later lessons | The next ten classes | Slots ready |
+| 1 | The Paper King | Class 1 | Three ways an offence reaches court, balancing of interests, inherent power (s.528 / 482), Sakiri Vasu (s.175(3) / 156(3)) |
+| 2 | The Ladder of Courts | Class 2 | s.6 classes of courts, ss.22 and 23 sentencing powers, community service, s.24 (30) default imprisonment, s.21 and the First Schedule |
+| 3 | Commit or Submit | Class 3 | Why s.21 names the High Court and the Court of Session (s.447, s.222(2)), stages of a case, committal under ss.232 (209) and 362 (323), submission under s.364 (325) |
+| 4 | Who Takes Cognizance? | Class 4 | s.210 (190) three doors of cognizance, s.211 (191) transfer on the accused's application, s.212 (192) making over, s.213 (193) Court of Session, irregularities ss.506 and 507 (460, 461) |
+| 5 | Three Stages | Class 5 | Investigation (s.2(1)(l)), inquiry (s.2(1)(k)) and trial; inquest and post-mortem; police report; further investigation s.193(9) and its new proviso; complaint cases; overlaps |
+| 6 | The FIR | Class 6 | s.173 in full: zero FIR, e-FIR signed within three days, women and disabled informants, free copy to informant or victim, preliminary enquiry, SP and Magistrate remedies; s.181 police statements |
+| 7 | What the FIR Proves | Class 7 | Evidentiary value of the FIR (corroborate, contradict, dying declaration, admission, discovery), delay (Ramdas, Gurmit Singh), Lalita Kumari, quashing a false FIR under s.528 |
+| 8 onwards | Next classes | | Slots ready |
 
-### Episode 1 in this build
-1. **Case film 1, The forged FDs** at the bank: the crime and the three offences.
-2. **Case film 2, Three roads to court**, then **Justice Square**: carry six bank files through the right arch (FIR, complaint to the Magistrate, the Magistrate's own knowledge).
-3. **The police station refuses the FIR.** Walk the bank manager to the right building. The High Court sends you back; the Magistrate's court is right (Sakiri Vasu). The Magistrate asks for the affidavit that s.175(3) BNSS now requires. **Case film 3** on Sakiri Vasu and the new words of s.175(3).
-4. **Case film 4, Balancing interests**, then the giant scale: three rounds where society and the accused pull at the scale; only the balanced answer keeps it level.
-5. **Case film 5, Inherent power**, then **the torn bare Act**: Kaagaz has torn the page of s.528. Rebuild the section piece by piece in its exact words and order; fake pieces (the old CrPC "Code", "Notwithstanding", "every Criminal Court", "conferred upon", a made-up purpose) cost points. Meera then reads the whole section aloud. Then the **objection duel** in the High Court: Kaagaz fires seven arguments as flying scrolls; block each with the exact law before it hits you.
-6. **Case film 6**, the petition is dismissed and Kaagaz runs. **Sea link chase**: steer into the lane with the right answer at eight toll gates.
-7. **Case film 7**, the arrest. Results, then the **Case diary**, a printable revision page.
+### What happens in a level
+- **Case films** tell the story of Kaagaz, Munna Stamp and their racket, with a board like the teacher's.
+- **Class break with Vidhi:** the case pauses and you go to a classroom. Vidhi, a robot tutor, teaches the sections on a big board with CrPC and BNSS side by side, then asks you to **open the book** at the section and read the changed words, and checks you with a question or two.
+- **Arguments in court:** Adv. Sunita Joshi (Public Prosecutor) and Adv. Vikram Shirke (defence) each try to sway the judge. Some quote the old CrPC where the BNSS now says something else, some twist the meaning, and some are right. You are the police officer in the case: say whether each submission is right, then pick the exact law that settles it. Points for each right call, points lost and Kaagaz's escape meter up for each wrong one.
+- **Word by word:** rebuild one section in its exact words and order; fake pieces (often the old CrPC wording) cost points.
+- **Sea link chase:** steer into the lane with the right answer at six toll gates.
 
-**Pause** (top bar, dialogue bar, chase, films, or the P or Esc key) freezes everything: timers, arguments, the chase and the voices. **CrPC ⇄ BNSS** (top bar, films, pause screen, case board) opens the sections book: each section in full, BNSS and CrPC side by side, with the changed words highlighted, plus the offences in the story (BNS and IPC). Episode 1 has s.528/482, s.175(3)/156(3), s.173(4)/154(3) and s.210(1)/190(1); each new episode adds its own sections in `js/data/sections.js`.
+### Sections tracker
+The case board and the pause screen have a **Sections tracker**: every BNSS chapter and all 531 sections, with the sections in the game marked, the ones in levels you have solved marked differently, the old CrPC numbers, and the other Acts touched (BSA, BNS). As classes are added, add their sections to `js/data/coverage.js`.
 
-Every film can be watched again from the **Film library**. Wrong moves fill Kaagaz's **escape meter**. **Learn mode** has no timers; **Challenge mode** adds timers and a faster chase.
+**Pause** (top bar, dialogue bar, chase, films, or the P or Esc key) freezes everything. **CrPC ⇄ BNSS** opens the sections book: each section in full, BNSS and CrPC side by side, with the changed words highlighted, grouped by level, plus the offences in the story.
+
+Every film can be watched again from the **Film library**. **Learn mode** has no timers; **Challenge mode** adds timers and a faster chase.
+
+## Sources
+The bare text of the BNSS, CrPC and BSA (India Code, LawGist, Devgan, WritingLaw), the class transcripts, and notes on LegalBites and LawBhoomi for case law (Lalita Kumari v. Govt. of U.P., (2014) 2 SCC 1; State of Punjab v. Gurmit Singh (1996); Ramdas v. State of Maharashtra (2006); Thulia Kali v. State of Tamil Nadu (1972); Sakiri Vasu v. State of U.P., (2008) 2 SCC 409). Where they differ, the bare Act wins.
 
 ## Where the exact words differ from the class
 
-The classes were checked against the bare Act. These points are where the bare text says something slightly different from what was said in class. The game follows the bare text and says so where it matters.
+The classes were checked against the bare Act. The game follows the bare text and says so where it matters.
 
 - **s.21 proviso:** offences under BNS ss.64 to 71 "shall be tried **as far as practicable** by a Court presided over by a woman" (the class said they must be).
-- **First Schedule, Part II:** offences under other laws punishable with "imprisonment for **3 years and upwards** but not more than 7 years" go to the Magistrate of the first class; "less than 3 years or with fine only" to any Magistrate (the class said "more than 3 years").
-- **s.24(1) proviso (b):** default imprisonment may not exceed one-fourth of "the term of imprisonment **which the Magistrate is competent to inflict** as punishment for the offence" (the class said one-fourth of the offence's maximum). The two match for theft before a JMFC, but not for an offence whose maximum is above the Magistrate's power.
-- **Defamation of the President, Governor, Ministers and others:** under s.222(2) BNSS the Court of Session **takes cognizance without the case being committed to it, on a written complaint by the Public Prosecutor** (the class called it "exclusively triable by the Court of Session"; the First Schedule does list the Court of Session for that case of BNS 356(2)).
-- **s.364(3):** the CJM may examine the parties, recall and examine witnesses, take further evidence and pass judgment; the words "fresh trial" are the teacher's gloss, not the section's.
-- **s.364(1):** the second-class Magistrate's bond is a bond or bail bond **under s.125** (security for keeping the peace on conviction; old s.106 CrPC).
-- **s.175(3)** has new words not covered in the class: the application must be "supported by an affidavit made under sub-section (4) of section 173", and the Magistrate considers the police officer's submission. Episode 1 teaches this and marks it as beyond the class.
+- **First Schedule, Part II:** "**3 years and upwards** but not more than 7 years" goes to the Magistrate of the first class (the class said "more than 3 years").
+- **s.24(1)(b):** one-fourth of "the term of imprisonment **which the Magistrate is competent to inflict** as punishment for the offence" (the class said one-fourth of the maximum punishment).
+- **s.222(2):** the Court of Session takes cognizance **without the case being committed to it**, on the Public Prosecutor's written complaint (the class said "exclusively triable").
+- **s.364(3):** "fresh trial" is the teacher's gloss; the section lists the CJM's powers. The bond is a bond or bail bond **under s.125** (old s.106).
+- **s.175(3)** needs an application "supported by an affidavit made under sub-section (4) of section 173" (beyond Class 1).
+- **s.212:** "marking" (sending a case on without cognizance) is court practice; the word is not in the Act.
+- **s.358** (old 319, adding a person who appears guilty) is the exception the class called "558".
+- **s.506(e):** cognizance under s.210(1)(a) or (b) by a Magistrate not empowered, erroneously in good faith, is not set aside merely for that. The class's "failure of justice" test comes from s.511 (old 465), not s.506.
+- **s.193(9):** the class said further investigation needs no permission in the book. True of the CrPC; the BNSS proviso now requires **the permission of the Court trying the case during the trial**, within ninety days.
+- **Police manual "three months":** mentioned in class; not in the BNSS.
+- **s.173(3):** the BNSS says "preliminary **enquiry**" for offences punishable "for **three years or more** but **less than seven years**" (the class said "more than 3"). Seven-year offences such as BNS 318(4) are outside it.
+- **s.181(1):** the class said statements to police have "zero value" and cannot be used to contradict. The proviso lets the accused, and the prosecution with the Court's permission, use them to contradict a prosecution witness under s.148 BSA.
+- **Gurmit Singh:** the class said no explanation is needed for delay in sexual offences; the Court said such delay is common and not by itself fatal, and looked at it with sensitivity.
+- **s.482 heading:** the official India Code copy of the CrPC says "Saving of inherent **power** of High Court"; the BNSS s.528 says "powers".
 - The JMFC fine limit is **₹50,000** (CrPC ₹10,000); the JMSC limit is **₹10,000** (CrPC ₹5,000).
 
 ## Controls
@@ -68,11 +86,13 @@ It creates the repository `sanhita-pursuit` and turns on GitHub Pages. The game 
 Opening `index.html` by double-clicking does not work, because browsers block this kind of game from local files.
 
 ## Adding a lesson
-Each episode lives in its own folder:
-- `js/epN/script.js`: everything spoken or shown (films, lines, questions, the case diary).
-- `js/epN/epN.js`: the flow of the episode, built from the shared activities in `js/games/` (choice cards, carry-and-sort, the objection duel, the lane chase) and the scenes in `js/world/`.
-- `js/data/episodes.js`: add or switch on the episode on the case board.
-- Voices: `node tools/lines.mjs epN`, then `python3 tools/voices.py epN` (needs `kokoro-onnx` and its model files), which writes `audio/epN/` and `js/data/voice-epN.js`. A line with no recording is read by the browser's own voice, with captions always on.
+Levels 2 onwards are written as scripts and played by the episode kit (`js/epkit.js`):
+- `js/epN/script.js`: films, lines, the class break (`CLASSES`), court arguments (`ARGUE`), quiz questions, word-by-word section, chase gates, the list of beats (`BEATS`) and the case diary.
+- `js/epN/epN.js`: three lines that hand the script to the kit (copy from `js/ep2/ep2.js`).
+- `js/data/episodes.js`: switch the level on in the case board.
+- `js/data/sections.js`: add the level's sections to the book, BNSS and CrPC side by side, with changed words in `[[ ]]`.
+- `js/data/coverage.js`: add the level's BNSS sections to the tracker.
+- Voices: `node tools/lines.mjs epN`, then `python3 tools/voices.py epN` (needs `kokoro-onnx` and its model files). All characters speak Indian English with Kokoro's Hindi voices. A line with no recording is read by the browser's own voice, with captions always on.
 
 ## Saving
 Each inspector card keeps its own scores and the films watched, in this browser.

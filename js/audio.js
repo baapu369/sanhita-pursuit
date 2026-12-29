@@ -102,6 +102,13 @@ export const CAST = {
   sho: { name: 'SHO Pawar', pitch: 0.6, rate: 0.95, color: '#d9c27a' },
   desh: { name: 'Mr Deshmukh', pitch: 0.9, rate: 1, color: '#9fe3a0' },
   crowd: { name: 'The crowd', pitch: 0.9, rate: 1.1, color: '#ff7b7b' },
+  pp: { name: 'Adv. Sunita Joshi, Public Prosecutor', pitch: 1.0, rate: 1, color: '#9fd0ff' },
+  def: { name: 'Adv. Vikram Shirke, for the defence', pitch: 0.85, rate: 1.05, color: '#ff9f7a' },
+  vidhi: { name: 'Vidhi, the robot tutor', pitch: 1.2, rate: 0.98, color: '#7fe3ff' },
+  sj: { name: 'The Sessions Judge', pitch: 0.7, rate: 0.9, color: '#e6e6e6' },
+  cjm: { name: 'The Chief Judicial Magistrate', pitch: 0.95, rate: 0.95, color: '#d6c2ff' },
+  munna: { name: 'Munna Stamp', pitch: 0.9, rate: 1.05, color: '#ffcf70' },
+  asha: { name: 'Asha Patil', pitch: 1.1, rate: 1, color: '#a8f0c0' },
 };
 let srcNode = null;
 // Each character's lines are joined into a few sound files; a clip is [file, start, length].
@@ -121,7 +128,8 @@ function loadBuf(file) {
 export function preloadClips(texts) { const files = new Set(); for (const t of texts) { const c = clipFor(t); if (c) files.add(c[0]); } [...files].slice(0, MAX_BUFS - 1).forEach(loadBuf); }
 export function unlockVoice() { /* clips play through the Web Audio context, which a tap already unlocks */ }
 function clipFor(text, who) {
-  const c = CLIPS[String(text).trim()]; if (!c) return null;
+  const t = String(text).trim();
+  const c = (who && CLIPS[who + '|' + t]) || CLIPS[t]; if (!c) return null;
   if (who && c.who !== who) return null;
   const v = c.a || null;
   return Array.isArray(v) ? v : v ? [v, 0, 0] : null;
