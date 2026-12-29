@@ -2,22 +2,53 @@
 // a section. Some readings quote the old CrPC, some twist the meaning, and some are right. The player, the police
 // officer in the case, first says whether the submission is right, then picks the exact law that settles it.
 // © 2026 Aristotle. All rights reserved.
-import { flyCam, wait } from '../engine.js';
-import { sfx, fx, say, stop } from '../audio.js';
-import { choose, reveal } from './choice.js';
-import { esc } from '../ui.js';
+import { flyCam, wait, gameNow } from '../engine.js?v=157ae768';
+import { sfx, fx, say, stop } from '../audio.js?v=157ae768';
+import { choose, reveal } from './choice.js?v=157ae768';
+import { esc } from '../ui.js?v=157ae768';
 
-import { RULINGS } from '../data/rulings.js';
-export { RULINGS };
+import { RULINGS, OBJ } from '../data/rulings.js?v=157ae768';
+import { showPanel, hidePanel } from '../ui.js?v=157ae768';
+export { RULINGS, OBJ };
 const WHO = { def: { name: 'The defence', key: 'def', cam: 'def' }, pp: { name: 'The Public Prosecutor', key: 'pp', cam: 'pp' } };
 
+// Live objections. Each lawyer speaks; while he speaks (and for a moment after), an OBJECTION button is live. Object
+// to a wrong submission and the Public Prosecutor stands up for you; object to a right one, or let a wrong one pass,
+// and the judge's patience drops. Then the player settles it with the exact law.
 // G: game hooks; CH: courtroom; items: [{ who: 'def'|'pp', say, right, verdictWhy, q, options, a, why, tag }]
+function objectionButton() {
+  let b = document.getElementById('objBtn');
+  if (!b) { b = document.createElement('button'); b.id = 'objBtn'; document.body.appendChild(b); }
+  b.innerHTML = 'OBJECTION!<small>tap or press O</small>'; b.classList.remove('hidden'); b.style.display = '';
+  const st = { hit: false, cb: null };
+  const go = () => { if (st.hit) return; st.hit = true; sfx.click(); st.cb && st.cb(); };
+  b.onclick = go;
+  const kd = e => { if (e.target && e.target.tagName === 'INPUT') return; if (e.key && e.key.toLowerCase() === 'o') go(); };
+  addEventListener('keydown', kd);
+  st.hide = () => { b.style.display = 'none'; removeEventListener('keydown', kd); };
+  return st;
+}
+function patienceBar() {
+  let el = document.getElementById('patience');
+  if (!el) { el = document.createElement('div'); el.id = 'patience'; el.className = 'glass'; document.body.appendChild(el); }
+  const P = { n: 5, max: 5 };
+  P.draw = () => { el.innerHTML = `The judge's patience <span class="ph">${'★'.repeat(P.n)}<i>${'★'.repeat(P.max - P.n)}</i></span>`; el.style.display = ''; };
+  P.hide = () => { el.style.display = 'none'; };
+  P.draw();
+  return P;
+}
+function note(html) {
+  const p = showPanel(html, '<button class="btn primary" data-act="go">Continue</button>');
+  return new Promise(r => { const b = p.querySelector('[data-act=go]'); b.focus({ preventScroll: true }); b.onclick = () => { sfx.click(); hidePanel(); r(); }; });
+}
 export async function runArgue({ G, CH, items, judge = 'mag', seconds = 0, part = 'argue', kicker = 'Arguments before the court' }) {
   let correct = 0;
   const flash = document.getElementById('flash');
   const P = CH.people;
+  const pat = patienceBar();
   flyCam(...CH.cams.lawyers, 1.2);
   await wait(1.2);
+  G.toast('Live arguments: press OBJECTION the moment a lawyer misreads a section.');
   for (let n = 0; n < items.length; n++) {
     const it = items[n];
     const w = WHO[it.who] || WHO.def;
@@ -25,24 +56,43 @@ export async function runArgue({ G, CH, items, judge = 'mag', seconds = 0, part 
     const other = P[w.key === 'def' ? 'pp' : 'defence'];
     flyCam(...CH.cams[w.cam], 1.0);
     speaker.userData.armPose = 'argue';
+    G.setTopic && G.setTopic(it.say);
+    const ob = objectionButton();
+    ob.cb = () => { const nb = document.getElementById('talkNext'); if (nb) nb.click(); };
     G.hud(false);
     await G.talk([{ who: w.key, text: it.say }]);
-    G.hud(true);
+    // a short grace window after the last word
+    const t0 = gameNow(), grace = seconds ? 1500 : 2500;
+    while (!ob.hit && gameNow() - t0 < grace) await wait(0.1);
+    ob.hide();
     speaker.userData.armPose = null;
-    flyCam(...CH.cams.lawyers, 0.8);
-    const tagLine = it.tag === 'old' ? '<p class="hintline">Listen for old CrPC words.</p>' : '';
-    // Step 1: right or wrong?
-    const r1 = await choose({ kicker: `${kicker} · ${n + 1} of ${items.length}`, title: `${w.name} submits:`,
-      html: `<blockquote class="argq">${esc(it.say)}</blockquote>${tagLine}<p class="hintline">You are the officer in the case. Is this right in law?</p>`,
-      options: ['Right. The court should accept it.', 'Wrong. It should be countered.'], seconds });
-    const want = it.right ? 0 : 1;
-    const ok1 = r1.i === want;
+    const objected = ob.hit;
+    let ok1;
+    if (objected) {
+      fx.gavel && fx.gavel();
+      flyCam(...CH.cams.pp, 0.6); P.pp.userData.armPose = 'argue';
+      await G.talk([{ who: 'pp', text: w.key === 'pp' ? OBJ.correct : OBJ.object }]);
+      P.pp.userData.armPose = null;
+      flyCam(...CH.cams.bench, 0.6);
+      await G.talk([{ who: judge, text: it.right ? OBJ.overruled : RULINGS.sustained }]);
+      ok1 = !it.right;
+    } else {
+      ok1 = !!it.right;
+      if (!it.right) { flyCam(...CH.cams.bench, 0.6); await G.talk([{ who: judge, text: RULINGS.accepted }]); }
+    }
+    G.hud(true);
     G.record(part, ok1);
-    if (ok1) { sfx.correct(); G.score(100); } else { sfx.wrong(); G.score(-50); G.escape(6); P.kaagaz && (P.kaagaz.userData.mood = 'laugh'); }
-    await reveal(r1, want, it.verdictWhy || (it.right ? 'This reading matches the bare Act.' : 'This reading does not match the bare Act.'), { good: 'Well judged', bad: it.right ? 'That submission was actually right' : 'That submission was wrong' });
+    if (ok1) { sfx.correct(); G.score(objected ? 120 : 60); }
+    else {
+      sfx.wrong(); G.score(-50); G.escape(6); P.kaagaz && (P.kaagaz.userData.mood = 'laugh');
+      pat.n--; pat.draw();
+      if (pat.n <= 0) { flyCam(...CH.cams.bench, 0.5); G.hud(false); await G.talk([{ who: judge, text: OBJ.patience }]); G.hud(true); G.escape(10); G.score(-60); pat.n = 3; pat.draw(); }
+    }
+    const head = objected ? (it.right ? 'Overruled: that submission was right.' : 'Sustained: well caught.') : (it.right ? 'Rightly let it stand.' : 'You let a wrong submission pass.');
+    await note(`<div class="kicker">${esc(kicker)} · ${n + 1} of ${items.length}</div><h3>${esc(head)}</h3><blockquote class="argq small">${esc(it.say)}</blockquote><div class="why ${ok1 ? 'ok' : 'no'}">${it.verdictWhy || (it.right ? 'This reading matches the bare Act.' : 'This reading does not match the bare Act.')}</div>`);
     P.kaagaz && (P.kaagaz.userData.mood = 'idle');
     // Step 2: the exact law
-    const r2 = await choose({ kicker: it.right ? 'Back it up' : 'Counter it', title: it.q || (it.right ? 'Which exact words support it?' : 'How do you counter it?'),
+    const r2 = await choose({ kicker: it.right ? 'Back it up' : 'Correct the record', title: it.q || (it.right ? 'Which exact words support it?' : 'How do you counter it?'),
       html: `<blockquote class="argq small">${esc(it.say)}</blockquote>`, options: it.options, seconds, shuffle: true });
     const ok2 = r2.i === it.a;
     G.record(part, ok2);
@@ -56,11 +106,11 @@ export async function runArgue({ G, CH, items, judge = 'mag', seconds = 0, part 
     }
     flyCam(...CH.cams.bench, 0.8);
     fx.gavel && fx.gavel();
-    say(it.right ? RULINGS.accepted : RULINGS.sustained, { who: judge });
-    await reveal(r2, it.a, it.why, { good: it.right ? 'Submission accepted' : 'Countered', bad: 'Not the right law' });
+    await reveal(r2, it.a, it.why, { good: it.right ? 'Submission backed up' : 'Record corrected', bad: 'Not the right law' });
     stop();
     speaker.userData.mood = 'idle'; other.userData.mood = 'idle'; P.kaagaz && (P.kaagaz.userData.mood = 'idle');
   }
+  pat.hide();
   return { correct, total: items.length };
 }
 

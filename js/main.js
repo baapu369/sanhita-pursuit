@@ -1,15 +1,15 @@
 // Sanhita Pursuit — title, inspectors, case board, settings, film library, results.
 // © 2026 Aristotle. All rights reserved.
-import { init, setScene, flyCam, clearTweens, setPaused, untilResumed } from './engine.js';
-import E from './engine.js';
-import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic } from './audio.js';
-import { PAIRS, OFFENCES } from './data/sections.js';
-import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js';
-import { setEp, setTopic, topicPairs, teacherHTML, teacherForPair, TOPIC } from './topic.js';
-import { buildCity } from './world/city.js';
-import { playFilm } from './film.js';
-import { EPISODES } from './data/episodes.js';
-import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js';
+import { init, setScene, flyCam, clearTweens, setPaused, untilResumed } from './engine.js?v=157ae768';
+import E from './engine.js?v=157ae768';
+import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic, clipDur } from './audio.js?v=157ae768';
+import { PAIRS, OFFENCES } from './data/sections.js?v=157ae768';
+import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js?v=157ae768';
+import { setEp, setTopic, topicPairs, teacherHTML, teacherForPair, TOPIC } from './topic.js?v=157ae768';
+import { buildCity } from './world/city.js?v=157ae768';
+import { playFilm } from './film.js?v=157ae768';
+import { EPISODES } from './data/episodes.js?v=157ae768';
+import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js?v=157ae768';
 
 const KEY = 'sanhita-pursuit-v1';
 let S = load();
@@ -106,6 +106,25 @@ function openSettings(push = false) {
 function persist() { S.settings = { narrate: settings.narrate, rate: settings.rate, music: settings.music, sfx: settings.sfx, textSize: settings.textSize || 'large' }; save(); }
 
 // ---------- dialogue bar ----------
+// Long lines are shown two lines at a time: sentences grouped into short bursts, timed to the voice.
+function bursts(t) {
+  const sents = String(t).match(/[^.!?]+[.!?]+["”']?\s*|[^.!?]+$/g) || [t];
+  const out = []; let cur = '';
+  for (const x of sents) { if (cur && (cur + x).length > 125) { out.push(cur.trim()); cur = x; } else cur += x; }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+let burstT = [];
+function showBursts(l) {
+  burstT.forEach(clearTimeout); burstT = [];
+  const parts = bursts(l.text), el = $('#talkText');
+  const paint = (i) => { el.textContent = parts[i]; el.dataset.burst = parts.length > 1 ? `${i + 1}/${parts.length}` : ''; };
+  paint(0);
+  if (parts.length < 2) return;
+  const dur = (clipDur(l.text, l.who) || l.text.split(' ').length * 0.38) * 1000;
+  const total = parts.reduce((a, p) => a + p.length, 0); let acc = parts[0].length;
+  for (let i = 1; i < parts.length; i++) { burstT.push(setTimeout(() => paint(i), dur * acc / total)); acc += parts[i].length; }
+}
 let talkToken = 0;
 function talk(lines) {
   const my = ++talkToken;
@@ -121,7 +140,7 @@ function talk(lines) {
       if (!teach) setTopic(TOPIC.keys.length ? TOPIC.keys : [], l.text);
       bar.classList.remove('hidden');
       await new Promise(res => { let done = false; const fin = () => { if (!done) { done = true; res(); } }; $('#talkNext').onclick = () => { sfx.click(); stop(); fin(); };
-        const speak = () => { const ep0 = E.pauseEpoch; say(l.text, { who: l.who }).then(() => { if (done) return; if (E.pauseEpoch !== ep0 || E.paused) untilResumed().then(speak); else setTimeout(fin, 500); }); };
+        const speak = () => { const ep0 = E.pauseEpoch; showBursts(l); say(l.text, { who: l.who }).then(() => { if (done) return; if (E.pauseEpoch !== ep0 || E.paused) untilResumed().then(speak); else setTimeout(fin, 500); }); };
         speak(); });
     }
     if (my === talkToken) bar.classList.add('hidden');
@@ -131,7 +150,8 @@ let capT = null;
 function caption(l) {
   const my = ++talkToken;
   const c = CAST[l.who] || CAST.meera;
-  $('#talkWho').textContent = c.name; $('#talkWho').style.color = c.color; $('#talkText').textContent = l.text;
+  burstT.forEach(clearTimeout); burstT = [];
+  $('#talkWho').textContent = c.name; $('#talkWho').style.color = c.color; $('#talkText').textContent = l.text; $('#talkText').dataset.burst = '';
   $('#talkNext').classList.add('hidden');
   $('#talk').classList.remove('hidden');
   clearTimeout(capT); capT = setTimeout(() => { if (my === talkToken) $('#talk').classList.add('hidden'); }, Math.max(4000, l.text.split(' ').length * 420));
@@ -162,6 +182,7 @@ async function startEpisode(ep) {
     filmSeen: (k) => { p.films ||= {}; p.films[ep.id + ':' + k] = 1; save(); },
     onQuit: (f) => quitFns.push(f),
     setTopic: (...a) => setTopic(...a),
+    flags: { get: (k) => (p.flags || {})[k], set: (k, v) => { p.flags ||= {}; p.flags[k] = v; save(); } },
     openBookTask: (key, ask) => new Promise(res => {
       setTopic([key]);
       const pr = PAIRS.find(x => x.key === key);
@@ -187,7 +208,7 @@ $('#hudMenu').onclick = () => {
   c.querySelector('#mQuit').onclick = () => { closeModal(); if (running) { running.quit(); running = null; } stop(); hidePanel(); clearTweens(); ['#film', '#talk', '#carry', '#sortTimer', '#chaseHud'].forEach(s => $(s).classList.add('hidden')); location.reload(); };
 };
 
-const PART_NAMES = { arches: 'Three roads to court (sorting the files)', forum: 'Where the victim goes (Sakiri Vasu)', affidavit: 'Affidavit under s.175(3) BNSS', balance: 'Balancing of interests', bareact: 's.528 rebuilt word by word, with no mistakes', duel: 'Inherent power arguments (s.528)', chase: 'Sea link chase', class: 'Class break checks with Vidhi', argue: 'Arguments in court', quiz: 'Case decisions', sort: 'Sorting the files', amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers' };
+const PART_NAMES = { arches: 'Three roads to court (sorting the files)', forum: 'Where the victim goes (Sakiri Vasu)', affidavit: 'Affidavit under s.175(3) BNSS', balance: 'Balancing of interests', bareact: 's.528 rebuilt word by word, with no mistakes', duel: 'Inherent power arguments (s.528)', chase: 'Sea link chase', class: 'Class break checks with Vidhi', argue: 'Arguments in court', quiz: 'Case decisions', sort: 'Sorting the files', amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', deadline: 'The 24-hour deadline drive', raid: 'Search raid by procedure', boss: "Kaagaz's loopholes (boss fight)" };
 function showResults(ep, mod, tally, score, escv, onDone) {
   let ok = 0, n = 0; for (const k in tally) { ok += tally[k].ok; n += tally[k].n; }
   const acc = n ? ok / n : 0;

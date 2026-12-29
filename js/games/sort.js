@@ -1,9 +1,9 @@
 // Carry-and-sort: cards lie on the ground; walk over one to pick it up, read it, and carry it through the right arch.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, glow, tween } from '../engine.js';
-import { makeCard } from '../world/city.js';
-import { sfx } from '../audio.js';
-import { esc } from '../ui.js';
+import { THREE, glow, tween } from '../engine.js?v=157ae768';
+import { makeCard } from '../world/city.js?v=157ae768';
+import { sfx } from '../audio.js?v=157ae768';
+import { esc } from '../ui.js?v=157ae768';
 
 export function runSort({ H, W, cards, bins, area, seconds = 0, onResult, onTick }) {
   const carry = document.getElementById('carry');

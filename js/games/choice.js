@@ -1,9 +1,9 @@
 // A choice card in the side panel, with an optional countdown. Resolves { i, late }.
 // © 2026 Aristotle. All rights reserved.
-import { showPanel, hidePanel, esc } from '../ui.js';
-import { sfx } from '../audio.js';
-import { gameNow } from '../engine.js';
-import { setTopic, keysIn, teacherHTML, TOPIC } from '../topic.js';
+import { showPanel, hidePanel, esc } from '../ui.js?v=157ae768';
+import { sfx } from '../audio.js?v=157ae768';
+import { gameNow } from '../engine.js?v=157ae768';
+import { setTopic, keysIn, teacherHTML, TOPIC } from '../topic.js?v=157ae768';
 
 export function choose({ kicker = '', title = '', html = '', options = [], seconds = 0, shuffle = false }) {
   const order = options.map((_, i) => i);

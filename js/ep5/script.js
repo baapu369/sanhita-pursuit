@@ -9,7 +9,7 @@ export const EP = {
   sections: 's.2(1)(k), (l) (2(g), (h)) · s.193(9) (173(8)) · s.194 (174) · s.351 (313) · ss.223 to 227 (200 to 204)',
 };
 export const START = [0, 0, 31];
-export const PARTS = { amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', bareact2: 'The torn bare Act: s.193(9) BNSS, proviso', class: 'Class break: the three stages', quiz: 'What comes next?', argue: 'Arguments in the clerk\'s case', bareact: 's.2(1)(l) rebuilt word by word', chase: 'Sea link chase: the hired driver' };
+export const PARTS = { deadline: 'The 24-hour deadline drive', raid: 'Search raid by procedure', boss: "Kaagaz's loopholes (boss fight)", amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', bareact2: 'The torn bare Act: s.193(9) BNSS, proviso', class: 'Class break: the three stages', quiz: 'What comes next?', argue: 'Arguments in the clerk\'s case', bareact: 's.2(1)(l) rebuilt word by word', chase: 'Sea link chase: the hired driver' };
 export const ACTS = {};
 
 export const FILMS = {
@@ -145,6 +145,7 @@ export const GATES = [
 export const BEATS = [
   { t: 'film', key: 'f1' },
   { t: 'class', key: 'stages' },
+  { t: 'raid' },
   { t: 'quiz', key: 'next', place: 'magCourt', cam: 'wide', obj: 'Walk the case through its stages', kicker: 'What comes next?', part: 'quiz' },
   { t: 'argue', key: 'stages', place: 'magCourt', intro: ['courtIntro'], part: 'argue' },
   { t: 'amicus', place: 'magCourt', intro: ['amicusIntro'] },
@@ -152,6 +153,7 @@ export const BEATS = [
   { t: 'wbw', key: 'inv', place: 'magCourt', cam: 'bench', part: 'bareact', after: ['wbwAfter'] },
   { t: 'film', key: 'f2' },
   { t: 'drill', place: 'class', cam: 'board', intro: ['drillIntro'] },
+  { t: 'boss' },
   { t: 'chase', line: 'chaseGo' },
 ];
 

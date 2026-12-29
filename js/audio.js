@@ -128,6 +128,7 @@ function loadBuf(file) {
 // fetch the sound files that these lines use, so the first ones start without a gap
 export function preloadClips(texts) { const files = new Set(); for (const t of texts) { const c = clipFor(t); if (c) files.add(c[0]); } [...files].slice(0, MAX_BUFS - 1).forEach(loadBuf); }
 export function unlockVoice() { /* clips play through the Web Audio context, which a tap already unlocks */ }
+export function clipDur(text, who) { const c = clipFor(text, who); return c ? c[2] / Math.max(0.88, Math.min(1.12, settings.rate || 1)) : 0; }
 function clipFor(text, who) {
   const t = String(text).trim();
   const c = (who && CLIPS[who + '|' + t]) || CLIPS[t]; if (!c) return null;

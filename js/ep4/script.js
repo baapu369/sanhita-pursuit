@@ -10,7 +10,7 @@ export const EP = {
   sections: 's.210 (190) · s.211 (191) · s.212 (192) · s.213 (193) · ss.506, 507 (460, 461)',
 };
 export const START = [0, 0, 31];
-export const PARTS = { amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', bareact2: 'The torn bare Act: s.213 BNSS', sort: 'Three roads to cognizance (s.210(1))', class: 'Class break: cognizance', argue: "Arguments before the Chief Judicial Magistrate", bareact: 's.211 rebuilt word by word', chase: 'Sea link chase: the stamp van' };
+export const PARTS = { deadline: 'The 24-hour deadline drive', raid: 'Search raid by procedure', boss: "Kaagaz's loopholes (boss fight)", amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', bareact2: 'The torn bare Act: s.213 BNSS', sort: 'Three roads to cognizance (s.210(1))', class: 'Class break: cognizance', argue: "Arguments before the Chief Judicial Magistrate", bareact: 's.211 rebuilt word by word', chase: 'Sea link chase: the stamp van' };
 export const ACTS = {};
 
 export const FILMS = {
@@ -160,6 +160,7 @@ export const BEATS = [
   { t: 'wbw', key: 's211', place: 'cjm', cam: 'bench', part: 'bareact', after: ['wbwAfter'] },
   { t: 'film', key: 'f2' },
   { t: 'drill', place: 'class', cam: 'board', intro: ['drillIntro'] },
+  { t: 'boss' },
   { t: 'chase', line: 'chaseGo' },
 ];
 

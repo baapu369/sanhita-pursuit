@@ -1,25 +1,27 @@
 // Episode 1 — The Paper King (Class 1). Walk the city, watch the case films, and stop Kaagaz at every step.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, setScene, flyCam, wait, removeLabels, disposeScene, tween } from '../engine.js';
-import { say, stop, sayLines, registerClips, preloadClips, setMusic, fx, sfx } from '../audio.js';
-import { buildCity, BOUNDS } from '../world/city.js';
-import { buildCourt } from '../world/court.js';
-import { buildRoad } from '../world/road.js';
-import { makeWalker } from '../walker.js';
-import { playFilm } from '../film.js';
-import { choose, reveal } from '../games/choice.js';
-import { runSort } from '../games/sort.js';
-import { runDuel } from '../games/duel.js';
-import { runChase } from '../games/chase.js';
-import { runWordByWord } from '../games/wordbyword.js';
-import { stepToward } from '../world/people.js';
-import { EP, FILMS, L, CARDS, BALANCE, DUEL, GATES, DIARY, WBW, PARTS, CLASSES, ARGUE } from './script.js';
-import { buildClassroom } from '../world/classroom.js';
-import { runArgue, runAmicus } from '../games/argue.js';
-import { runDrill } from '../games/drill.js';
-import { AMICUS } from '../data/amicus.js';
-import { classBreak } from '../epkit.js';
-import { CLIPS } from '../data/voice-ep1.js';
+import { THREE, setScene, flyCam, wait, removeLabels, disposeScene, tween } from '../engine.js?v=157ae768';
+import { say, stop, sayLines, registerClips, preloadClips, setMusic, fx, sfx } from '../audio.js?v=157ae768';
+import { buildCity, BOUNDS } from '../world/city.js?v=157ae768';
+import { buildCourt } from '../world/court.js?v=157ae768';
+import { buildRoad } from '../world/road.js?v=157ae768';
+import { makeWalker } from '../walker.js?v=157ae768';
+import { playFilm } from '../film.js?v=157ae768';
+import { choose, reveal } from '../games/choice.js?v=157ae768';
+import { runSort } from '../games/sort.js?v=157ae768';
+import { runDuel } from '../games/duel.js?v=157ae768';
+import { runChase } from '../games/chase.js?v=157ae768';
+import { runWordByWord } from '../games/wordbyword.js?v=157ae768';
+import { stepToward } from '../world/people.js?v=157ae768';
+import { EP, FILMS, L, CARDS, BALANCE, DUEL, GATES, DIARY, WBW, PARTS, CLASSES, ARGUE } from './script.js?v=157ae768';
+import { buildClassroom } from '../world/classroom.js?v=157ae768';
+import { runArgue, runAmicus } from '../games/argue.js?v=157ae768';
+import { runDrill } from '../games/drill.js?v=157ae768';
+import { AMICUS } from '../data/amicus.js?v=157ae768';
+import { runBoss } from '../games/boss.js?v=157ae768';
+import { BOSS } from '../data/boss.js?v=157ae768';
+import { classBreak } from '../epkit.js?v=157ae768';
+import { CLIPS } from '../data/voice-ep1.js?v=157ae768';
 
 export { EP, FILMS, DIARY, CLIPS, PARTS };
 
@@ -169,7 +171,7 @@ export async function run(G) {
   await W.waitRing([r5]); r5.remove(); W.enabled = false; stop();
   await film('f5');
   // class break with Vidhi, then counsel argue before the Judge
-  await classBreak({ G, X: usePlace('class'), C: CLASSES.inherent, challenge: G.mode === 'challenge' });
+  await classBreak({ G, X: usePlace('class'), C: CLASSES.inherent, challenge: G.mode === 'challenge', dkey: 'ep1:inherent' });
   const ch = usePlace('hcHall');
   setMusic('court');
   G.objective('Judge each submission, then settle it with the exact law');
@@ -199,6 +201,9 @@ export async function run(G) {
     setMusic('calm'); G.objective('Section drill: old CrPC numbers and what changed');
     G.hud(false); await G.talk([L.drillIntro]); G.hud(true);
     await runDrill({ G, ep: 'ep1', revise: 0, seconds: G.mode === 'challenge' ? 20 : 0, part: 'drill' }); }
+  // ---------- Part 5c: Kaagaz's loopholes ----------
+  { const X = usePlace('hcHall'); flyCam(...X.cams.kaagaz, 1); setMusic('chase'); G.objective('Boss fight: block every loophole with the right section');
+    await runBoss({ G, X, tricks: BOSS.ep1.tricks, who: 'kaagaz', seconds: G.mode === 'challenge' ? 30 : 0 }); }
   // ---------- Part 6: the chase ----------
   const rd = usePlace('chase');
   G.objective('Steer into the lane with the right answer');

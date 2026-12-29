@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 import path from 'path';
 const ep = process.argv[2] || 'ep1';
 const m = await import(pathToFileURL(path.resolve(`js/${ep}/script.js`)).href);
-const { RULINGS } = await import(pathToFileURL(path.resolve('js/data/rulings.js')).href);
+const { RULINGS, OBJ } = await import(pathToFileURL(path.resolve('js/data/rulings.js')).href);
 const seen = new Map();
 const add = (text, who) => { if (text && text.trim()) seen.set(text.trim(), who); };
 for (const f of Object.values(m.FILMS)) for (const s of f.shots) for (const l of s.lines) add(l.text, l.who);
@@ -18,11 +18,18 @@ const { AMICUS } = await import(pathToFileURL(path.resolve('js/data/amicus.js'))
 const am = AMICUS[ep] || [];
 const amJudge = ep === 'ep1' ? 'judge' : JUDGE[((m.BEATS || []).find(b => b.t === 'amicus') || {}).place || 'magCourt'];
 const extra = [];
+const { BOSS, TAUNTS, WINS } = await import(pathToFileURL(path.resolve('js/data/boss.js')).href);
+const { RAID, RAID_REVIEW } = await import(pathToFileURL(path.resolve('js/data/raid.js')).href);
+const B = BOSS[ep];
+if (B) { const w = B.who || 'kaagaz'; for (const t of B.tricks) extra.push({ text: t.trick, who: w }); for (const t of [...TAUNTS, ...WINS]) extra.push({ text: t, who: w }); }
+if (RAID[ep]) { for (const l of RAID[ep].intro) extra.push(l); extra.push({ who: 'meera', text: 'The stamps and the receipts are in the van. Whether we did this by the book, the court will tell us.' }); }
+if ((m.BEATS || []).some(b => b.t === 'raidReview')) for (const [k, l] of Object.entries(RAID_REVIEW)) extra.push({ text: l.text, who: k === 'careful' ? 'sj' : l.who });
 for (const it of am) { extra.push({ text: it.ask, who: amJudge }); extra.push({ text: it.say, who: 'amicus' }); }
 const judges = new Set();
 for (const b of (m.BEATS || [])) if (b.t === 'argue') judges.add(JUDGE[b.place || 'magCourt']);
 if (ep === 'ep1') judges.add('judge');
 const out = [...seen].map(([text, who]) => ({ text, who })).concat(extra);
 if (RULINGS) for (const j of judges) for (const r of Object.values(RULINGS)) out.push({ text: r, who: j });
+if (judges.size) { out.push({ text: OBJ.object, who: 'pp' }, { text: OBJ.correct, who: 'pp' }); for (const j of judges) out.push({ text: OBJ.overruled, who: j }, { text: OBJ.patience, who: j }); }
 writeFileSync(`tools/lines-${ep}.json`, JSON.stringify(out, null, 1));
 console.log(ep, out.length, 'lines');

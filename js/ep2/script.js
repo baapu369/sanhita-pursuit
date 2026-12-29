@@ -10,7 +10,7 @@ export const EP = {
   sections: 's.6 · s.21 and the First Schedule · s.22 (28) · s.23 (29) · s.24 (30)',
 };
 export const START = [0, 0, 31];
-export const PARTS = { amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', bareact2: 'The torn bare Act: s.24(1)(b) BNSS', class: 'Class break: the ladder of courts', quiz: 'Which court tries it?', argue: 'Arguments on sentence (ss.23, 24)', bareact: 's.23(2) rebuilt word by word', chase: 'Sea link chase: Munna Stamp' };
+export const PARTS = { deadline: 'The 24-hour deadline drive', raid: 'Search raid by procedure', boss: "Kaagaz's loopholes (boss fight)", amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', bareact2: 'The torn bare Act: s.24(1)(b) BNSS', class: 'Class break: the ladder of courts', quiz: 'Which court tries it?', argue: 'Arguments on sentence (ss.23, 24)', bareact: 's.23(2) rebuilt word by word', chase: 'Sea link chase: Munna Stamp' };
 
 export const ACTS = {};
 
@@ -51,6 +51,12 @@ export const FILMS = {
 };
 
 export const L = {
+  dlIntro1: { who: 'meera', text: 'Last night we arrested Kaagaz on the sea link, without a warrant. The clock started then: twenty-four hours to produce him before a Magistrate.' },
+  dlIntro2: { who: 'kaagaz', text: 'Twenty-four hours, Inspector! One traffic jam and I walk out of your lock-up a free man.' },
+  dlWin: { who: 'meera', text: 'Produced before the Magistrate in time. Section 58 is satisfied, and only a Magistrate\'s order under section 187 can keep him in custody now.' },
+  dlLose1: { who: 'kaagaz', text: 'Twenty-four hours are up! Open the lock-up, Inspector. Goodbye!' },
+  dlLose2: { who: 'vidhi', text: 'Section 58 of the BNSS, old section 57 of the CrPC. A person arrested without a warrant cannot be detained for more than twenty-four hours, not counting the journey to the Magistrate, unless a Magistrate orders it under section 187. Article 22(2) of the Constitution says the same. Miss it, and the detention becomes illegal.' },
+  dlLose3: { who: 'meera', text: 'So he had to be released. We arrested him again on a warrant, but the defence will remember this.' },
   amicusIntro: { who: 'mag', text: 'Before I rule on the law, I will hear the amicus curiae, Mr. Anand Rao, Senior Advocate. Inspector, listen carefully.' },
   drillIntro: { who: 'vidhi', text: 'Quick drill before the chase, Inspector! Lawyers still quote the old CrPC numbers. Name each old number, then tell me what changed.' },
   torn24: { who: 'kaagaz', text: 'One-fourth of life imprisonment, Inspector? Find it in the Act. Oh, I tore section 24 out of your book.' },
@@ -151,7 +157,19 @@ export const GATES = [
   { q: 'Which class is NOT in s.6 BNSS?', lanes: ['Executive Mag.', 'Metropolitan Mag.', 'Court of Session'], a: 1 },
 ];
 
+export const DEADLINE = {
+  start: 'Arrested on the sea link last night',
+  intro: ['dlIntro1', 'dlIntro2'], win: ['dlWin'], lose: ['dlLose1', 'dlLose2', 'dlLose3'],
+  gates: [
+    { q: 'He was arrested without a warrant. Before whom must he be produced?', lanes: ['A Magistrate', 'Sessions Judge', 'Police Commissioner'], a: 0 },
+    { q: 'The twenty-four hours do not count...', lanes: ['Sundays', 'The journey', 'Night hours'], a: 1 },
+    { q: 'The nearest Magistrate has no jurisdiction over the forgery. Can you still produce him there?', lanes: ['No', 'Only with SP\'s leave', 'Yes'], a: 2 },
+    { q: 'To hold him beyond twenty-four hours, you need...', lanes: ['Magistrate, s.187', 'SP\'s order', 'His consent'], a: 0 },
+  ],
+};
+
 export const BEATS = [
+  { t: 'deadline' },
   { t: 'film', key: 'f1' },
   { t: 'walk', at: [7.2, 20, Math.PI], obj: "Walk to the Magistrate's court", line: 'start', ring: [-7.6, -2, "Magistrate's court", 0xffb347] },
   { t: 'class', key: 'ladder' },
@@ -162,6 +180,7 @@ export const BEATS = [
   { t: 'wbw', key: 's23', place: 'magCourt', cam: 'bench', part: 'bareact', after: ['wbwAfter'] },
   { t: 'film', key: 'f2' },
   { t: 'drill', place: 'class', cam: 'board', intro: ['drillIntro'] },
+  { t: 'boss' },
   { t: 'chase', line: 'chaseGo' },
 ];
 

@@ -10,7 +10,7 @@ export const EP = {
   sections: 's.173 (154) · s.175(3) (156(3)) · s.181 (162) · s.183(6) (164(5A)) · s.2(1)(g), (o)',
 };
 export const START = [0, 0, 31];
-export const PARTS = { amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', bareact2: 'The torn bare Act: s.173(1) BNSS, opening words', quiz: 'At the station desk', class: 'Class break: section 173', argue: 'Arguments on the FIR', bareact: 's.173(3) rebuilt word by word', chase: 'Sea link chase: the stalker' };
+export const PARTS = { deadline: 'The 24-hour deadline drive', raid: 'Search raid by procedure', boss: "Kaagaz's loopholes (boss fight)", amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', bareact2: 'The torn bare Act: s.173(1) BNSS, opening words', quiz: 'At the station desk', class: 'Class break: section 173', argue: 'Arguments on the FIR', bareact: 's.173(3) rebuilt word by word', chase: 'Sea link chase: the stalker' };
 export const ACTS = {};
 
 export const FILMS = {
@@ -151,6 +151,7 @@ export const BEATS = [
   { t: 'wbw', key: 's1733', place: 'magCourt', cam: 'bench', part: 'bareact', after: ['wbwAfter'] },
   { t: 'film', key: 'f2' },
   { t: 'drill', place: 'class', cam: 'board', intro: ['drillIntro'] },
+  { t: 'boss' },
   { t: 'chase', line: 'chaseGo' },
 ];
 

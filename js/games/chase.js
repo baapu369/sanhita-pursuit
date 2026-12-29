@@ -1,11 +1,11 @@
 // Lane chase: drive the police car down the sea link and steer into the lane with the right answer at each toll gate.
 // Left/right arrows or A/D, the on-screen arrows, or swipe. Right lanes close the gap; wrong lanes crash the barrier.
 // © 2026 Aristotle. All rights reserved.
-import { THREE } from '../engine.js';
-import E from '../engine.js';
-import { sfx, fx, setMusicIntensity } from '../audio.js';
-import { LANES, paintSign } from '../world/road.js';
-import { esc } from '../ui.js';
+import { THREE } from '../engine.js?v=157ae768';
+import E from '../engine.js?v=157ae768';
+import { sfx, fx, setMusicIntensity } from '../audio.js?v=157ae768';
+import { LANES, paintSign } from '../world/road.js?v=157ae768';
+import { esc } from '../ui.js?v=157ae768';
 
 export function runChase({ R, gates, speed = 16, onResult, onLine }) {
   const hud = document.getElementById('chaseHud'), qEl = document.getElementById('chaseQ'), gapEl = document.getElementById('chaseGap');

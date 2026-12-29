@@ -339,7 +339,7 @@ export const DIARY = [
 ];
 
 // ---------- Class break and arguments before the High Court (added in round 3) ----------
-export const PARTS = { amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', class: 'Class break: s.528 and s.175(3)', argue: 'Arguments before the High Court' };
+export const PARTS = { boss: "Kaagaz's loopholes (boss fight)", amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', class: 'Class break: s.528 and s.175(3)', argue: 'Arguments before the High Court' };
 export const CLASSES = {
   inherent: {
     title: 'Inherent power and the Magistrate\'s order',

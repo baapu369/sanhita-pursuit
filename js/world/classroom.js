@@ -1,7 +1,7 @@
 // The class break: a bright classroom where Vidhi, the robot tutor, teaches CrPC and BNSS on a big board.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, mat, glow, textPlane, canvasTex, lights } from '../engine.js';
-import { makePerson } from './people.js';
+import { THREE, mat, glow, textPlane, canvasTex, lights } from '../engine.js?v=157ae768';
+import { makePerson } from './people.js?v=157ae768';
 
 function box(w, h, d, m) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.castShadow = true; b.receiveShadow = true; return b; }
 

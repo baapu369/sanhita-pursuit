@@ -114,3 +114,18 @@ Each inspector card keeps its own scores and the films watched, in this browser.
 - Bare Acts: BNSS ss.6, 23, 173, 193(9), 213, 222(2), 223(1), 232, 358, 362, 528, 531(2)(a); BNS s.358; BSA ss.26, 148, 160.
 - LawBhoomi: Constitution of Criminal Courts and Their Powers (still gives the old ten thousand rupee fine, which the amicus corrects); Quash Petition in High Court (Madhu Limaye); What is First Information Report with Important Case Laws (Lalita Kumari, Ramdas); Difference Between Charge Sheet and FIR (Pandurang Chandrakant Mhatre); Vinubhai Haribhai Malaviya vs State of Gujarat.
 - Supreme Court: Parvinder Singh v. Directorate of Enforcement, 2026 INSC 519 (s.223(1) proviso applies to complaints filed before 1 July 2024).
+
+## Round 5 (Dec 29): more play, less reading
+
+- **Voices:** Kokoro's four Hindi voices only (hf_alpha, hf_beta, hm_omega, hm_psi), no blending. English words get Indian English sounds in tools/indian.py (retroflex t and d, dental th, tapped r that is always spoken, pure e and o, v for w); Indian names and Hindi words are spoken from their Devanagari spelling with espeak's Hindi phonemes. Add new names to NAMES in tools/indian.py.
+- **Cache safety:** sound files are named by their content, and tools/stamp.py gives every module the same ?v= build stamp. Run `python3 tools/stamp.py` last, before publishing.
+- **New building blocks (beats in a script's BEATS list):**
+  - `{ t: 'deadline' }` with `export const DEADLINE = { start, intro, win, lose, gates: [{ q, lanes, a }] }` — the 24-hour drive (s.58 BNSS).
+  - `{ t: 'raid' }` with an entry in js/data/raid.js, and `{ t: 'raidReview', place, from: 'ep5' }` two levels later.
+  - `{ t: 'boss' }` with an entry in js/data/boss.js: three tricks, each blocked by a typed section number.
+  - `{ t: 'drill' }` — typed CrPC numbers and "what changed" for every pair in js/data/sections.js (add a DRILLS entry per new pair).
+  - `{ t: 'amicus', place }` with two entries in js/data/amicus.js.
+  - Court arguments (`{ t: 'argue' }`) are now live: the OBJECTION button (or O) is open while each lawyer speaks; the judge's patience meter drops for wrong objections and missed misquotes.
+  - Class breaks: add a moving diagram per step in js/data/diagrams.js, keyed "level:class:step" (kinds: lift, flow, roads, compare). Long lines are shown two lines at a time.
+- **Typed answers** (js/games/typein.js) accept 167, s.167, sec 167, section 167, u/s 167, 167 CrPC and sub-sections like 154(3).
+- **Legal note on the raid:** under Radhakishan v. State of U.P. (AIR 1963 SC 822), an illegal search does not void the seizure; the court examines the recovery with care. The trial scene says exactly that.

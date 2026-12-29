@@ -3,289 +3,425 @@ export const CLIPS = {
 "Kaagaz is in custody and the charge-sheet is filed. Cheating, forgery for cheating, and forgery of valuable security.": {
 "who": "meera",
 "a": [
-"audio/ep2/meera-0-eda7e8a1.mp3",
+"audio/ep2/meera-0-799dd427.mp3",
 0.0,
-7.609
+8.197
 ]
 },
 "He is counting on old numbers. Section 6 of the BNSS sets out the ladder: Courts of Session, Judicial Magistrates of the first class, of the second class, and Executive Magistrates. The High Courts stand above them all.": {
 "who": "meera",
 "a": [
-"audio/ep2/meera-0-eda7e8a1.mp3",
-7.859,
-14.341
+"audio/ep2/meera-0-799dd427.mp3",
+8.447,
+15.915
 ]
 },
 "Every court on that ladder has three competencies. To take cognizance, to try, and to punish. Today we test the third one.": {
 "who": "meera",
 "a": [
-"audio/ep2/meera-0-eda7e8a1.mp3",
-22.45,
-7.799
+"audio/ep2/meera-0-799dd427.mp3",
+24.612,
+8.794
 ]
 },
 "Well done, Inspector. But the forgery of valuable security carries life. Three years may not be enough for it. Hold that thought for the next level.": {
 "who": "meera",
 "a": [
-"audio/ep2/meera-0-eda7e8a1.mp3",
-30.499,
-9.669
+"audio/ep2/meera-0-799dd427.mp3",
+33.655,
+10.447
+]
+},
+"Last night we arrested Kaagaz on the sea link, without a warrant. The clock started then: twenty-four hours to produce him before a Magistrate.": {
+"who": "meera",
+"a": [
+"audio/ep2/meera-0-799dd427.mp3",
+44.353,
+9.786
+]
+},
+"Produced before the Magistrate in time. Section 58 is satisfied, and only a Magistrate's order under section 187 can keep him in custody now.": {
+"who": "meera",
+"a": [
+"audio/ep2/meera-0-799dd427.mp3",
+54.389,
+11.515
+]
+},
+"So he had to be released. We arrested him again on a warrant, but the defence will remember this.": {
+"who": "meera",
+"a": [
+"audio/ep2/meera-0-799dd427.mp3",
+66.153,
+6.95
 ]
 },
 "Walk with me to the Magistrate's court. Kaagaz has picked his rung of the ladder. Let us see if he picked it right.": {
 "who": "meera",
 "a": [
-"audio/ep2/meera-0-eda7e8a1.mp3",
-40.418,
-6.821
+"audio/ep2/meera-0-799dd427.mp3",
+73.354,
+7.857
 ]
 },
 "Munna Stamp is running for the sea link. Every gate is a question. Answer with the right lane.": {
 "who": "meera",
 "a": [
-"audio/ep2/meera-0-eda7e8a1.mp3",
-47.489,
-6.167
+"audio/ep2/meera-0-799dd427.mp3",
+81.461,
+6.909
 ]
 },
 "Right lane. Keep going.": {
 "who": "meera",
 "a": [
-"audio/ep2/meera-0-eda7e8a1.mp3",
-53.906,
-2.225
+"audio/ep2/meera-0-799dd427.mp3",
+88.619,
+2.382
 ]
 },
 "Wrong lane. He is pulling away.": {
 "who": "meera",
 "a": [
-"audio/ep2/meera-0-eda7e8a1.mp3",
-56.381,
-2.634
+"audio/ep2/meera-1-39ca71c1.mp3",
+0.0,
+2.811
 ]
 },
 "And who tries me? A Magistrate of the first class. The most he can give is three years and a ten thousand rupee fine. I can do that standing on one leg.": {
 "who": "kaagaz",
 "a": [
-"audio/ep2/kaagaz-0-f878cfce.mp3",
+"audio/ep2/kaagaz-0-28ff0864.mp3",
 0.0,
-9.518
+11.15
 ]
 },
 "And while you climb your ladder, my friend Munna Stamp is already on the sea link with the next batch of stamps.": {
 "who": "kaagaz",
 "a": [
-"audio/ep2/kaagaz-0-f878cfce.mp3",
-9.768,
-5.776
+"audio/ep2/kaagaz-0-28ff0864.mp3",
+11.4,
+7.012
+]
+},
+"Twenty-four hours, Inspector! One traffic jam and I walk out of your lock-up a free man.": {
+"who": "kaagaz",
+"a": [
+"audio/ep2/kaagaz-0-28ff0864.mp3",
+18.663,
+5.979
+]
+},
+"Twenty-four hours are up! Open the lock-up, Inspector. Goodbye!": {
+"who": "kaagaz",
+"a": [
+"audio/ep2/kaagaz-0-28ff0864.mp3",
+24.892,
+4.842
 ]
 },
 "One-fourth of life imprisonment, Inspector? Find it in the Act. Oh, I tore section 24 out of your book.": {
 "who": "kaagaz",
 "a": [
-"audio/ep2/kaagaz-0-f878cfce.mp3",
-15.793,
-6.773
+"audio/ep2/kaagaz-0-28ff0864.mp3",
+29.984,
+7.833
+]
+},
+"A Magistrate of the first class? He can fine me ten thousand rupees at most. I will pay it from my pocket!": {
+"who": "kaagaz",
+"a": [
+"audio/ep2/kaagaz-0-28ff0864.mp3",
+38.067,
+7.627
+]
+},
+"And if I don't pay? You cannot send me to jail for a fine!": {
+"who": "kaagaz",
+"a": [
+"audio/ep2/kaagaz-0-28ff0864.mp3",
+45.944,
+4.113
+]
+},
+"This is Mumbai! Send me to a Metropolitan Magistrate, or the whole trial is void!": {
+"who": "kaagaz",
+"a": [
+"audio/ep2/kaagaz-0-28ff0864.mp3",
+50.307,
+5.649
+]
+},
+"Argh! Blocked again.": {
+"who": "kaagaz",
+"a": [
+"audio/ep2/kaagaz-0-28ff0864.mp3",
+56.205,
+1.963
+]
+},
+"How do you know every section, Inspector?": {
+"who": "kaagaz",
+"a": [
+"audio/ep2/kaagaz-0-28ff0864.mp3",
+58.418,
+2.747
+]
+},
+"This is not over. I have one more trick!": {
+"who": "kaagaz",
+"a": [
+"audio/ep2/kaagaz-0-28ff0864.mp3",
+61.416,
+3.338
+]
+},
+"Ha! You froze. That one goes to me.": {
+"who": "kaagaz",
+"a": [
+"audio/ep2/kaagaz-0-28ff0864.mp3",
+65.004,
+3.686
 ]
 },
 "Three years, and a fine of fifty thousand rupees. In default of payment, nine months more. That is within section 23 and section 24 of the Sanhita.": {
 "who": "mag",
 "a": [
-"audio/ep2/mag-0-b9d23696.mp3",
+"audio/ep2/mag-0-a5162b1b.mp3",
 0.0,
-9.962
+10.822
 ]
 },
 "Before I rule on the law, I will hear the amicus curiae, Mr. Anand Rao, Senior Advocate. Inspector, listen carefully.": {
 "who": "mag",
 "a": [
-"audio/ep2/mag-0-b9d23696.mp3",
-10.212,
-7.892
+"audio/ep2/mag-0-a5162b1b.mp3",
+11.072,
+8.027
 ]
 },
 "The accused stands convicted. I will hear the prosecution and the defence on sentence.": {
 "who": "mag",
 "a": [
-"audio/ep2/mag-0-b9d23696.mp3",
-18.353,
-5.386
+"audio/ep2/mag-0-a5162b1b.mp3",
+19.348,
+5.813
 ]
 },
 "Mr. Rao, the defence relies on a commentary that says a Magistrate of the first class can fine only up to ten thousand rupees. Is that the law today?": {
 "who": "mag",
 "a": [
-"audio/ep2/mag-0-b9d23696.mp3",
-23.99,
-10.164
+"audio/ep2/mag-0-a5162b1b.mp3",
+25.411,
+10.251
 ]
 },
 "Mr. Rao, this case arises in Mumbai. Should it go before a Metropolitan Magistrate?": {
 "who": "mag",
 "a": [
-"audio/ep2/mag-0-b9d23696.mp3",
-34.404,
-6.032
+"audio/ep2/mag-0-a5162b1b.mp3",
+35.912,
+6.113
 ]
 },
 "Objection sustained. The submission is rejected.": {
 "who": "mag",
 "a": [
-"audio/ep2/mag-0-b9d23696.mp3",
-40.685,
-3.643
+"audio/ep2/mag-0-a5162b1b.mp3",
+42.276,
+3.523
 ]
 },
 "The submission is correct. It is accepted.": {
 "who": "mag",
 "a": [
-"audio/ep2/mag-0-b9d23696.mp3",
-44.578,
-3.13
+"audio/ep2/mag-0-a5162b1b.mp3",
+46.048,
+3.281
+]
+},
+"Objection overruled. The submission stands.": {
+"who": "mag",
+"a": [
+"audio/ep2/mag-0-a5162b1b.mp3",
+49.579,
+3.422
+]
+},
+"Inspector, the patience of this Court is running out.": {
+"who": "mag",
+"a": [
+"audio/ep2/mag-0-a5162b1b.mp3",
+53.251,
+3.119
+]
+},
+"Section 58 of the BNSS, old section 57 of the CrPC. A person arrested without a warrant cannot be detained for more than twenty-four hours, not counting the journey to the Magistrate, unless a Magistrate orders it under section 187. Article 22(2) of the Constitution says the same. Miss it, and the detention becomes illegal.": {
+"who": "vidhi",
+"a": [
+"audio/ep2/vidhi-0-9e947b17.mp3",
+0.0,
+27.139
 ]
 },
 "Quick drill before the chase, Inspector! Lawyers still quote the old CrPC numbers. Name each old number, then tell me what changed.": {
 "who": "vidhi",
 "a": [
-"audio/ep2/vidhi-0-8e7d9864.mp3",
-0.0,
-8.6
+"audio/ep2/vidhi-0-9e947b17.mp3",
+27.389,
+9.577
 ]
 },
 "Section 24(1)(b). The term shall not, where imprisonment has been awarded as part of the substantive sentence, exceed one-fourth of the term of imprisonment which the Magistrate is competent to inflict as punishment for the offence otherwise than as imprisonment in default of payment of the fine.": {
 "who": "vidhi",
 "a": [
-"audio/ep2/vidhi-0-8e7d9864.mp3",
-8.85,
-18.52
+"audio/ep2/vidhi-0-9e947b17.mp3",
+37.216,
+20.692
 ]
 },
 "Section 23(2) in full. The Court of a Magistrate of the first class may pass a sentence of imprisonment for a term not exceeding three years, or of fine not exceeding fifty thousand rupees, or of both, or of community service.": {
 "who": "vidhi",
 "a": [
-"audio/ep2/vidhi-0-8e7d9864.mp3",
-27.62,
-14.763
+"audio/ep2/vidhi-0-9e947b17.mp3",
+58.157,
+16.364
 ]
 },
 "Hello, Inspector. I am Vidhi. Let us pause the chase and climb the ladder of courts.": {
 "who": "vidhi",
 "a": [
-"audio/ep2/vidhi-0-8e7d9864.mp3",
-42.633,
-6.036
+"audio/ep2/vidhi-0-9e947b17.mp3",
+74.771,
+6.771
 ]
 },
 "Look at the two columns. The BNSS drops Metropolitan Magistrates from section 6. Assistant Sessions Judges are gone too. The High Court sits above the whole list.": {
 "who": "vidhi",
 "a": [
-"audio/ep2/vidhi-0-8e7d9864.mp3",
-48.919,
-11.558
+"audio/ep2/vidhi-0-9e947b17.mp3",
+81.792,
+12.601
 ]
 },
 "Under section 22, the High Court may pass any sentence authorised by law. A Sessions Judge or Additional Sessions Judge may too, but a death sentence needs confirmation by the High Court.": {
 "who": "vidhi",
 "a": [
-"audio/ep2/vidhi-0-8e7d9864.mp3",
-60.726,
-11.943
+"audio/ep2/vidhi-1-f7e72b28.mp3",
+0.0,
+12.825
 ]
 },
 "Under section 23, the fines went up five times for the first class, and twice for the second class. And community service is new. It is work that benefits the community, and the convict is not paid for it.": {
 "who": "vidhi",
 "a": [
-"audio/ep2/vidhi-0-8e7d9864.mp3",
-72.92,
-12.921
+"audio/ep2/vidhi-1-f7e72b28.mp3",
+13.075,
+14.714
 ]
 },
 "Now open the book at section 23. Read the two columns side by side and spot every word that changed.": {
 "who": "vidhi",
 "a": [
-"audio/ep2/vidhi-0-8e7d9864.mp3",
-86.091,
-6.952
+"audio/ep2/vidhi-1-f7e72b28.mp3",
+28.039,
+7.729
 ]
 },
 "Section 24 deals with prison in default of fine. The cap is one-fourth of the term of imprisonment which the Magistrate is competent to inflict for the offence. Not one-fourth of the maximum in the Penal law. Your teacher said \"of the maximum punishment\". The bare Act says what the Magistrate is competent to inflict.": {
 "who": "vidhi",
 "a": [
-"audio/ep2/vidhi-1-f389f4fb.mp3",
-0.0,
-20.101
+"audio/ep2/vidhi-1-f7e72b28.mp3",
+36.019,
+23.032
 ]
 },
 "And sub-section 2 lets that default term sit on top of the full three years. So three years and nine months is not beyond his power.": {
 "who": "vidhi",
 "a": [
-"audio/ep2/vidhi-1-f389f4fb.mp3",
-20.351,
-8.527
+"audio/ep2/vidhi-1-f7e72b28.mp3",
+59.3,
+9.475
 ]
 },
 "My Lord, section 29 of the Code caps the fine a first class Magistrate can impose at ten thousand rupees. Nothing more can be imposed on my client.": {
 "who": "def",
 "a": [
-"audio/ep2/def-0-2484c0a3.mp3",
+"audio/ep2/def-0-4f147554.mp3",
 0.0,
-9.776
+11.282
 ]
 },
 "My client already faces three years, the maximum a Magistrate can give. Any imprisonment in default of fine would take him past three years, which is beyond the Court's power.": {
 "who": "def",
 "a": [
-"audio/ep2/def-0-2484c0a3.mp3",
-10.026,
-10.36
+"audio/ep2/def-0-4f147554.mp3",
+11.532,
+11.615
 ]
 },
 "This matter should have gone to an Assistant Sessions Judge, as the Code provides for such courts.": {
 "who": "def",
 "a": [
-"audio/ep2/def-0-2484c0a3.mp3",
-20.636,
-5.149
+"audio/ep2/def-0-4f147554.mp3",
+23.397,
+6.041
 ]
 },
 "The Chief Judicial Magistrate is the senior-most Magistrate. He can pass any sentence the law allows, ten years included.": {
 "who": "def",
 "a": [
-"audio/ep2/def-0-2484c0a3.mp3",
-26.035,
-7.308
+"audio/ep2/def-0-4f147554.mp3",
+29.688,
+8.222
 ]
 },
 "Forgery of a valuable security carries imprisonment for life. One-fourth of life is a very long term, and the default imprisonment should be fixed on that basis.": {
 "who": "pp",
 "a": [
-"audio/ep2/pp-0-51feb314.mp3",
+"audio/ep2/pp-0-71fa1051.mp3",
 0.0,
-9.643
+10.155
 ]
 },
 "For a first offender in a minor matter, a Magistrate of the first class may now order community service, and the convict is not paid for that work.": {
 "who": "pp",
 "a": [
-"audio/ep2/pp-0-51feb314.mp3",
-9.893,
-8.538
+"audio/ep2/pp-0-71fa1051.mp3",
+10.405,
+8.664
+]
+},
+"Objection, My Lord! That is not what the section says.": {
+"who": "pp",
+"a": [
+"audio/ep2/pp-0-71fa1051.mp3",
+19.319,
+3.63
+]
+},
+"I stand corrected, My Lord.": {
+"who": "pp",
+"a": [
+"audio/ep2/pp-0-71fa1051.mp3",
+23.198,
+2.044
 ]
 },
 "No, My Lord. Ten thousand rupees was the limit under section 29(2) of the old Code, and many commentaries written before July 2024 still say so. Section 23(2) of the Sanhita allows a fine of up to fifty thousand rupees, or community service, with imprisonment up to three years as before.": {
 "who": "amicus",
 "a": [
-"audio/ep2/amicus-0-0fc17d81.mp3",
+"audio/ep2/amicus-0-ee3cc1f1.mp3",
 0.0,
-21.29
+24.062
 ]
 },
 "No, My Lord. Section 6 of the Sanhita lists four classes of Criminal Courts: Courts of Session, Judicial Magistrates of the first class, Judicial Magistrates of the second class, and Executive Magistrates. The words \"and, in any metropolitan area, Metropolitan Magistrates\" are gone.": {
 "who": "amicus",
 "a": [
-"audio/ep2/amicus-0-0fc17d81.mp3",
-21.54,
-18.994
+"audio/ep2/amicus-0-ee3cc1f1.mp3",
+24.312,
+21.742
 ]
 }
 };

@@ -259,3 +259,31 @@ a.teach:hover{background:rgba(255,60,60,.25)}
 #talk .tbtns{display:flex;gap:6px}
 .drillno{font-family:"Exo 2";font-weight:800;font-size:26px;color:var(--gold)}
 .amq{margin:0 0 6px;padding:10px 12px;border-left:4px solid #b9a7ff;background:rgba(185,167,255,.12);font-size:17px;font-weight:700;line-height:1.45;border-radius:0 10px 10px 0}
+
+/* round 5: typed answers, boss, objection, deadline, raid, diagrams */
+.typein{display:flex;gap:8px;align-items:center;margin:10px 0}
+.typein .tsec{font-family:"Exo 2";font-weight:800;font-size:22px;color:var(--gold)}
+.typein input{flex:1;font-size:22px;font-weight:800;letter-spacing:.04em}
+.tihint{min-height:1.4em;color:var(--amber);font-size:15px}
+.bosscard{padding:10px 12px;border-left:4px solid #ff5d5d;background:rgba(255,93,93,.12);border-radius:0 10px 10px 0;font-size:17px;line-height:1.45;margin-bottom:8px}
+.bosshp{font-size:22px;letter-spacing:4px;color:rgba(255,255,255,.2)}.bosshp span.on{color:#ff5d5d}.bosshp small{font-size:13px;letter-spacing:0;color:var(--mute)}
+#objBtn{position:fixed;right:22px;bottom:150px;z-index:16;font-family:"Exo 2";font-weight:900;font-size:26px;padding:16px 26px;border-radius:18px;border:3px solid #fff;background:linear-gradient(180deg,#ff5d5d,#b3141b);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;letter-spacing:.06em}
+#objBtn:active{transform:scale(.96)}
+#objBtn small{display:block;font-size:12px;font-weight:700;letter-spacing:0;opacity:.85}
+#patience{position:fixed;left:50%;transform:translateX(-50%);top:62px;z-index:15;padding:6px 14px;font-weight:800;font-size:15px}
+#patience .ph{color:#ffd166;letter-spacing:3px;font-size:18px}#patience .ph i{color:rgba(255,255,255,.2);font-style:normal}
+#clockHud{position:fixed;left:50%;transform:translateX(-50%);top:64px;z-index:15;padding:8px 18px;text-align:center}
+#clockHud .ct{font-family:"Exo 2";font-weight:900;font-size:34px;color:#7fffb0}#clockHud .ct.low{color:#ff6b6b}
+#clockHud .cl{font-size:13px;color:var(--mute)}
+.raidlist{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.raidlist label{display:flex;gap:10px;align-items:flex-start;padding:10px;border:2px solid var(--line);border-radius:12px;cursor:pointer;font-size:16px;line-height:1.35}
+.raidlist label.on{border-color:var(--gold);background:rgba(233,196,106,.12)}
+.raidlist input{margin-top:3px;width:20px;height:20px}
+.recbtn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font-weight:800;cursor:pointer}
+.recbtn.on{border-color:#ff4d4d;background:rgba(255,60,60,.2)}.recbtn .dot{width:12px;height:12px;border-radius:50%;background:#777}.recbtn.on .dot{background:#ff3b30;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+#diagram{position:fixed;left:50%;transform:translateX(-50%);top:70px;width:min(820px,calc(100% - 24px));z-index:13;padding:12px 16px}
+#diagram .dh{font-family:"Exo 2";font-weight:800;font-size:calc(19px * var(--ts));color:var(--gold);margin-bottom:6px}
+#diagram svg{width:100%;height:auto;display:block}
+#diagram svg text{font-family:"Nunito",sans-serif}
+#talkText[data-burst]:not([data-burst=""])::after{content:attr(data-burst);margin-left:8px;font-size:12px;color:var(--mute);vertical-align:super}

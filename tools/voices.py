@@ -5,30 +5,32 @@ Models: /home/user/ttswork/models/kokoro-v1.0.onnx and voices-v1.0.bin (kokoro-o
 import json, sys, os, re, hashlib, subprocess, tempfile
 import numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import indian
 
 # Indian English: every character speaks with one of Kokoro's Hindi voices (hf_alpha, hf_beta, hm_omega, hm_psi), blended
 # with a livelier English voice for more lift, reading English text with British English phonemes. Each line is spoken a
 # sentence at a time (long sentences a clause at a time), so nothing is slurred or dropped, and each sentence gets its own
 # pace: exclamations and questions come quicker and a little higher. Characters are told apart by pitch, pace and room.
-VERSION = 'v3'
+VERSION = 'v4-indian'
 ROOM = 'aecho=0.8:0.4:35:0.12'
-F, M = ('af_heart', 'af_nicole'), ('am_puck', 'am_fenrir')
+# Only Kokoro's four Hindi voices are used, unblended; the English is given Indian English sounds in tools/indian.py.
 CAST = {
-    'meera': dict(voice=[('hf_alpha', .62), ('af_heart', .38)], speed=1.08, fx=None),
-    'kaagaz': dict(voice=[('hm_psi', .62), ('am_puck', .38)], speed=1.1, fx='asetrate=24000*0.95,aresample=24000,atempo=1.05'),
-    'judge': dict(voice=[('hm_omega', .7), ('am_fenrir', .3)], speed=0.98, fx='asetrate=24000*0.92,aresample=24000,atempo=1.07,aecho=0.8:0.5:55:0.18'),
-    'mag': dict(voice=[('hf_beta', .65), ('af_heart', .35)], speed=1.02, fx=ROOM),
-    'sho': dict(voice=[('hm_omega', .65), ('am_fenrir', .35)], speed=1.05, fx='asetrate=24000*0.95,aresample=24000,atempo=1.05'),
-    'desh': dict(voice=[('hm_psi', .65), ('am_fenrir', .35)], speed=1.06, fx='asetrate=24000*1.03,aresample=24000,atempo=0.97'),
-    'crowd': dict(voice=[('hm_psi', .6), ('am_puck', .4)], speed=1.12, fx='chorus=0.6:0.9:50|60|70:0.4|0.32|0.3:0.25|0.4|0.3:2|2.3|1.3,aecho=0.8:0.7:90:0.3'),
-    'pp': dict(voice=[('hf_beta', .6), ('af_nicole', .15), ('af_heart', .25)], speed=1.08, fx='asetrate=24000*0.96,aresample=24000,atempo=1.04,' + ROOM),
-    'def': dict(voice=[('hm_psi', .55), ('am_puck', .45)], speed=1.12, fx='asetrate=24000*0.98,aresample=24000,atempo=1.02,' + ROOM),
-    'vidhi': dict(voice=[('hf_alpha', .6), ('af_heart', .4)], speed=1.06, fx='asetrate=24000*1.04,aresample=24000,atempo=0.96,aecho=0.8:0.35:9:0.18'),
-    'sj': dict(voice=[('hm_omega', .7), ('am_fenrir', .3)], speed=0.96, fx='asetrate=24000*0.9,aresample=24000,atempo=1.1,aecho=0.8:0.5:55:0.18'),
-    'cjm': dict(voice=[('hf_beta', .7), ('af_heart', .3)], speed=1.0, fx='asetrate=24000*0.93,aresample=24000,atempo=1.07,' + ROOM),
-    'munna': dict(voice=[('hm_omega', .55), ('am_puck', .45)], speed=1.12, fx='asetrate=24000*1.03,aresample=24000,atempo=0.97'),
-    'asha': dict(voice=[('hf_alpha', .6), ('af_nicole', .1), ('af_heart', .3)], speed=1.06, fx='asetrate=24000*1.05,aresample=24000,atempo=0.95'),
-    'amicus': dict(voice=[('hm_omega', .6), ('am_fenrir', .2), ('am_puck', .2)], speed=1.02, fx='asetrate=24000*0.97,aresample=24000,atempo=1.03,' + ROOM),
+    'meera': dict(voice=[('hf_alpha', 1)], speed=1.05, fx=None),
+    'kaagaz': dict(voice=[('hm_psi', 1)], speed=1.08, fx='asetrate=24000*0.95,aresample=24000,atempo=1.05'),
+    'judge': dict(voice=[('hm_omega', 1)], speed=0.96, fx='asetrate=24000*0.92,aresample=24000,atempo=1.07,aecho=0.8:0.5:55:0.18'),
+    'mag': dict(voice=[('hf_beta', 1)], speed=1.0, fx=ROOM),
+    'sho': dict(voice=[('hm_omega', 1)], speed=1.03, fx='asetrate=24000*0.95,aresample=24000,atempo=1.05'),
+    'desh': dict(voice=[('hm_psi', 1)], speed=1.04, fx='asetrate=24000*1.03,aresample=24000,atempo=0.97'),
+    'crowd': dict(voice=[('hm_psi', 1)], speed=1.1, fx='chorus=0.6:0.9:50|60|70:0.4|0.32|0.3:0.25|0.4|0.3:2|2.3|1.3,aecho=0.8:0.7:90:0.3'),
+    'pp': dict(voice=[('hf_beta', 1)], speed=1.06, fx='asetrate=24000*0.96,aresample=24000,atempo=1.04,' + ROOM),
+    'def': dict(voice=[('hm_psi', 1)], speed=1.1, fx='asetrate=24000*0.98,aresample=24000,atempo=1.02,' + ROOM),
+    'vidhi': dict(voice=[('hf_alpha', 1)], speed=1.04, fx='asetrate=24000*1.04,aresample=24000,atempo=0.96,aecho=0.8:0.35:9:0.18'),
+    'sj': dict(voice=[('hm_omega', 1)], speed=0.94, fx='asetrate=24000*0.9,aresample=24000,atempo=1.1,aecho=0.8:0.5:55:0.18'),
+    'cjm': dict(voice=[('hf_beta', 1)], speed=0.98, fx='asetrate=24000*0.93,aresample=24000,atempo=1.07,' + ROOM),
+    'munna': dict(voice=[('hm_omega', 1)], speed=1.1, fx='asetrate=24000*1.03,aresample=24000,atempo=0.97'),
+    'asha': dict(voice=[('hf_alpha', 1)], speed=1.04, fx='asetrate=24000*1.05,aresample=24000,atempo=0.95'),
+    'amicus': dict(voice=[('hm_omega', 1)], speed=1.0, fx='asetrate=24000*0.97,aresample=24000,atempo=1.03,' + ROOM),
 }
 CHAIN = 'highpass=f=70,equalizer=f=3200:t=q:w=1.2:g=3,acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=2'
 
@@ -59,9 +61,8 @@ def clean(t):
     t = re.sub(r'\b(\d{1,2})\((\d)\)', lambda m: m.group(1) + ' ' + m.group(2), t)
     t = re.sub(r'\b(19|20)(\d{2})\b', lambda m: year(int(m.group(0))), t)
     t = re.sub(r'\b(\d{3})\b', lambda m: sec(int(m.group(1))), t)
-    t = t.replace('Kaagaz', 'Kaagaz').replace('Sahyadri', 'Sah-yaadri').replace('Bhandari', 'Bhandaari').replace('Deshmukh', 'Desh-mukh')
-    t = t.replace('suo motu', 'soo-oh moh-too').replace('Sanhita', 'Sun-hita').replace('Nagarik', 'Naagrik').replace('Nyaya', 'Nyaay').replace('Suraksha', 'Su-raksha')
-    t = t.replace('Sakiri Vasu', 'Sakiri Vaasu').replace('Vidhi', 'Vidhee').replace('Shirke', 'Shir-kay').replace('Pakya', 'Pakkya').replace('Sawant', 'Saavant').replace('Sakshya', 'Saakshya').replace('Adhiniyam', 'Adhi-niyam').replace('Lalita Kumari', 'Lalita Kumaari').replace('"', '').replace('“', '').replace('”', '')
+    t = t.replace('suo motu', 'soo-oh moh-too')
+    t = t.replace('"', '').replace('“', '').replace('”', '')
     return t
 
 def chunks(t):
@@ -89,7 +90,7 @@ def speak(k, text, c, seed):
     cs = chunks(clean(text))
     for i, ch in enumerate(cs):
         sp = c['speed'] * (1.05 if ch.endswith('!') else 1.02 if ch.endswith('?') else 1.0)
-        a, sr = k.create(ch, voice=style, speed=min(sp, 1.4), lang='en-gb')
+        a, sr = k.create(indian.phonemes(k.tokenizer, ch), voice=style, speed=min(sp, 1.4), is_phonemes=True)
         lift = 1.035 if ch.endswith('!') else 1.025 if ch.endswith('?') else 1 + rng.uniform(-0.012, 0.018)
         out.append(resample(a.astype(np.float32), lift))
         if i < len(cs) - 1: out.append(np.zeros(int(24000 * (0.26 if ch[-1] in '.!?' else 0.12)), np.float32))
@@ -148,6 +149,12 @@ def main(ep):
     with open(f'js/data/voice-{ep}.js', 'w') as f:
         f.write('// Recorded voices (Kokoro), made by tools/voices.py. (c) 2026 Aristotle. All rights reserved.\n')
         f.write('export const CLIPS = ' + json.dumps(mapping, indent=0, ensure_ascii=False) + ';\n')
+    # point the episode at this exact version of its voice file, so a browser never mixes old timings with new sound
+    vh = hashlib.md5(open(f'js/data/voice-{ep}.js', 'rb').read()).hexdigest()[:8]
+    epjs = f'js/{ep}/{ep}.js'
+    src = open(epjs).read()
+    src = re.sub(r"from '\.\./data/voice-%s\.js(\?v=[0-9a-f]+)?'" % ep, "from '../data/voice-%s.js?v=%s'" % (ep, vh), src)
+    open(epjs, 'w').write(src)
     print(len(mapping), 'clips mapped')
 
 if __name__ == '__main__':

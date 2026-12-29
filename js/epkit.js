@@ -1,23 +1,31 @@
 // The episode kit: plays an episode written as a list of beats (walk, film, class break, arguments, quiz,
 // word by word, sorting, chase). Episodes 2 onwards are written this way, so a new class only needs a script.
 // © 2026 Aristotle. All rights reserved.
-import { setScene, flyCam, wait, removeLabels, disposeScene, textPlane } from './engine.js';
-import { say, stop, registerClips, preloadClips, setMusic, fx, sfx } from './audio.js';
-import { buildCity, BOUNDS } from './world/city.js';
-import { buildCourt } from './world/court.js';
-import { buildRoad } from './world/road.js';
-import { buildClassroom } from './world/classroom.js';
-import { makePerson } from './world/people.js';
-import { makeWalker } from './walker.js';
-import { playFilm } from './film.js';
-import { choose, reveal } from './games/choice.js';
-import { runSort } from './games/sort.js';
-import { runChase } from './games/chase.js';
-import { runWordByWord } from './games/wordbyword.js';
-import { runArgue, runAmicus } from './games/argue.js';
-import { runDrill } from './games/drill.js';
-import { AMICUS } from './data/amicus.js';
-import { esc, showPanel, hidePanel } from './ui.js';
+import { setScene, flyCam, wait, removeLabels, disposeScene, textPlane } from './engine.js?v=157ae768';
+import { say, stop, registerClips, preloadClips, setMusic, fx, sfx } from './audio.js?v=157ae768';
+import { buildCity, BOUNDS } from './world/city.js?v=157ae768';
+import { buildCourt } from './world/court.js?v=157ae768';
+import { buildRoad } from './world/road.js?v=157ae768';
+import { buildClassroom } from './world/classroom.js?v=157ae768';
+import { makePerson } from './world/people.js?v=157ae768';
+import { makeWalker } from './walker.js?v=157ae768';
+import { playFilm } from './film.js?v=157ae768';
+import { choose, reveal } from './games/choice.js?v=157ae768';
+import { runSort } from './games/sort.js?v=157ae768';
+import { runChase } from './games/chase.js?v=157ae768';
+import { runWordByWord } from './games/wordbyword.js?v=157ae768';
+import { runArgue, runAmicus } from './games/argue.js?v=157ae768';
+import { runDrill } from './games/drill.js?v=157ae768';
+import { AMICUS } from './data/amicus.js?v=157ae768';
+import { runDeadline } from './games/deadline.js?v=157ae768';
+import { runRaid, runRaidReview } from './games/raid.js?v=157ae768';
+import { runBoss } from './games/boss.js?v=157ae768';
+import { BOSS } from './data/boss.js?v=157ae768';
+import { RAID, RAID_REVIEW } from './data/raid.js?v=157ae768';
+import { DIAGRAMS } from './data/diagrams.js?v=157ae768';
+import { showDiagram, hideDiagram } from './diagram.js?v=157ae768';
+import { buildDen } from './world/den.js?v=157ae768';
+import { esc, showPanel, hidePanel } from './ui.js?v=157ae768';
 
 const COURTS = { magCourt: 'mag', hcHall: 'hc', sessions: 'sessions', cjm: 'cjm' };
 export const JUDGE_OF = { magCourt: 'mag', hcHall: 'judge', sessions: 'sj', cjm: 'cjm' };
@@ -33,6 +41,8 @@ export function makeStage(S) {
     for (const k of Object.keys(COURTS)) places[k] = () => (ST.built[k] ||= buildCourt(COURTS[k]));
     places.class = () => (ST.built.class ||= buildClassroom());
     places.chase = () => (ST.built.chase ||= buildRoad((S.GATES || []).length || 6));
+    places.deadline = () => (ST.built.deadline ||= buildRoad((S.DEADLINE && S.DEADLINE.gates.length) || 4, { plaza: "MAGISTRATE'S COURT", traffic: true }));
+    places.den = () => (ST.built.den ||= buildDen());
     ST.places = places;
     ST.usePlace = (name) => { const X = (places[name] || places.city)(); if (X !== ST.cur) { setScene(X); ST.cur = X; } return X; };
     const base = {
@@ -106,7 +116,7 @@ export function makeRun(S, CLIPS) {
       async class(b) {
         W.enabled = false; inCity = false;
         const C0 = S.CLASSES[b.key]; G.setTopic && G.setTopic(C0.steps.filter(x => x.book).map(x => x.book), C0.title);
-        await classBreak({ G, X: usePlace('class'), C: C0, challenge });
+        await classBreak({ G, X: usePlace('class'), C: C0, challenge, dkey: S.EP.id + ':' + b.key });
       },
       async quiz(b) {
         const items = S.QUIZ[b.key];
@@ -139,6 +149,36 @@ export function makeRun(S, CLIPS) {
         W.enabled = false; setMusic('calm'); G.objective('Section drill: old CrPC numbers and what changed');
         if (b.intro) { G.hud(false); await G.talk(b.intro.map(lineOf)); G.hud(true); }
         await runDrill({ G, ep: S.EP.id, revise: b.revise ?? 3, seconds: challenge ? 20 : 0, part: b.part || 'drill' });
+      },
+      async deadline(b) {
+        const D = S.DEADLINE; const rd = usePlace('deadline'); inCity = false; W.enabled = false;
+        setMusic('chase'); fx.siren(2); G.objective('Produce him before a Magistrate within 24 hours');
+        if (D.intro) { flyCam(...rd.cams.chaseStart, 0.8); G.hud(false); await G.talk(D.intro.map(lineOf)); G.hud(true); }
+        G.setTopic(['58'], 'twenty-four hours s.58');
+        const res = await runDeadline({ R: rd, gates: D.gates, start: D.start, hoursLeft: D.hours || 24, speed: challenge ? 20 : 17, hourPerSec: challenge ? 0.36 : 0.3,
+          onResult: (g, ok) => { G.record('deadline', ok); G.score(ok ? 60 : -30); } });
+        G.record('deadline', res.inTime);
+        if (res.inTime) { G.score(200 + Math.round(res.hoursLeft * 10)); G.toast(`Produced before the Magistrate with ${Math.floor(res.hoursLeft)} hours to spare.`); }
+        else { G.escape(15); G.score(-150); }
+        G.hud(false); await G.talk((res.inTime ? D.win : D.lose).map(lineOf)); G.hud(true);
+      },
+      async raid(b) {
+        const X = usePlace('den'); inCity = false; W.enabled = false; setMusic('city');
+        await runRaid({ G, X, R: { ...RAID[S.EP.id], id: S.EP.id } });
+      },
+      async raidReview(b) {
+        const X = usePlace(b.place || 'sessions'); inCity = false; W.enabled = false; setMusic('court');
+        G.objective('The defence attacks your search from Level ' + b.from.replace('ep', ''));
+        await runRaidReview({ G, X, RV: RAID_REVIEW, flags: G.flags && G.flags.get('raid:' + b.from), judge: JUDGE_OF[b.place || 'sessions'] });
+      },
+      async boss(b) {
+        const B = BOSS[S.EP.id]; if (!B) return;
+        const X = usePlace(B.place); inCity = B.place === 'city' && inCity; W.enabled = false;
+        if (B.act) acts[B.act] && acts[B.act]();
+        if (X.cams && (X.cams[B.cam] || X.cams.kaagaz)) flyCam(...(X.cams[B.cam] || X.cams.kaagaz), 1);
+        setMusic('chase'); G.objective('Boss fight: block every loophole with the right section');
+        await runBoss({ G, X, tricks: B.tricks, who: B.who || 'kaagaz', seconds: challenge ? 30 : 0 });
+        setMusic('calm');
       },
       async wbw(b) {
         const Wb = S.WBW[b.key];
@@ -187,18 +227,21 @@ export function makeRun(S, CLIPS) {
 }
 
 // A class break: Vidhi teaches at the board, asks the player to open the book, then checks with a question or two.
-export async function classBreak({ G, X, C, challenge = false }) {
+export async function classBreak({ G, X, C, challenge = false, dkey = '' }) {
   const R = X.people.vidhi;
   G.toast('Class break: the case is paused while Vidhi teaches.');
   setMusic('calm'); flyCam(...X.cams.wide, 0); await wait(0.3); flyCam(...X.cams.board, 1.6);
   G.objective('Class break with Vidhi: ' + C.title);
   X.setBoard({ head: C.title, lines: C.intro || [] });
-  for (const st of C.steps) {
-    if (st.board) X.setBoard(st.board);
+  for (let si = 0; si < C.steps.length; si++) {
+    const st = C.steps[si];
+    const dia = DIAGRAMS[dkey + ':' + si];
+    if (dia) { X.setBoard({ head: st.board ? st.board.head : C.title, lines: [] }); showDiagram(dia); }
+    else if (st.board) { hideDiagram(); X.setBoard(st.board); }
     if (st.cam && X.cams[st.cam]) flyCam(...X.cams[st.cam], 1);
     R.userData.armPose = st.point ? 'point' : null;
     if (st.book) {
-      X.bookGlow(true); flyCam(...X.cams.book, 1); R.userData.armPose = 'point';
+      hideDiagram(); X.bookGlow(true); flyCam(...X.cams.book, 1); R.userData.armPose = 'point';
       R.userData.talking = true; G.hud(false); await G.talk([{ who: 'vidhi', text: st.say }]); G.hud(true); R.userData.talking = false;
       await G.openBookTask(st.book, st.ask || 'Vidhi asks you to open the book and read both columns.');
       X.bookGlow(false); flyCam(...X.cams.board, 1); R.userData.armPose = null;
@@ -206,7 +249,7 @@ export async function classBreak({ G, X, C, challenge = false }) {
     }
     R.userData.talking = true; G.hud(false); await G.talk(st.lines.map(t => (typeof t === 'string' ? { who: 'vidhi', text: t } : t))); G.hud(true); R.userData.talking = false;
   }
-  R.userData.armPose = null;
+  R.userData.armPose = null; hideDiagram();
   for (const q of (C.check || [])) {
     const res = await choose({ kicker: 'Vidhi checks', title: q.q, options: q.options, seconds: challenge ? 35 : 0, shuffle: true });
     const ok = res.i === q.a; G.record('class', ok); if (ok) { sfx.correct(); G.score(80); } else { sfx.wrong(); G.score(-30); }

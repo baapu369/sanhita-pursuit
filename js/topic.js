@@ -1,9 +1,9 @@
 // What the game is discussing right now: the sections on screen, so the CrPC ⇄ BNSS book can open at just those,
 // and so the player can jump to the moment in the class video where the teacher explains them.
 // © 2026 Aristotle. All rights reserved.
-import { PAIRS } from './data/sections.js';
-import { MOMENTS, CLASS_OF, link, clock } from './data/teacher.js';
-import { esc } from './ui.js';
+import { PAIRS } from './data/sections.js?v=157ae768';
+import { MOMENTS, CLASS_OF, link, clock } from './data/teacher.js?v=157ae768';
+import { esc } from './ui.js?v=157ae768';
 
 const RX = {
   '528': /\b(528|482)\b|inherent power/i,
@@ -28,6 +28,7 @@ const RX = {
   '173-3': /\b173\s*\(3\)|preliminary enquiry/i,
   '181': /\b(181|162)\b|statements? to (the )?police/i,
   'dying': /dying declaration|26\s*\(a\)/i,
+  '58': /\b(58|57)\b(?!\s*\()|twenty-four hours|24 hours/i,
 };
 const PAIR_OF = { schedule: null, efir: '173-1', dying: null };
 export const TOPIC = { ep: null, keys: [] };

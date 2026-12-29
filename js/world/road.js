@@ -1,15 +1,15 @@
 // The sea link for the chase: a long bridge over the sea with cable pylons, toll gantries and the toll plaza.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, mat, glow, textPlane, canvasTex, skyDome, lights } from '../engine.js';
-import { makeCar } from './city.js';
-import { makePerson } from './people.js';
+import { THREE, mat, glow, textPlane, canvasTex, skyDome, lights } from '../engine.js?v=157ae768';
+import { makeCar } from './city.js?v=157ae768';
+import { makePerson } from './people.js?v=157ae768';
 
 export const LANES = [-3.2, 0, 3.2];
 export const GATE_GAP = 170, FIRST_GATE = 160;
 
 function box(w, h, d, m) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.castShadow = true; b.receiveShadow = true; return b; }
 
-export function buildRoad(nGates = 8) {
+export function buildRoad(nGates = 8, opts = {}) {
   const scene = new THREE.Scene();
   scene.add(skyDome(0x1d5fb8, 0xffc48a, 900));
   scene.fog = new THREE.Fog(0xffc9a0, 80, 520);
@@ -74,7 +74,7 @@ export function buildRoad(nGates = 8) {
   const plaza = new THREE.Group(); plaza.position.z = endZ; scene.add(plaza);
   const roof = box(14, 0.6, 8, mat(0xe8e2d6)); roof.position.y = 6.5; plaza.add(roof);
   for (const x of [-6, -2, 2, 6]) { const p = box(0.6, 6.5, 0.6, mat(0xc8c0b0)); p.position.set(x, 3.25, 0); plaza.add(p); }
-  const tsign = textPlane('TOLL PLAZA', { w: 512, h: 110, size: 72, color: '#ffffff', bg: 'rgba(20,80,160,.95)', pw: 5 }); tsign.position.set(0, 7.4, 4.05); plaza.add(tsign);
+  const tsign = textPlane(opts.plaza || 'TOLL PLAZA', { w: 512, h: 110, size: 72, color: '#ffffff', bg: 'rgba(20,80,160,.95)', pw: 5 }); tsign.position.set(0, 7.4, 4.05); plaza.add(tsign);
   const barricade = new THREE.Group(); barricade.position.z = 10; plaza.add(barricade);
   for (const x of [-3.2, 0, 3.2]) { const bc = box(2.6, 1, 0.5, mat(0xf2c200)); bc.position.set(x, 0.5, 0); barricade.add(bc); const st = box(2.62, 0.25, 0.52, mat(0x111111)); st.position.set(x, 0.55, 0); barricade.add(st); }
   H.plazaCops = [];
@@ -82,6 +82,18 @@ export function buildRoad(nGates = 8) {
   const pc = makeCar(0xffffff, 0x2050ff, { police: true }); pc.position.set(4.8, 0, 13); pc.rotation.y = 0.5; plaza.add(pc);
   H.ticks.push((dt, t) => { if (pc.userData.lights) { const on = Math.sin(t * 10) > 0; pc.userData.lights[0].visible = on; pc.userData.lights[1].visible = !on; } });
 
+  // slow traffic in the lanes, for the deadline drive
+  H.traffic = [];
+  if (opts.traffic) {
+    const cols = [0xd33f49, 0x3d7dd8, 0x2fa36b, 0xe0a030, 0x8a5cc8, 0xdddddd];
+    for (let z = -70; z > endZ + 80; z -= 46 + Math.random() * 30) {
+      if (H.gates.some(g => Math.abs(g.z - z) < 28)) continue;
+      const lane = Math.floor(Math.random() * 3);
+      const c = makeCar(cols[Math.floor(Math.random() * cols.length)], 0x333333); c.position.set(LANES[lane], 0, z); scene.add(c);
+      H.traffic.push({ car: c, lane, z, hit: false });
+      if (Math.random() < 0.25) { const l2 = (lane + 1 + Math.floor(Math.random() * 2)) % 3; const c2 = makeCar(cols[Math.floor(Math.random() * cols.length)], 0x333333); c2.position.set(LANES[l2], 0, z - 4); scene.add(c2); H.traffic.push({ car: c2, lane: l2, z: z - 4, hit: false }); }
+    }
+  }
   // cars
   H.player = makeCar(0xffffff, 0x2050ff, { police: true }); scene.add(H.player);
   H.kaagaz = makeCar(0xc9962a, 0x7a5a1a); scene.add(H.kaagaz);

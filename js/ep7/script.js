@@ -10,7 +10,7 @@ export const EP = {
   sections: 'BSA ss.148, 160, 26, 23 (IEA 145, 157, 32(1), 25 to 27) · s.181 (162) · s.528 (482) · Lalita Kumari · Gurmit Singh',
 };
 export const START = [0, 0, 31];
-export const PARTS = { amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', bareact2: 'The torn bare Act: s.181(1) BNSS, proviso', quiz: 'How can this FIR be used?', class: 'Class break: what an FIR proves', argue: 'Arguments at the trial', argue2: 'Arguments in the High Court', chase: 'Sea link chase: the last run' };
+export const PARTS = { deadline: 'The 24-hour deadline drive', raid: 'Search raid by procedure', boss: "Kaagaz's loopholes (boss fight)", amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', bareact2: 'The torn bare Act: s.181(1) BNSS, proviso', quiz: 'How can this FIR be used?', class: 'Class break: what an FIR proves', argue: 'Arguments at the trial', argue2: 'Arguments in the High Court', chase: 'Sea link chase: the last run' };
 export const ACTS = {};
 
 export const FILMS = {
@@ -39,6 +39,12 @@ export const FILMS = {
 };
 
 export const L = {
+  dlIntro1: { who: 'meera', text: 'Kaagaz is in cuffs again. Same rule as before: twenty-four hours to a Magistrate, and the whole city\'s traffic in between.' },
+  dlIntro2: { who: 'kaagaz', text: 'Drive fast, Inspector. Every red light is my friend.' },
+  dlWin: { who: 'meera', text: 'Produced in time. Section 58 is satisfied, and the Magistrate can now decide on custody under section 187.' },
+  dlLose1: { who: 'kaagaz', text: 'Twenty-four hours are up! Open the lock-up, Inspector. Goodbye!' },
+  dlLose2: { who: 'vidhi', text: 'Section 58 of the BNSS, old section 57 of the CrPC. A person arrested without a warrant cannot be detained for more than twenty-four hours, not counting the journey to the Magistrate, unless a Magistrate orders it under section 187. Article 22(2) of the Constitution says the same. Miss it, and the detention becomes illegal.' },
+  dlLose3: { who: 'meera', text: 'So he had to be released. We arrested him again on a warrant, but the defence will remember this.' },
   amicusIntro: { who: 'sj', text: 'Before I rule on the law, I will hear the amicus curiae, Mr. Anand Rao, Senior Advocate. Inspector, listen carefully.' },
   drillIntro: { who: 'vidhi', text: 'Quick drill before the chase, Inspector! Lawyers still quote the old CrPC numbers. Name each old number, then tell me what changed.' },
   torn181: { who: 'kaagaz', text: 'Police statements are worth zero, my lawyer says. And section 181 agrees, now that I have torn it.' },
@@ -134,18 +140,32 @@ export const GATES = [
   { q: 'Quashing a false FIR: the High Court uses…', lanes: ['s.528', 's.175(3)', 's.211'], a: 0 },
 ];
 
+export const DEADLINE = {
+  start: 'Arrested at the toll plaza',
+  intro: ['dlIntro1', 'dlIntro2'], win: ['dlWin'], lose: ['dlLose1', 'dlLose2', 'dlLose3'],
+  gates: [
+    { q: 'Section 58 BNSS was which section of the old CrPC?', lanes: ['s.41', 's.57', 's.167'], a: 1 },
+    { q: 'Whose order can keep him in custody beyond twenty-four hours?', lanes: ['The IO', 'The DSP', 'Magistrate, s.187'], a: 2 },
+    { q: 'The twenty-four hours exclude the time for...', lanes: ['The journey', 'Paperwork', 'Medical check'], a: 0 },
+    { q: 'The nearest Magistrate has no jurisdiction. Produce him there?', lanes: ['Yes', 'No', 'Only on Sundays'], a: 0 },
+  ],
+};
+
 export const BEATS = [
   { t: 'film', key: 'f1' },
   { t: 'class', key: 'value' },
   { t: 'quiz', key: 'uses', place: 'sessions', cam: 'wide', obj: 'Decide how each FIR can be used', kicker: 'Uses of the FIR', part: 'quiz' },
   { t: 'argue', key: 'trial', place: 'sessions', intro: ['courtIntro'], part: 'argue' },
   { t: 'amicus', place: 'sessions', intro: ['amicusIntro'] },
+  { t: 'raidReview', place: 'sessions', from: 'ep5' },
   { t: 'walk', at: [0, -6, Math.PI], obj: 'Walk to the High Court', line: 'goHC', ring: [0, -24.5, 'High Court', 0xffb347] },
   { t: 'wbw', key: 's181', place: 'sessions', cam: 'bench', part: 'bareact2', before: ['torn181'], after: ['read181'] },
   { t: 'argue', key: 'hc', place: 'hcHall', intro: ['hcIntro'], part: 'argue2' },
   { t: 'drill', place: 'class', cam: 'board', intro: ['drillIntro'] },
+  { t: 'boss' },
   { t: 'chase', line: 'chaseGo' },
   { t: 'film', key: 'f2' },
+  { t: 'deadline' },
 ];
 
 export const DIARY = [
