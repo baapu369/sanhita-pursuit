@@ -109,6 +109,7 @@ export const CAST = {
   cjm: { name: 'The Chief Judicial Magistrate', pitch: 0.95, rate: 0.95, color: '#d6c2ff' },
   munna: { name: 'Munna Stamp', pitch: 0.9, rate: 1.05, color: '#ffcf70' },
   asha: { name: 'Asha Patil', pitch: 1.1, rate: 1, color: '#a8f0c0' },
+  amicus: { name: 'Mr. Anand Rao, Senior Advocate, amicus curiae', pitch: 0.8, rate: 0.98, color: '#c8b8ff' },
 };
 let srcNode = null;
 // Each character's lines are joined into a few sound files; a clip is [file, start, length].

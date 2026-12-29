@@ -4,7 +4,8 @@ import { init, setScene, flyCam, clearTweens, setPaused, untilResumed } from './
 import E from './engine.js';
 import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic } from './audio.js';
 import { PAIRS, OFFENCES } from './data/sections.js';
-import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG } from './ui.js';
+import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js';
+import { setEp, setTopic, topicPairs, teacherHTML, teacherForPair, TOPIC } from './topic.js';
 import { buildCity } from './world/city.js';
 import { playFilm } from './film.js';
 import { EPISODES } from './data/episodes.js';
@@ -73,18 +74,25 @@ function showBoard() {
   document.querySelectorAll('.epcard').forEach(b => b.onclick = () => { const ep = EPISODES.find(e => e.id === b.dataset.id); if (ep.load) startEpisode(ep); else toast(ep.next ? 'This episode is designed and will be built next.' : 'This lesson is added with the next set of classes.'); });
 }
 $('#boardTitle').onclick = showTitle;
-$('#boardSettings').onclick = openSettings;
+$('#boardSettings').onclick = () => openSettings();
 $('#boardFilms').onclick = openLibrary;
 $('#boardTrack').onclick = () => openTracker();
 
 // ---------- settings ----------
-function openSettings() {
-  const c = modal(`<h2>Voice and sound</h2>
+const TS = { normal: 1, large: 1.15, xl: 1.32 };
+function applyText() { document.documentElement.style.setProperty('--ts', TS[settings.textSize || 'large'] || 1.15); }
+applyText();
+function openSettings(push = false) {
+  const c = modal(`<h2>Voice, sound and text</h2>
+    <div class="setrow"><span>Text size</span><div class="seg" id="sTs"><button data-v="normal">Normal</button><button data-v="large">Large</button><button data-v="xl">Extra large</button></div></div>
     <div class="setrow"><span>Character voices</span><div class="seg" id="sNar"><button data-v="1">On</button><button data-v="0">Off (captions only)</button></div></div>
     <div class="setrow"><span>Voice speed</span><input type="range" id="sRate" min="0.9" max="1.1" step="0.05" value="${settings.rate}"></div>
     <div class="setrow"><span>Music</span><input type="range" id="sMus" min="0" max="1" step="0.05" value="${settings.music}"></div>
     <div class="setrow"><span>Sound effects</span><input type="range" id="sSfx" min="0" max="1" step="0.05" value="${settings.sfx}"></div>
-    <div class="row"><button class="btn" id="sTest">Test voice</button><span class="spacer"></span><button class="btn primary" id="sDone">Done</button></div>`);
+    <div class="row"><button class="btn" id="sTest">Test voice</button><span class="spacer"></span><button class="btn primary" id="sDone">Done</button></div>`, { push });
+  const ts = c.querySelector('#sTs');
+  const paintTs = () => ts.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (settings.textSize || 'large')));
+  paintTs(); ts.onclick = e => { const b = e.target.closest('button'); if (!b) return; settings.textSize = b.dataset.v; applyText(); paintTs(); persist(); };
   const seg = c.querySelector('#sNar');
   const paint = () => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', (+b.dataset.v === 1) === settings.narrate));
   paint();
@@ -95,7 +103,7 @@ function openSettings() {
   c.querySelector('#sTest').onclick = () => { unlockAudio(); say('Then we answer every hole with the exact words of the law. In this case, every word matters.', { who: 'meera', force: true }); };
   c.querySelector('#sDone').onclick = () => { stop(); closeModal(); };
 }
-function persist() { S.settings = { narrate: settings.narrate, rate: settings.rate, music: settings.music, sfx: settings.sfx }; save(); }
+function persist() { S.settings = { narrate: settings.narrate, rate: settings.rate, music: settings.music, sfx: settings.sfx, textSize: settings.textSize || 'large' }; save(); }
 
 // ---------- dialogue bar ----------
 let talkToken = 0;
@@ -108,6 +116,9 @@ function talk(lines) {
       const c = CAST[l.who] || CAST.meera;
       $('#talkWho').textContent = c.name; $('#talkWho').style.color = c.color; $('#talkText').textContent = l.text;
       $('#talkNext').classList.remove('hidden');
+      const tb = $('#talkTeach'); const teach = /teacher|the class (said|put|called|mentioned|stressed|gave|on)|your class/i.test(l.text);
+      tb.classList.toggle('hidden', !teach); tb.onclick = () => { setTopic(TOPIC.keys, l.text); document.dispatchEvent(new CustomEvent('sp:pause')); };
+      if (!teach) setTopic(TOPIC.keys.length ? TOPIC.keys : [], l.text);
       bar.classList.remove('hidden');
       await new Promise(res => { let done = false; const fin = () => { if (!done) { done = true; res(); } }; $('#talkNext').onclick = () => { sfx.click(); stop(); fin(); };
         const speak = () => { const ep0 = E.pauseEpoch; say(l.text, { who: l.who }).then(() => { if (done) return; if (E.pauseEpoch !== ep0 || E.paused) untilResumed().then(speak); else setTimeout(fin, 500); }); };
@@ -135,6 +146,7 @@ async function startEpisode(ep) {
   const p = me();
   $('#hud').classList.remove('hidden');
   $('#hudEp').textContent = `Level ${ep.num} · ${ep.title}`;
+  setEp(ep.id);
   const setScore = () => { $('#hudScore').textContent = score; };
   const setEsc = () => { $('#hudEsc').style.width = Math.min(100, esc2) + '%'; };
   score = 0; esc2 = 0; setScore(); setEsc();
@@ -149,11 +161,13 @@ async function startEpisode(ep) {
     caption, talk,
     filmSeen: (k) => { p.films ||= {}; p.films[ep.id + ':' + k] = 1; save(); },
     onQuit: (f) => quitFns.push(f),
+    setTopic: (...a) => setTopic(...a),
     openBookTask: (key, ask) => new Promise(res => {
+      setTopic([key]);
       const pr = PAIRS.find(x => x.key === key);
       const p2 = showPanel(`<div class="kicker">Vidhi's book task</div><h3>${esc(ask)}</h3><p class="situ">Open the book at <b>${esc(pr ? pr.bnss.no + ' BNSS' : key)}</b>${pr && pr.crpc ? ` and its old twin <b>${esc(pr.crpc.no)} CrPC</b>` : ''}. The changed words are highlighted.</p>`,
         '<button class="btn primary" id="obGo">Open the CrPC ⇄ BNSS book</button>');
-      p2.querySelector('#obGo').onclick = () => { sfx.click(); hidePanel(); openBook({ focus: key, noPause: true, back: () => res() }); };
+      p2.querySelector('#obGo').onclick = () => { sfx.click(); hidePanel(); openBook({ keys: [key], focus: key, task: true, back: () => res() }); };
     }),
   };
   const token = {}; running = token;
@@ -168,12 +182,12 @@ async function startEpisode(ep) {
 }
 $('#hudMenu').onclick = () => {
   const c = modal(`<h2>Menu</h2><p class="muted">The case keeps running in the background.</p><div class="row"><button class="btn" id="mSet">Voice and sound</button><button class="btn" id="mQuit">Leave the case (progress in this episode is lost)</button><span class="spacer"></span><button class="btn primary" id="mBack">Back to the case</button></div>`);
-  c.querySelector('#mSet').onclick = openSettings;
+  c.querySelector('#mSet').onclick = () => openSettings(true);
   c.querySelector('#mBack').onclick = closeModal;
   c.querySelector('#mQuit').onclick = () => { closeModal(); if (running) { running.quit(); running = null; } stop(); hidePanel(); clearTweens(); ['#film', '#talk', '#carry', '#sortTimer', '#chaseHud'].forEach(s => $(s).classList.add('hidden')); location.reload(); };
 };
 
-const PART_NAMES = { arches: 'Three roads to court (sorting the files)', forum: 'Where the victim goes (Sakiri Vasu)', affidavit: 'Affidavit under s.175(3) BNSS', balance: 'Balancing of interests', bareact: 's.528 rebuilt word by word, with no mistakes', duel: 'Inherent power arguments (s.528)', chase: 'Sea link chase', class: 'Class break checks with Vidhi', argue: 'Arguments in court', quiz: 'Case decisions', sort: 'Sorting the files' };
+const PART_NAMES = { arches: 'Three roads to court (sorting the files)', forum: 'Where the victim goes (Sakiri Vasu)', affidavit: 'Affidavit under s.175(3) BNSS', balance: 'Balancing of interests', bareact: 's.528 rebuilt word by word, with no mistakes', duel: 'Inherent power arguments (s.528)', chase: 'Sea link chase', class: 'Class break checks with Vidhi', argue: 'Arguments in court', quiz: 'Case decisions', sort: 'Sorting the files', amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers' };
 function showResults(ep, mod, tally, score, escv, onDone) {
   let ok = 0, n = 0; for (const k in tally) { ok += tally[k].ok; n += tally[k].n; }
   const acc = n ? ok / n : 0;
@@ -220,32 +234,57 @@ async function openLibrary() {
 }
 
 
-// ---------- pause ----------
-let pauseOpen = false;
+// ---------- pause: a dock at the side, so the screen stays visible; Space pauses and resumes ----------
+let pauseOpen = false, base = { depth: 0, open: false };
+const canPause = () => !!running || !$('#film').classList.contains('hidden');
 function pauseGame() {
-  if (pauseOpen || (!running && $('#film').classList.contains('hidden'))) return;
+  if (pauseOpen || !canPause()) return;
   pauseOpen = true; setPaused(true); pauseAudio();
-  const c = modal(`<div class="pausecard"><h2>Paused</h2><p class="muted">Everything has stopped: the clock, the arguments, the chase and the voices. Take your time.</p>
-    <div class="row"><button class="btn primary big" id="pResume">Resume</button></div>
-    <div class="row"><button class="btn" id="pBook">CrPC ⇄ BNSS sections</button><button class="btn" id="pTrack">Sections tracker</button><button class="btn" id="pSet">Voice and sound</button></div>
-    <div class="row"><button class="btn ghost" id="pQuit">Leave the case (progress in this episode is lost)</button></div></div>`);
-  c.querySelector('#pResume').onclick = resumeGame;
-  c.querySelector('#pBook').onclick = () => openBook({ back: () => { pauseOpen = false; pauseGame(); } });
-  c.querySelector('#pTrack').onclick = () => openTracker(() => { pauseOpen = false; pauseGame(); });
-  c.querySelector('#pSet').onclick = () => { openSettings(); const d = $('#sDone'); if (d) d.onclick = () => { stop(); pauseOpen = false; pauseGame(); }; };
-  c.querySelector('#pQuit').onclick = () => { location.reload(); };
+  base = { depth: modalDepth(), open: modalOpen() };
+  const d = $('#pauseDock');
+  d.innerHTML = `<div class="dhead">❚❚ Paused</div><p class="dsub">Everything has stopped. Press <kbd>Space</kbd> to carry on.</p>
+    <button class="btn primary" id="dResume">▶ Resume</button>
+    <button class="btn" id="dBook">CrPC ⇄ BNSS: sections now</button>
+    <button class="btn" id="dAll">All sections in the game</button>
+    <button class="btn" id="dTrack">Sections tracker</button>
+    ${teacherHTML()}
+    <button class="btn" id="dSet">Voice, sound and text size</button>
+    <button class="btn ghost" id="dQuit">Leave the case</button>`;
+  d.classList.remove('hidden');
+  d.querySelector('#dResume').onclick = resumeGame;
+  d.querySelector('#dBook').onclick = () => openBook({ push: true });
+  d.querySelector('#dAll').onclick = () => openBook({ push: true, view: 'all' });
+  d.querySelector('#dTrack').onclick = () => openTracker(null, true);
+  d.querySelector('#dSet').onclick = () => openSettings(true);
+  d.querySelector('#dQuit').onclick = () => { const c = modal(`<h2>Leave the case?</h2><p>Your progress in this level is lost.</p><div class="row"><span class="spacer"></span><button class="btn ghost" id="lqNo">Stay</button><button class="btn primary" id="lqOk">Leave</button></div>`, { push: true });
+    c.querySelector('#lqNo').onclick = closeModal; c.querySelector('#lqOk').onclick = () => location.reload(); };
 }
 function resumeGame() {
-  closeModal(); pauseOpen = false; setPaused(false); resumeMusic(); sfx.click();
+  if (!pauseOpen) return;
+  while (modalDepth() > base.depth) closeModal();
+  if (!base.open) hideModal();
+  $('#pauseDock').classList.add('hidden');
+  pauseOpen = false; setPaused(false); resumeMusic(); sfx.click();
 }
 $('#hudPause').onclick = pauseGame; $('#talkPause').onclick = pauseGame; $('#chasePause').onclick = pauseGame;
-document.addEventListener('sp:pause', pauseGame);
-document.addEventListener('sp:sections', () => { if (running || !$('#film').classList.contains('hidden')) { pauseGame(); openBook({ back: () => { pauseOpen = false; pauseGame(); } }); } else openBook({}); });
+document.addEventListener('sp:pause', () => { if (pauseOpen) { const t = $('#pauseDock .teachrow'); const h = teacherHTML(); if (t) t.outerHTML = h; else if (h) $('#dSet').insertAdjacentHTML('beforebegin', h); } else pauseGame(); });
+document.addEventListener('sp:sections', () => { if (canPause()) { pauseGame(); openBook({ push: true }); } else openBook({ view: 'all' }); });
+let spaceHandled = false;
 addEventListener('keydown', e => {
-  if (e.target && e.target.tagName === 'INPUT') return;
+  const tg = e.target && e.target.tagName;
+  if (tg === 'INPUT' || tg === 'TEXTAREA') return;
   const k = e.key.toLowerCase();
-  if (k === 'p' || k === 'escape') { if (pauseOpen) { if ($('#pResume')) resumeGame(); } else pauseGame(); e.preventDefault(); }
+  if (e.code === 'Space' || k === ' ') {
+    if (!canPause() && !pauseOpen) return;
+    e.preventDefault(); spaceHandled = true;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (!e.repeat) { if (pauseOpen) resumeGame(); else pauseGame(); }
+    return;
+  }
+  if (k === 'p') { if (pauseOpen) resumeGame(); else pauseGame(); e.preventDefault(); }
+  if (k === 'escape') { if (pauseOpen) { if (modalDepth() > base.depth || (modalOpen() && !base.open)) closeModal(); else resumeGame(); } else pauseGame(); e.preventDefault(); }
 });
+addEventListener('keyup', e => { if (spaceHandled && (e.code === 'Space' || e.key === ' ')) { e.preventDefault(); spaceHandled = false; } });
 addEventListener('visibilitychange', () => { if (document.hidden && running && !pauseOpen) pauseGame(); });
 
 // ---------- sections book: CrPC and BNSS side by side ----------
@@ -257,28 +296,37 @@ function pairHTML(p, focus) {
   return `<div class="pair ${p.key === focus ? 'focus' : ''}" id="pair-${esc(p.key)}"><h3>${esc(p.title)}</h3><div class="pcols">
         <div class="pcol"><div class="lab">BNSS 2023</div><div class="no">${esc(p.bnss.no)}</div><div class="hd">${marked(p.bnss.head)}</div><div class="tx">${marked(p.bnss.text)}</div></div>
         ${crpc}
-      </div><div class="pnote">${esc(p.note)}</div></div>`;
+      </div><div class="pnote">${esc(p.note)}</div>${teacherForPair(p.key)}</div>`;
 }
-function openBook({ back = null, tab = 'sections', focus = null, noPause = false } = {}) {
-  if (!noPause && !pauseOpen && (running || !$('#film').classList.contains('hidden'))) { pauseGame(); }
-  const eps = [...new Set(PAIRS.map(p => p.ep))];
-  const body = tab === 'sections'
-    ? eps.map(e => { const E2 = EPISODES.find(x => x.id === e); return `<h3 class="bookep">Level ${E2 ? E2.num + ' · ' + esc(E2.title) : esc(e)}</h3>` + PAIRS.filter(p => p.ep === e).map(p => pairHTML(p, focus)).join(''); }).join('')
-    : `<table class="offt"><tr><th>BNS</th><th>Old IPC</th><th>Offence</th><th>Punishment</th><th>First Schedule</th></tr>${OFFENCES.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`;
+// view: 'topic' (the sections being discussed now), 'all' (every section in the game) or 'offences'
+function openBook({ back = null, view = 'topic', focus = null, keys = null, push = false, task = false } = {}) {
+  if (!task && !pauseOpen && canPause()) { pauseGame(); push = true; }
+  let list = keys ? PAIRS.filter(p => keys.includes(p.key)) : topicPairs();
+  if (!list.length) view = view === 'topic' ? 'all' : view;
+  let body;
+  if (view === 'topic') {
+    body = `<p class="muted small">Showing ${list.length === 1 ? 'the section' : 'the sections'} being discussed now.</p>` + list.map(p => pairHTML(p, focus)).join('');
+  } else if (view === 'all') {
+    const eps = [...new Set(PAIRS.map(p => p.ep))];
+    body = eps.map(e => { const E2 = EPISODES.find(x => x.id === e); return `<h3 class="bookep">Level ${E2 ? E2.num + ' · ' + esc(E2.title) : esc(e)}</h3>` + PAIRS.filter(p => p.ep === e).map(p => pairHTML(p, focus)).join(''); }).join('');
+  } else body = `<table class="offt"><tr><th>BNS</th><th>Old IPC</th><th>Offence</th><th>Punishment</th><th>First Schedule</th></tr>${OFFENCES.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`;
+  const hasTopic = !!list.length && (running || keys);
   const c = modal(`<div class="book"><h2>CrPC ⇄ BNSS</h2><p class="muted small">Word for word from the bare Acts. Highlighted words are the ones that changed.</p>
-    <div class="tabs"><button class="btn small ${tab === 'sections' ? 'on' : ''}" id="bkS">Sections in this game</button><button class="btn small ${tab === 'offences' ? 'on' : ''}" id="bkO">The offences (BNS ⇄ IPC)</button></div>
-    ${body}<div class="row"><span class="spacer"></span><button class="btn primary" id="bkBack">${back ? 'Back' : 'Close'}</button></div></div>`);
-  c.querySelector('#bkS').onclick = () => openBook({ back, tab: 'sections', focus, noPause });
-  c.querySelector('#bkO').onclick = () => openBook({ back, tab: 'offences', focus, noPause });
-  if (focus && tab === 'sections') { const el = document.getElementById('pair-' + focus); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 60); }
+    <div class="tabs">${hasTopic ? `<button class="btn small ${view === 'topic' ? 'on' : ''}" id="bkT">Sections now</button>` : ''}<button class="btn small ${view === 'all' ? 'on' : ''}" id="bkS">All sections in the game</button><button class="btn small ${view === 'offences' ? 'on' : ''}" id="bkO">The offences (BNS ⇄ IPC)</button></div>
+    ${body}<div class="row"><span class="spacer"></span><button class="btn primary" id="bkBack">${task ? 'Done reading' : 'Back'}</button></div></div>`, { push, wide: true });
+  const again = (v) => { closeModal(); openBook({ back, view: v, focus, keys, push: true, task }); };
+  if (c.querySelector('#bkT')) c.querySelector('#bkT').onclick = () => again('topic');
+  c.querySelector('#bkS').onclick = () => again('all');
+  c.querySelector('#bkO').onclick = () => again('offences');
+  if (focus && view === 'all') { const el = document.getElementById('pair-' + focus); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 60); }
   c.querySelector('#bkBack').onclick = () => { closeModal(); if (back) back(); };
 }
 $('#hudBook').onclick = () => document.dispatchEvent(new CustomEvent('sp:sections'));
-$('#boardBook').onclick = () => openBook({});
+$('#boardBook').onclick = () => openBook({ view: 'all' });
 window.SP_BOOK = { PAIRS, plain };
 
 // ---------- sections tracker: which BNSS sections the game covers, and which are left ----------
-function openTracker(back = null) {
+function openTracker(back = null, push = false) {
   const p = me();
   const built = EPISODES.filter(e => e.load).map(e => e.id);
   const inGame = new Set(), met = new Set(), byEp = {};
@@ -296,7 +344,7 @@ function openTracker(back = null) {
     ${rows}
     <h3>Covered sections, with the old CrPC number</h3><table class="offt"><tr><th>BNSS</th><th>CrPC</th><th>Where</th><th>You</th></tr>${list}</table>
     <h3>Other Acts the game touches</h3><table class="offt">${OTHER.map(o => `<tr><td>${esc(o[0])}</td><td>${esc(o[1])}</td><td>Level ${o[2].slice(2)}</td></tr>`).join('')}</table>
-    <div class="row"><span class="spacer"></span><button class="btn primary" id="trBack">${back ? 'Back' : 'Close'}</button></div></div>`);
+    <div class="row"><span class="spacer"></span><button class="btn primary" id="trBack">${back || push ? 'Back' : 'Close'}</button></div></div>`, { push, wide: true });
   c.querySelector('#trBack').onclick = () => { closeModal(); if (back) back(); };
 }
 

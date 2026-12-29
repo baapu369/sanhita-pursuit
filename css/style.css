@@ -233,3 +233,29 @@ input[type=range]{flex:1 1 160px;accent-color:var(--gold);min-height:32px}
 .sc.met{background:rgba(75,227,160,.3);color:#eafff5;border-color:var(--green)}
 .legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;margin:8px 0}
 .small{font-size:13px}
+
+/* round 4: pause dock, text size, wide book, teacher links, amicus, drills */
+:root{--ts:1.15}
+#pauseDock{position:fixed;left:10px;top:70px;width:250px;max-height:calc(100% - 84px);overflow:auto;z-index:32;padding:14px;display:flex;flex-direction:column;gap:8px}
+#pauseDock .dhead{font-family:"Exo 2";font-weight:800;font-size:24px;color:var(--gold)}
+#pauseDock .dsub{margin:0 0 4px;font-size:14px;color:var(--mute);line-height:1.4}
+#pauseDock .btn{width:100%;justify-content:center}
+#pauseDock .teachrow{display:flex;flex-direction:column;gap:6px}
+kbd{font-family:inherit;font-weight:800;padding:1px 6px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.08)}
+@media(max-width:900px){#pauseDock{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:46vh;flex-direction:row;flex-wrap:wrap}#pauseDock .btn{width:auto;flex:1 1 150px}#pauseDock .dhead,#pauseDock .dsub{flex-basis:100%}}
+#panel .pbody{zoom:var(--ts)}
+#talk .ttext{font-size:calc(18px * var(--ts))}
+#talk .twho{font-size:calc(14px * var(--ts))}
+.ftext{font-size:calc(19px * var(--ts))}
+#filmBoard{zoom:var(--ts)}
+#chaseQ .qt{font-size:calc(19px * var(--ts))}
+.modal-card > *{zoom:var(--ts)}
+.modal-card.wide{width:min(1180px,100%)}
+.pcol .tx{font-size:18px;line-height:1.6}
+.pcol .no{font-size:19px}.pcol .hd{font-size:15.5px}.pnote{font-size:15.5px}.pair h3{font-size:20px}
+.teachrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+a.teach{display:inline-block;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,80,80,.55);background:rgba(255,60,60,.12);color:#ffd2d2;text-decoration:none;font-size:14px;font-weight:700;line-height:1.3}
+a.teach:hover{background:rgba(255,60,60,.25)}
+#talk .tbtns{display:flex;gap:6px}
+.drillno{font-family:"Exo 2";font-weight:800;font-size:26px;color:var(--gold)}
+.amq{margin:0 0 6px;padding:10px 12px;border-left:4px solid #b9a7ff;background:rgba(185,167,255,.12);font-size:17px;font-weight:700;line-height:1.45;border-radius:0 10px 10px 0}

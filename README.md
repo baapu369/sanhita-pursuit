@@ -99,3 +99,18 @@ Each inspector card keeps its own scores and the films watched, in this browser.
 
 ## Credits
 3D engine: three.js (MIT licence, see `js/lib/THREE-LICENSE.txt`). Voices made with the Kokoro text-to-speech model (Apache 2.0). Music and sound effects are generated in code. Statutory text is quoted from the BNSS and BNS, 2023.
+
+## Round 4 (Dec 29): what changed
+
+- **Pause:** press Space (or P) to pause and resume. The pause menu is a bar at the side, so the scene and the blackboard stay visible. Opening the book or the tracker from the pause bar no longer replaces a book Vidhi asked you to open, so the game can't get stuck.
+- **Text size:** Normal, Large (the new default) or Extra large, in Voice, sound and text. The CrPC ⇄ BNSS book is wider and its text bigger.
+- **Book:** opens at the sections being discussed now; "All sections in the game" shows the rest.
+- **Hear the teacher:** wherever the game says what the teacher said, a red link opens her class video at that moment (times from the transcripts; they may start a few seconds early). The book shows the same link under each section. Links: js/data/teacher.js.
+- **Section drill:** every level now has a drill: name the old CrPC number, then say what changed. Earlier levels' sections come back for revision (js/data/drills.js, js/games/drill.js).
+- **Amicus curiae:** Mr. Anand Rao, Senior Advocate. In every level the judge asks him two questions on whether or how a section applies; you predict his answer (js/data/amicus.js).
+- **Voices:** each line is spoken a sentence at a time (long sentences a clause at a time), so Kokoro no longer drops words; the Hindi voices are blended with livelier English voices, and exclamations and questions come quicker and higher.
+
+### Sources used for the amicus
+- Bare Acts: BNSS ss.6, 23, 173, 193(9), 213, 222(2), 223(1), 232, 358, 362, 528, 531(2)(a); BNS s.358; BSA ss.26, 148, 160.
+- LawBhoomi: Constitution of Criminal Courts and Their Powers (still gives the old ten thousand rupee fine, which the amicus corrects); Quash Petition in High Court (Madhu Limaye); What is First Information Report with Important Case Laws (Lalita Kumari, Ramdas); Difference Between Charge Sheet and FIR (Pandurang Chandrakant Mhatre); Vinubhai Haribhai Malaviya vs State of Gujarat.
+- Supreme Court: Parvinder Singh v. Directorate of Enforcement, 2026 INSC 519 (s.223(1) proviso applies to complaints filed before 1 July 2024).

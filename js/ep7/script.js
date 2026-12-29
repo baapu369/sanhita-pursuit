@@ -10,7 +10,7 @@ export const EP = {
   sections: 'BSA ss.148, 160, 26, 23 (IEA 145, 157, 32(1), 25 to 27) · s.181 (162) · s.528 (482) · Lalita Kumari · Gurmit Singh',
 };
 export const START = [0, 0, 31];
-export const PARTS = { bareact2: 'The torn bare Act: s.181(1) BNSS, proviso', quiz: 'How can this FIR be used?', class: 'Class break: what an FIR proves', argue: 'Arguments at the trial', argue2: 'Arguments in the High Court', chase: 'Sea link chase: the last run' };
+export const PARTS = { amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', bareact2: 'The torn bare Act: s.181(1) BNSS, proviso', quiz: 'How can this FIR be used?', class: 'Class break: what an FIR proves', argue: 'Arguments at the trial', argue2: 'Arguments in the High Court', chase: 'Sea link chase: the last run' };
 export const ACTS = {};
 
 export const FILMS = {
@@ -39,6 +39,8 @@ export const FILMS = {
 };
 
 export const L = {
+  amicusIntro: { who: 'sj', text: 'Before I rule on the law, I will hear the amicus curiae, Mr. Anand Rao, Senior Advocate. Inspector, listen carefully.' },
+  drillIntro: { who: 'vidhi', text: 'Quick drill before the chase, Inspector! Lawyers still quote the old CrPC numbers. Name each old number, then tell me what changed.' },
   torn181: { who: 'kaagaz', text: 'Police statements are worth zero, my lawyer says. And section 181 agrees, now that I have torn it.' },
   read181: { who: 'vidhi', text: 'The proviso to section 181(1). When any witness is called for the prosecution, any part of his statement to the police, if duly proved, may be used by the accused, and with the permission of the Court, by the prosecution, to contradict such witness in the manner provided by section 148 of the Bharatiya Sakshya Adhiniyam, 2023.' },
   courtIntro: { who: 'sj', text: 'The evidence of the informant and the investigating officer is complete. I will hear the prosecution and the defence on the use of the first information reports.' },
@@ -137,9 +139,11 @@ export const BEATS = [
   { t: 'class', key: 'value' },
   { t: 'quiz', key: 'uses', place: 'sessions', cam: 'wide', obj: 'Decide how each FIR can be used', kicker: 'Uses of the FIR', part: 'quiz' },
   { t: 'argue', key: 'trial', place: 'sessions', intro: ['courtIntro'], part: 'argue' },
+  { t: 'amicus', place: 'sessions', intro: ['amicusIntro'] },
   { t: 'walk', at: [0, -6, Math.PI], obj: 'Walk to the High Court', line: 'goHC', ring: [0, -24.5, 'High Court', 0xffb347] },
   { t: 'wbw', key: 's181', place: 'sessions', cam: 'bench', part: 'bareact2', before: ['torn181'], after: ['read181'] },
   { t: 'argue', key: 'hc', place: 'hcHall', intro: ['hcIntro'], part: 'argue2' },
+  { t: 'drill', place: 'class', cam: 'board', intro: ['drillIntro'] },
   { t: 'chase', line: 'chaseGo' },
   { t: 'film', key: 'f2' },
 ];

@@ -63,3 +63,31 @@ export async function runArgue({ G, CH, items, judge = 'mag', seconds = 0, part 
   }
   return { correct, total: items.length };
 }
+
+// The amicus curiae: the judge asks a senior advocate whether, or how, a section applies. The player predicts the
+// answer, then hears the amicus. items: [{ ask, options (first is right), say, why, keys }]
+export async function runAmicus({ G, CH, items, judge = 'mag', seconds = 0, part = 'amicus' }) {
+  const P = CH.people, A = P.amicus;
+  let correct = 0;
+  for (let n = 0; n < items.length; n++) {
+    const it = items[n];
+    G.setTopic && G.setTopic(it.keys || [], it.ask);
+    flyCam(...CH.cams.bench, 1.0); P.judge && (P.judge.userData.armPose = 'argue');
+    G.hud(false); await G.talk([{ who: judge, text: it.ask }]); G.hud(true);
+    P.judge && (P.judge.userData.armPose = null);
+    flyCam(...CH.cams.amicus, 0.9);
+    const r = await choose({ kicker: `The court asks the amicus curiae · ${n + 1} of ${items.length}`, title: 'What will the amicus tell the court?',
+      html: `<blockquote class="amq">${esc(it.ask)}</blockquote>`, options: it.options, seconds, shuffle: true });
+    const ok = r.i === 0; G.record(part, ok);
+    if (ok) { correct++; sfx.correct(); G.score(100); } else { sfx.wrong(); G.score(-40); G.escape(4); }
+    A && (A.userData.armPose = 'argue');
+    const box = r.el.querySelector('.pbody');
+    const note = document.createElement('p'); note.className = 'hintline'; note.textContent = 'The amicus answers the court.'; box.appendChild(note);
+    r.el.querySelectorAll('.opt').forEach(b => { b.disabled = true; });
+    G.hud(false); await G.talk([{ who: 'amicus', text: it.say }]); G.hud(true);
+    A && (A.userData.armPose = null);
+    note.remove();
+    await reveal(r, 0, it.why, { good: 'You read it the way the amicus did', bad: 'The amicus read it differently' });
+  }
+  return { correct, total: items.length };
+}

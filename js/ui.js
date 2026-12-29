@@ -44,13 +44,27 @@ export function waitAct(root = panel(), acts = null) {
   });
 }
 
-export function modal(html) {
+// Modals can stack: a modal opened with { push: true } over an open one keeps it, and closeModal() brings it back.
+const stack = [];
+export function modal(html, { push = false, wide = false } = {}) {
   const m = document.getElementById('modal'), c = document.getElementById('modalCard');
-  c.innerHTML = html; m.classList.remove('hidden');
+  if (push && !m.classList.contains('hidden')) {
+    const frag = document.createDocumentFragment(); while (c.firstChild) frag.appendChild(c.firstChild);
+    stack.push({ frag, cls: c.className });
+  }
+  c.innerHTML = html; c.className = 'modal-card glass' + (wide ? ' wide' : ''); m.classList.remove('hidden');
+  c.scrollTop = 0;
   const f = c.querySelector('button, input'); if (f) f.focus({ preventScroll: true });
   return c;
 }
-export function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+export function closeModal() {
+  const m = document.getElementById('modal'), c = document.getElementById('modalCard');
+  if (stack.length) { const s = stack.pop(); c.innerHTML = ''; c.appendChild(s.frag); c.className = s.cls; return; }
+  m.classList.add('hidden');
+}
+export function modalDepth() { return stack.length; }
+export function modalOpen() { return !document.getElementById('modal').classList.contains('hidden'); }
+export function hideModal() { stack.length = 0; document.getElementById('modal').classList.add('hidden'); }
 
 let toastT = null;
 export function toast(text, ms = 2200) {

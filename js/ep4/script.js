@@ -10,7 +10,7 @@ export const EP = {
   sections: 's.210 (190) · s.211 (191) · s.212 (192) · s.213 (193) · ss.506, 507 (460, 461)',
 };
 export const START = [0, 0, 31];
-export const PARTS = { bareact2: 'The torn bare Act: s.213 BNSS', sort: 'Three roads to cognizance (s.210(1))', class: 'Class break: cognizance', argue: "Arguments before the Chief Judicial Magistrate", bareact: 's.211 rebuilt word by word', chase: 'Sea link chase: the stamp van' };
+export const PARTS = { amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', bareact2: 'The torn bare Act: s.213 BNSS', sort: 'Three roads to cognizance (s.210(1))', class: 'Class break: cognizance', argue: "Arguments before the Chief Judicial Magistrate", bareact: 's.211 rebuilt word by word', chase: 'Sea link chase: the stamp van' };
 export const ACTS = {};
 
 export const FILMS = {
@@ -46,6 +46,8 @@ export const FILMS = {
 };
 
 export const L = {
+  amicusIntro: { who: 'cjm', text: 'Before I rule on the law, I will hear the amicus curiae, Mr. Anand Rao, Senior Advocate. Inspector, listen carefully.' },
+  drillIntro: { who: 'vidhi', text: 'Quick drill before the chase, Inspector! Lawyers still quote the old CrPC numbers. Name each old number, then tell me what changed.' },
   torn213: { who: 'kaagaz', text: 'Send my stamp case straight to the Sessions Court. And good luck finding section 213. I have it in pieces in my pocket.' },
   read213: { who: 'vidhi', text: 'Section 213. Except as otherwise expressly provided by this Sanhita or by any other law for the time being in force, no Court of Session shall take cognizance of any offence as a Court of original jurisdiction unless the case has been committed to it by a Magistrate under this Sanhita.' },
   start: { who: 'meera', text: 'Justice Square. Carry each paper to its door of cognizance.' },
@@ -153,9 +155,11 @@ export const BEATS = [
     labels: { fir: '(b) POLICE REPORT\nany mode, incl. electronic', complaint: '(a) COMPLAINT\nof facts', knowledge: '(c) INFORMATION\nor own knowledge' } },
   { t: 'class', key: 'cognizance' },
   { t: 'argue', key: 'cognizance', place: 'cjm', intro: ['courtIntro'], part: 'argue' },
+  { t: 'amicus', place: 'cjm', intro: ['amicusIntro'] },
   { t: 'wbw', key: 's213', place: 'cjm', cam: 'bench', part: 'bareact2', before: ['torn213'], after: ['read213'] },
   { t: 'wbw', key: 's211', place: 'cjm', cam: 'bench', part: 'bareact', after: ['wbwAfter'] },
   { t: 'film', key: 'f2' },
+  { t: 'drill', place: 'class', cam: 'board', intro: ['drillIntro'] },
   { t: 'chase', line: 'chaseGo' },
 ];
 

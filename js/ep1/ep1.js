@@ -15,7 +15,9 @@ import { runWordByWord } from '../games/wordbyword.js';
 import { stepToward } from '../world/people.js';
 import { EP, FILMS, L, CARDS, BALANCE, DUEL, GATES, DIARY, WBW, PARTS, CLASSES, ARGUE } from './script.js';
 import { buildClassroom } from '../world/classroom.js';
-import { runArgue } from '../games/argue.js';
+import { runArgue, runAmicus } from '../games/argue.js';
+import { runDrill } from '../games/drill.js';
+import { AMICUS } from '../data/amicus.js';
 import { classBreak } from '../epkit.js';
 import { CLIPS } from '../data/voice-ep1.js';
 
@@ -173,6 +175,8 @@ export async function run(G) {
   G.objective('Judge each submission, then settle it with the exact law');
   flyCam(...ch.cams.wide, 1); G.hud(false); await G.talk([L.hcArgue]); G.hud(true);
   await runArgue({ G, CH: ch, items: ARGUE.hc, judge: 'judge', seconds: G.mode === 'challenge' ? 30 : 0, part: 'argue' });
+  { G.hud(false); await G.talk([L.amicusIntro]); G.hud(true);
+    await runAmicus({ G, CH: ch, items: AMICUS.ep1, judge: 'judge', seconds: G.mode === 'challenge' ? 35 : 0, part: 'amicus' }); }
   // the torn page: rebuild s.528 word by word
   flyCam(...ch.cams.duel, 1);
   ch.people.kaagaz.userData.armPose = 'argue'; fx.paper();
@@ -190,6 +194,11 @@ export async function run(G) {
   fx.gavel();
   await film('f6');
 
+  // ---------- Part 5b: section drill with Vidhi ----------
+  { const X = usePlace('class'); flyCam(...X.cams.board, 1); X.setBoard({ head: 'Section drill: the old CrPC numbers', lines: ['1. Name the old CrPC number', '2. Say what the BNSS changed'] });
+    setMusic('calm'); G.objective('Section drill: old CrPC numbers and what changed');
+    G.hud(false); await G.talk([L.drillIntro]); G.hud(true);
+    await runDrill({ G, ep: 'ep1', revise: 0, seconds: G.mode === 'challenge' ? 20 : 0, part: 'drill' }); }
   // ---------- Part 6: the chase ----------
   const rd = usePlace('chase');
   G.objective('Steer into the lane with the right answer');

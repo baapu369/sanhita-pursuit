@@ -10,7 +10,7 @@ export const EP = {
   sections: 's.6 · s.21 and the First Schedule · s.22 (28) · s.23 (29) · s.24 (30)',
 };
 export const START = [0, 0, 31];
-export const PARTS = { bareact2: 'The torn bare Act: s.24(1)(b) BNSS', class: 'Class break: the ladder of courts', quiz: 'Which court tries it?', argue: 'Arguments on sentence (ss.23, 24)', bareact: 's.23(2) rebuilt word by word', chase: 'Sea link chase: Munna Stamp' };
+export const PARTS = { amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', bareact2: 'The torn bare Act: s.24(1)(b) BNSS', class: 'Class break: the ladder of courts', quiz: 'Which court tries it?', argue: 'Arguments on sentence (ss.23, 24)', bareact: 's.23(2) rebuilt word by word', chase: 'Sea link chase: Munna Stamp' };
 
 export const ACTS = {};
 
@@ -51,6 +51,8 @@ export const FILMS = {
 };
 
 export const L = {
+  amicusIntro: { who: 'mag', text: 'Before I rule on the law, I will hear the amicus curiae, Mr. Anand Rao, Senior Advocate. Inspector, listen carefully.' },
+  drillIntro: { who: 'vidhi', text: 'Quick drill before the chase, Inspector! Lawyers still quote the old CrPC numbers. Name each old number, then tell me what changed.' },
   torn24: { who: 'kaagaz', text: 'One-fourth of life imprisonment, Inspector? Find it in the Act. Oh, I tore section 24 out of your book.' },
   read24: { who: 'vidhi', text: 'Section 24(1)(b). The term shall not, where imprisonment has been awarded as part of the substantive sentence, exceed one-fourth of the term of imprisonment which the Magistrate is competent to inflict as punishment for the offence otherwise than as imprisonment in default of payment of the fine.' },
   start: { who: 'meera', text: 'Walk with me to the Magistrate\'s court. Kaagaz has picked his rung of the ladder. Let us see if he picked it right.' },
@@ -155,9 +157,11 @@ export const BEATS = [
   { t: 'class', key: 'ladder' },
   { t: 'quiz', key: 'schedule', place: 'magCourt', cam: 'wide', obj: 'Read the First Schedule: which court tries it?', kicker: 'The First Schedule', part: 'quiz' },
   { t: 'argue', key: 'sentence', place: 'magCourt', intro: ['courtIntro'], part: 'argue' },
+  { t: 'amicus', place: 'magCourt', intro: ['amicusIntro'] },
   { t: 'wbw', key: 's24', place: 'magCourt', cam: 'bench', part: 'bareact2', before: ['torn24'], after: ['read24'] },
   { t: 'wbw', key: 's23', place: 'magCourt', cam: 'bench', part: 'bareact', after: ['wbwAfter'] },
   { t: 'film', key: 'f2' },
+  { t: 'drill', place: 'class', cam: 'board', intro: ['drillIntro'] },
   { t: 'chase', line: 'chaseGo' },
 ];
 

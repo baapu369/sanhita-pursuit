@@ -60,7 +60,7 @@
 <!-- In-episode HUD -->
 <section id="hud" class="hidden">
   <div class="topbar glass">
-    <button class="btn small ghost" id="hudMenu">Menu</button><button class="btn small primary" id="hudPause" aria-label="Pause the game">❚❚ Pause</button><button class="btn small ghost" id="hudBook">CrPC ⇄ BNSS</button>
+    <button class="btn small ghost" id="hudMenu">Menu</button><button class="btn small primary" id="hudPause" aria-label="Pause the game (Space)" title="Space pauses and resumes">❚❚ Pause</button><button class="btn small ghost" id="hudBook">CrPC ⇄ BNSS</button>
     <div class="brand" id="hudEp"></div>
     <div class="objective" id="hudObj"></div>
     <div class="spacer"></div>
@@ -72,7 +72,7 @@
 <div id="sortTimer" class="glass hidden"></div>
 
 <!-- Speech bar for dialogue between activities -->
-<div id="talk" class="glass hidden"><div class="twho" id="talkWho"></div><div class="ttext" id="talkText"></div><div class="tbtns"><button class="btn small ghost" id="talkPause" aria-label="Pause the game">❚❚</button><button class="btn small primary" id="talkNext">Next</button></div></div>
+<div id="talk" class="glass hidden"><div class="twho" id="talkWho"></div><div class="ttext" id="talkText"></div><div class="tbtns"><button class="btn small ghost hidden" id="talkTeach" title="Hear what the teacher said in class">▶ Teacher</button><button class="btn small ghost" id="talkPause" aria-label="Pause the game (Space)">❚❚</button><button class="btn small primary" id="talkNext">Next</button></div></div>
 
 <!-- Film player -->
 <section id="film" class="hidden">
@@ -92,6 +92,7 @@
 </section>
 
 <aside id="panel" class="glass hidden" aria-live="polite"></aside>
+<aside id="pauseDock" class="glass hidden" aria-label="Paused"></aside>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card glass" id="modalCard"></div></div>
 <div id="toast" class="toast hidden"></div>
 

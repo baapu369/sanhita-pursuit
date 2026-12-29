@@ -3,6 +3,7 @@
 import { showPanel, hidePanel, esc } from '../ui.js';
 import { sfx } from '../audio.js';
 import { gameNow } from '../engine.js';
+import { setTopic, keysIn, teacherHTML, TOPIC } from '../topic.js';
 
 export function choose({ kicker = '', title = '', html = '', options = [], seconds = 0, shuffle = false }) {
   const order = options.map((_, i) => i);
@@ -10,6 +11,8 @@ export function choose({ kicker = '', title = '', html = '', options = [], secon
   const body = `${kicker ? `<div class="kicker">${esc(kicker)}</div>` : ''}${title ? `<h3>${esc(title)}</h3>` : ''}${html}
     ${seconds ? '<div class="timer"><div class="timerfill" id="chTimer"></div></div>' : ''}
     <div class="opts">${order.map((oi, k) => `<button class="opt" data-i="${oi}"><span class="okey">${'ABCD'[k]}</span><span>${esc(options[oi])}</span></button>`).join('')}</div>`;
+  const ks = setTopic(title + ' ' + String(html).replace(/<[^>]+>/g, ' '));
+  if (!ks.length) setTopic(String(options.join(' ')));
   const p = showPanel(body);
   return new Promise(res => {
     let done = false, t0 = gameNow(), raf = 0;
@@ -38,7 +41,7 @@ export function reveal(res, correct, why, { good = 'Correct', bad = 'Not quite' 
   const ok = res.i === correct;
   const box = document.createElement('div');
   box.className = 'why ' + (ok ? 'ok' : 'no');
-  box.innerHTML = `<b>${ok ? good : res.late ? 'Too late' : bad}.</b> ${why}`;
+  box.innerHTML = `<b>${ok ? good : res.late ? 'Too late' : bad}.</b> ${why}` + (/teacher|the class (said|put|called|mentioned|stressed|gave|on)|your class/i.test(why) ? teacherHTML([...keysIn(why), ...TOPIC.keys]) : '');
   p.querySelector('.pbody').appendChild(box);
   const foot = document.createElement('div'); foot.className = 'pfoot';
   foot.innerHTML = '<button class="btn primary" data-act="go">Continue</button>';

@@ -10,7 +10,7 @@ export const EP = {
   sections: 's.232 (209) · s.362 (323) · s.364 (325) · s.447 (407) · s.222(2) (199(2))',
 };
 export const START = [0, 0, 31];
-export const PARTS = { bareact2: 'The torn bare Act: s.232 BNSS, first proviso', class: 'Class break: commit or submit', quiz: "Munna's committal (s.232)", argue: 'Arguments on committal and submission', bareact: 's.362 rebuilt word by word', chase: 'Sea link chase: Kaagaz escapes the van' };
+export const PARTS = { amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', bareact2: 'The torn bare Act: s.232 BNSS, first proviso', class: 'Class break: commit or submit', quiz: "Munna's committal (s.232)", argue: 'Arguments on committal and submission', bareact: 's.362 rebuilt word by word', chase: 'Sea link chase: Kaagaz escapes the van' };
 
 export const ACTS = {};
 
@@ -46,6 +46,8 @@ export const FILMS = {
 };
 
 export const L = {
+  amicusIntro: { who: 'mag', text: 'Before I rule on the law, I will hear the amicus curiae, Mr. Anand Rao, Senior Advocate. Inspector, listen carefully.' },
+  drillIntro: { who: 'vidhi', text: 'Quick drill before the chase, Inspector! Lawyers still quote the old CrPC numbers. Name each old number, then tell me what changed.' },
   torn232: { who: 'kaagaz', text: 'Ninety days for committal? Show me. The page with section 232 seems to have torn itself.' },
   read232: { who: 'vidhi', text: 'The first proviso to section 232. The proceedings under this section shall be completed within a period of ninety days from the date of taking cognizance, and such period may be extended by the Magistrate for a period not exceeding one hundred and eighty days for the reasons to be recorded in writing.' },
   start: { who: 'meera', text: "First, the Magistrate's court, where Munna's committal will be decided." },
@@ -150,8 +152,10 @@ export const BEATS = [
   { t: 'quiz', key: 'munna', place: 'magCourt', cam: 'wide', obj: "Decide Munna's committal under s.232", kicker: "Munna's case", part: 'quiz' },
   { t: 'wbw', key: 's232', place: 'magCourt', cam: 'bench', part: 'bareact2', before: ['torn232'], after: ['read232'] },
   { t: 'argue', key: 'commit', place: 'magCourt', intro: ['courtIntro'], part: 'argue' },
+  { t: 'amicus', place: 'magCourt', intro: ['amicusIntro'] },
   { t: 'wbw', key: 's362', place: 'magCourt', cam: 'bench', part: 'bareact', after: ['wbwAfter'] },
   { t: 'film', key: 'f2' },
+  { t: 'drill', place: 'class', cam: 'board', intro: ['drillIntro'] },
   { t: 'chase', line: 'chaseGo' },
 ];
 

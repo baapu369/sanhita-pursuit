@@ -10,7 +10,7 @@ export const EP = {
   sections: 's.173 (154) · s.175(3) (156(3)) · s.181 (162) · s.183(6) (164(5A)) · s.2(1)(g), (o)',
 };
 export const START = [0, 0, 31];
-export const PARTS = { bareact2: 'The torn bare Act: s.173(1) BNSS, opening words', quiz: 'At the station desk', class: 'Class break: section 173', argue: 'Arguments on the FIR', bareact: 's.173(3) rebuilt word by word', chase: 'Sea link chase: the stalker' };
+export const PARTS = { amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', bareact2: 'The torn bare Act: s.173(1) BNSS, opening words', quiz: 'At the station desk', class: 'Class break: section 173', argue: 'Arguments on the FIR', bareact: 's.173(3) rebuilt word by word', chase: 'Sea link chase: the stalker' };
 export const ACTS = {};
 
 export const FILMS = {
@@ -39,6 +39,8 @@ export const FILMS = {
 };
 
 export const L = {
+  amicusIntro: { who: 'mag', text: 'Before I rule on the law, I will hear the amicus curiae, Mr. Anand Rao, Senior Advocate. Inspector, listen carefully.' },
+  drillIntro: { who: 'vidhi', text: 'Quick drill before the chase, Inspector! Lawyers still quote the old CrPC numbers. Name each old number, then tell me what changed.' },
   torn1731: { who: 'munna', text: 'Wrong station, madam. Go home. And that section 173 you keep quoting? I tore it off the notice board.' },
   read1731: { who: 'vidhi', text: 'Section 173(1), the opening words. Every information relating to the commission of a cognizable offence, irrespective of the area where the offence is committed, may be given orally or by electronic communication to an officer in charge of a police station.' },
   start: { who: 'meera', text: 'Walk Asha to the police station. Every step of section 173 matters now.' },
@@ -145,8 +147,10 @@ export const BEATS = [
   { t: 'wbw', key: 's1731', place: 'city', cam: 'station', part: 'bareact2', act: 'munnaLurk', before: ['torn1731'], after: ['read1731'] },
   { t: 'class', key: 'fir' },
   { t: 'argue', key: 'fir', place: 'magCourt', intro: ['courtIntro'], part: 'argue' },
+  { t: 'amicus', place: 'magCourt', intro: ['amicusIntro'] },
   { t: 'wbw', key: 's1733', place: 'magCourt', cam: 'bench', part: 'bareact', after: ['wbwAfter'] },
   { t: 'film', key: 'f2' },
+  { t: 'drill', place: 'class', cam: 'board', intro: ['drillIntro'] },
   { t: 'chase', line: 'chaseGo' },
 ];
 

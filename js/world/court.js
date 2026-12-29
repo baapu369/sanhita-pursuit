@@ -44,9 +44,11 @@ export function buildCourt(kind = 'hc') {
   add('meera', 'acp', 5.3, 2.6, -0.9);
   add('defence', 'defence', -3.0, 1.7, Math.PI - 0.55);
   add('pp', 'pp', 3.0, 1.7, Math.PI + 0.55);
+  add('amicus', 'amicus', 0.2, 3.0, Math.PI);
   // name boards on the lawyers' tables
   const tag = (t, x) => { const b = textPlane(t, { w: 512, h: 90, size: 40, color: '#f3e3b5', bg: 'rgba(40,20,10,.92)', pw: 2.2 }); b.position.set(x, 1.05, 1.22); scene.add(b); };
   tag('DEFENCE', -3.2); tag('PUBLIC PROSECUTOR', 3.2);
+  { const b = textPlane('AMICUS CURIAE', { w: 512, h: 90, size: 40, color: '#e6dcff', bg: 'rgba(30,20,50,.92)', pw: 1.8 }); b.position.set(0.2, 0.5, 3.35); scene.add(b); }
   for (let i = 0; i < 6; i++) { const p = makePerson('civilian'); p.position.set((i % 2 ? 1 : -1) * (2.5 + (i % 3) * 1.6), 0.25, 4.4 + Math.floor(i / 2) * 2); p.rotation.y = Math.PI; scene.add(p); p.scale.setScalar(0.98); H.ticks.push((dt, t) => p.userData.tick(dt, t + i)); }
   H.people.judge.position.y = 1.2;
   H.ticks.push((dt, t) => { for (const k in H.people) H.people[k].userData.tick(dt, t); });
@@ -61,6 +63,7 @@ export function buildCourt(kind = 'hc') {
     pp: [[1.2, 2.3, -2.6], [3.2, 1.75, 1.8]],
     def: [[-1.2, 2.3, -2.6], [-3.2, 1.75, 1.8]],
     lawyers: [[0, 2.6, -4.4], [0, 1.6, 2.4]],
+    amicus: [[0.9, 2.2, 0.2], [0.2, 1.75, 3.0]],
   };
   H.update = (dt, t) => H.ticks.forEach(f => f(dt, t));
   return H;

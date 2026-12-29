@@ -3,585 +3,633 @@ export const CLIPS = {
 "Inspector, meet Kailash Bhandari. The street calls him Kaagaz, because paper obeys him.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-0.mp3",
+"audio/ep1/meera-0-a69d53aa.mp3",
 0.0,
-6.003
+5.928
 ]
 },
 "In March 2025 he pledged fixed deposit receipts worth five crore rupees at Sahyadri Urban Co-operative Bank. Every one of them was forged.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-0.mp3",
-6.253,
-10.163
+"audio/ep1/meera-0-a69d53aa.mp3",
+6.178,
+9.763
 ]
 },
 "On that security the bank released four point eight crore rupees. The money is gone, and so is the trust of eleven thousand depositors.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-0.mp3",
-16.665,
-8.989
+"audio/ep1/meera-0-a69d53aa.mp3",
+16.191,
+8.419
 ]
 },
 "Three offences. Cheating under section 318(4) of the Bharatiya Nyaya Sanhita, the old 420. Forgery for the purpose of cheating under 336(3), the old 468. And forgery of a valuable security under 338, the old 467, which carries imprisonment for life.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-0.mp3",
-25.905,
-19.549
+"audio/ep1/meera-0-a69d53aa.mp3",
+24.859,
+20.01
 ]
 },
 "The procedure that takes him from FIR to sentence is the Bharatiya Nagarik Suraksha Sanhita, the BNSS. I will give you the old CrPC numbers beside the new ones.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-0.mp3",
-45.704,
-11.997
+"audio/ep1/meera-0-a69d53aa.mp3",
+45.119,
+11.183
 ]
 },
 "Then we answer every hole with the exact words of the law. In this case, every word matters.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-0.mp3",
-57.951,
-5.811
+"audio/ep1/meera-0-a69d53aa.mp3",
+56.552,
+5.921
 ]
 },
 "When an offence is committed, there are only three ways to deal with it.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-0.mp3",
-64.012,
-4.104
+"audio/ep1/meera-0-a69d53aa.mp3",
+62.723,
+3.857
 ]
 },
 "One. The information is given at the police station and an FIR is registered. The police investigate and file a report.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-0.mp3",
-68.366,
-8.285
+"audio/ep1/meera-0-a69d53aa.mp3",
+66.831,
+8.473
 ]
 },
 "Two. A complaint is made directly to the Magistrate.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-0.mp3",
-76.901,
-3.528
+"audio/ep1/meera-0-a69d53aa.mp3",
+75.554,
+4.034
 ]
 },
 "Three. The news reaches the Magistrate himself, say he sees it on television, and he takes cognizance on his own.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-0.mp3",
-80.679,
-7.069
+"audio/ep1/meera-0-a69d53aa.mp3",
+79.838,
+7.237
 ]
 },
 "The bank has six papers. Pick up a card, read it, and carry it through the arch it belongs to. Be quick. Kaagaz is shredding the evidence.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-0.mp3",
-87.999,
-8.307
+"audio/ep1/meera-0-a69d53aa.mp3",
+87.324,
+8.894
 ]
 },
 "In Sakiri Vasu versus State of U.P., decided by the Supreme Court in 2007, the court held that a Judicial Magistrate has incidental and ancillary powers.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-1.mp3",
+"audio/ep1/meera-1-7816798b.mp3",
 0.0,
-11.912
+11.365
 ]
 },
 "Under section 156(3) of the CrPC, now section 175(3) of the BNSS, the Magistrate can order the police to register the case and investigate. And if the investigation is only for show, he can direct a proper one.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-1.mp3",
-12.162,
-16.755
+"audio/ep1/meera-1-7816798b.mp3",
+11.615,
+16.108
 ]
 },
 "Without these powers, every victim would crowd the High Court over small lapses. So the law lets the Magistrate make his own order effective.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-1.mp3",
-29.167,
-8.819
+"audio/ep1/meera-1-7816798b.mp3",
+27.973,
+8.523
 ]
 },
 "The BNSS added words that the old section did not have. The application must be supported by an affidavit made under section 173(4), the Magistrate may make an inquiry, and he considers what the police officer says.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-1.mp3",
-38.235,
-14.984
+"audio/ep1/meera-1-7816798b.mp3",
+36.746,
+14.863
 ]
 },
 "An offence shakes the whole society. A murder two houses away, and parents stop letting their children out after dark. The offence did not happen in their home, yet it frightens them.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-1.mp3",
-53.469,
-10.867
+"audio/ep1/meera-1-7816798b.mp3",
+51.86,
+10.745
 ]
 },
 "So one offence touches two sides. Society wants the culprit punished as soon as possible. The accused says: I am a citizen too, I have fundamental rights, follow due process of law.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-1.mp3",
-64.586,
-11.699
+"audio/ep1/meera-1-7816798b.mp3",
+62.854,
+11.822
 ]
 },
 "The BNSS balances these interests. Take bail. The court weighs the conditions. A sole bread earner may get bail on a bond. A person who committed a grievous, heinous offence, with no valid reason, may not.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-1.mp3",
-76.535,
-13.427
+"audio/ep1/meera-1-7816798b.mp3",
+74.926,
+13.833
 ]
 },
 "That balancing is the constitutional essence of the BNSS. Now keep the scale level while the crowd and Kaagaz both pull at it.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-2.mp3",
-0.0,
-8.947
+"audio/ep1/meera-1-7816798b.mp3",
+89.01,
+8.573
 ]
 },
 "Inherent means it already exists. The High Court has had this power from the day it was created. No legislature, no State or Central Government confers it.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-2.mp3",
-9.197,
-9.757
+"audio/ep1/meera-2-8ecf80b8.mp3",
+0.0,
+9.962
 ]
 },
 "Suppose there were no CrPC and no BNSS at all. Cases would still come, and the court would make its own procedure to do justice. Parliament simply wrote the procedure down.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-2.mp3",
-19.204,
-12.083
+"audio/ep1/meera-2-8ecf80b8.mp3",
+10.212,
+11.601
 ]
 },
 "The express provisions of the BNSS, from section 1 to 531, cover bail, arrest, summons and warrants. The court applies them first. Only where they cannot secure justice does the High Court use its inherent power, cautiously and sparingly, with a judicial mind.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-2.mp3",
-31.537,
-17.309
+"audio/ep1/meera-2-8ecf80b8.mp3",
+22.063,
+17.284
 ]
 },
 "Three purposes. To give effect to any order under this Sanhita. To prevent abuse of the process of any Court, which is how a false FIR gets quashed. Or otherwise to secure the ends of justice, the residuary purpose.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-2.mp3",
-49.096,
-13.597
+"audio/ep1/meera-2-8ecf80b8.mp3",
+39.597,
+13.799
 ]
 },
 "The section begins with the word Nothing. That is a saving clause. It saves the inherent power from the express provisions.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-2.mp3",
-62.943,
-7.667
+"audio/ep1/meera-2-8ecf80b8.mp3",
+53.646,
+7.95
 ]
 },
 "Had it said Notwithstanding, it would override the express provisions, and the two would clash. They are meant to work in harmony: legislative wisdom in the express provisions, judicial wisdom in the inherent power.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-2.mp3",
-70.86,
-12.893
+"audio/ep1/meera-2-8ecf80b8.mp3",
+61.846,
+12.417
 ]
 },
 "Why only the High Court? A crime affects society at large, and punishment touches life and liberty. The lower courts have less experience, so as a matter of prudence the power stays with the superior court.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-2.mp3",
-84.003,
-12.595
+"audio/ep1/meera-2-8ecf80b8.mp3",
+74.513,
+12.527
 ]
 },
 "Under the CPC every civil court has inherent power, because a civil suit is a dispute between two parties.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-3.mp3",
-0.0,
-7.539
+"audio/ep1/meera-2-8ecf80b8.mp3",
+87.29,
+6.998
 ]
 },
 "He is heading for the sea link. Every toll gate shows a question. Steer into the lane with the right answer. Wrong lanes crash through the barrier and he pulls away.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-3.mp3",
-7.789,
-9.373
+"audio/ep1/meera-3-f5ad373e.mp3",
+0.0,
+9.887
 ]
 },
 "Kailash Bhandari, you are under arrest. You will be told the grounds of arrest in writing.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-3.mp3",
-17.412,
-5.491
+"audio/ep1/meera-3-f5ad373e.mp3",
+10.137,
+5.27
 ]
 },
 "Then we will learn every rung. Next: the ladder of courts, and how much each court can punish.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-3.mp3",
-23.153,
-5.96
+"audio/ep1/meera-3-f5ad373e.mp3",
+15.658,
+5.916
 ]
 },
 "Walk to the glowing screen outside the bank to watch the first case film. Arrow keys or W A S D to move, or tap where you want to go.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-3.mp3",
-29.363,
-8.648
+"audio/ep1/meera-3-f5ad373e.mp3",
+21.823,
+8.341
 ]
 },
 "Good. Now walk to Justice Square, the three glowing arches.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-3.mp3",
-38.261,
-3.869
+"audio/ep1/meera-3-f5ad373e.mp3",
+30.415,
+4.069
 ]
 },
 "Papers sorted. Now take the bank manager to the police station and get the FIR registered.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-3.mp3",
-42.38,
-6.216
+"audio/ep1/meera-3-f5ad373e.mp3",
+34.733,
+6.03
 ]
 },
 "Think first. Where does the law send him? Walk him to the right building.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-3.mp3",
-48.846,
-4.317
+"audio/ep1/meera-3-f5ad373e.mp3",
+41.013,
+4.788
 ]
 },
 "The EOW has the case. But the street outside the court is boiling. Walk to the giant scale.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-3.mp3",
-53.413,
-6.365
+"audio/ep1/meera-3-f5ad373e.mp3",
+46.051,
+6.381
 ]
 },
 "Level and fair. Now Kaagaz has run to the High Court to get the FIR quashed. Follow him to the High Court.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-3.mp3",
-60.029,
-6.749
+"audio/ep1/meera-3-f5ad373e.mp3",
+52.682,
+7.353
 ]
 },
 "He will fire his arguments at you. Block each one with the exact law before it reaches you.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-3.mp3",
-67.028,
-5.619
+"audio/ep1/meera-3-f5ad373e.mp3",
+60.285,
+5.59
 ]
 },
 "Go, go, go!": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-3.mp3",
-72.897,
-1.416
+"audio/ep1/meera-3-f5ad373e.mp3",
+66.125,
+1.189
 ]
 },
 "Wrong lane! He is pulling away.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-3.mp3",
-74.563,
-2.184
+"audio/ep1/meera-3-f5ad373e.mp3",
+67.565,
+2.522
 ]
 },
 "Right lane. Closing in!": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-3.mp3",
-76.997,
-1.843
+"audio/ep1/meera-3-f5ad373e.mp3",
+70.337,
+2.218
 ]
 },
 "Case diary updated. Well done, Inspector.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-3.mp3",
-79.089,
-3.315
+"audio/ep1/meera-3-f5ad373e.mp3",
+72.804,
+3.494
 ]
 },
 "Then rebuild it, piece by piece, in the exact words and the exact order of the bare Act. Some pieces are fakes he slipped in.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-3.mp3",
-82.654,
-8.136
+"audio/ep1/meera-3-f5ad373e.mp3",
+76.548,
+7.728
 ]
 },
 "Section 528. Saving of inherent powers of High Court. Nothing in this Sanhita shall be deemed to limit or affect the inherent powers of the High Court to make such orders as may be necessary to give effect to any order under this Sanhita, or to prevent abuse of the process of any Court or otherwise to secure the ends of justice.": {
 "who": "meera",
 "a": [
-"audio/ep1/meera-4.mp3",
-0.0,
-20.979
+"audio/ep1/meera-3-f5ad373e.mp3",
+84.525,
+21.301
 ]
 },
 "Paper never lies, madam. People do.": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0.mp3",
+"audio/ep1/kaagaz-0-e0841be3.mp3",
 0.0,
-2.818
+2.827
 ]
 },
 "Catch me if your procedure can, Inspector. Every rule has a hole, and I know all of them.": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0.mp3",
-3.068,
-5.885
+"audio/ep1/kaagaz-0-e0841be3.mp3",
+3.077,
+5.3
 ]
 },
 "Lovely lecture, madam. Now watch me use it against you.": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0.mp3",
-9.203,
-3.676
+"audio/ep1/kaagaz-0-e0841be3.mp3",
+8.626,
+3.641
 ]
 },
 "Then I will be out of this city before your Inspector finds the car keys!": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0.mp3",
-13.129,
-4.791
+"audio/ep1/kaagaz-0-e0841be3.mp3",
+12.518,
+3.942
 ]
 },
 "Arrest is the start, not the end, madam. In court I will find the weakest rung of the ladder.": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0.mp3",
-18.17,
-6.228
+"audio/ep1/kaagaz-0-e0841be3.mp3",
+16.709,
+5.294
 ]
 },
 "No affidavit? Then no order! The BNSS demands one, Inspector.": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0.mp3",
-24.648,
-5.349
+"audio/ep1/kaagaz-0-e0841be3.mp3",
+22.253,
+5.121
 ]
 },
 "Ha! Your Lordship heard that? The Inspector does not know the law!": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0.mp3",
-30.247,
-4.169
+"audio/ep1/kaagaz-0-e0841be3.mp3",
+27.624,
+4.226
 ]
 },
 "Hmm. That was the exact word. Fine.": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0.mp3",
-34.666,
-2.518
+"audio/ep1/kaagaz-0-e0841be3.mp3",
+32.1,
+3.242
 ]
 },
 "Section 528? I tore that page of the bare Act to pieces. Read it now, Inspector!": {
 "who": "kaagaz",
 "a": [
-"audio/ep1/kaagaz-0.mp3",
-37.434,
-6.249
+"audio/ep1/kaagaz-0-e0841be3.mp3",
+35.593,
+5.631
 ]
 },
 "The application is supported by an affidavit, and the Superintendent of Police did nothing. I order the Economic Offences Wing to register the case and investigate.": {
 "who": "mag",
 "a": [
-"audio/ep1/mag-0.mp3",
+"audio/ep1/mag-0-3724ac74.mp3",
 0.0,
-10.101
+10.191
 ]
 },
 "Yes, this is the right court. Before I order anything, is your application supported by an affidavit?": {
 "who": "mag",
 "a": [
-"audio/ep1/mag-0.mp3",
-10.351,
-6.41
+"audio/ep1/mag-0-3724ac74.mp3",
+10.441,
+6.077
 ]
 },
 "Good. Everything is in order.": {
 "who": "mag",
 "a": [
-"audio/ep1/mag-0.mp3",
-17.011,
-1.994
+"audio/ep1/mag-0-3724ac74.mp3",
+16.768,
+2.482
 ]
 },
 "Hang him now! Why should we wait for justice?": {
 "who": "crowd",
 "a": [
-"audio/ep1/crowd-0.mp3",
+"audio/ep1/crowd-0-8f3aa8c9.mp3",
 0.0,
-2.793
+2.923
 ]
 },
 "The petition is dismissed. This FIR rests on forged securities and a real loss. There is no abuse of process to prevent.": {
 "who": "judge",
 "a": [
-"audio/ep1/judge-0.mp3",
+"audio/ep1/judge-0-06c71d6e.mp3",
 0.0,
-9.794
+8.959
+]
+},
+"Before I decide, the Court will hear the amicus curiae, Mr. Anand Rao, Senior Advocate. Inspector, listen carefully.": {
+"who": "judge",
+"a": [
+"audio/ep1/judge-0-06c71d6e.mp3",
+9.209,
+8.557
 ]
 },
 "Why are you here? Go to the Magistrate. Under section 175(3) he can order the investigation and see that it is done properly.": {
 "who": "judge",
 "a": [
-"audio/ep1/judge-0.mp3",
-10.044,
-10.364
+"audio/ep1/judge-0-06c71d6e.mp3",
+18.016,
+10.076
 ]
 },
 "Before the accused addresses me himself, I will hear his counsel and the Public Prosecutor on the law.": {
 "who": "judge",
 "a": [
-"audio/ep1/judge-0.mp3",
-20.658,
-7.665
+"audio/ep1/judge-0-06c71d6e.mp3",
+28.342,
+6.866
+]
+},
+"Mr. Rao, one of Kaagaz's forged deposit receipts is from March 2024; the rest are from 2025, and the FIR was registered in 2025. Which law charges him, and which Code governs the investigation?": {
+"who": "judge",
+"a": [
+"audio/ep1/judge-0-06c71d6e.mp3",
+35.459,
+16.893
+]
+},
+"Mr. Rao, can this Court use its inherent power under section 528 where the Sanhita itself gives the petitioner a specific remedy?": {
+"who": "judge",
+"a": [
+"audio/ep1/judge-0-06c71d6e.mp3",
+52.602,
+10.185
 ]
 },
 "Objection sustained. The submission is rejected.": {
 "who": "judge",
 "a": [
-"audio/ep1/judge-0.mp3",
-28.573,
-4.11
+"audio/ep1/judge-0-06c71d6e.mp3",
+63.037,
+4.011
 ]
 },
 "The submission is correct. It is accepted.": {
 "who": "judge",
 "a": [
-"audio/ep1/judge-0.mp3",
-32.933,
-3.45
+"audio/ep1/judge-0-06c71d6e.mp3",
+67.298,
+3.563
 ]
 },
-"Forged FDs? That is the bank's internal matter. Settle it with your borrower. No FIR.": {
-"who": "sho",
+"Quick drill before the chase, Inspector! Lawyers still quote the old CrPC numbers. Name each old number, then tell me what changed.": {
+"who": "vidhi",
 "a": [
-"audio/ep1/sho-0.mp3",
+"audio/ep1/vidhi-0-c2b53c96.mp3",
 0.0,
-6.797
-]
-},
-"Inspector, the police will not even write it down. Should I rush to the High Court?": {
-"who": "desh",
-"a": [
-"audio/ep1/desh-0.mp3",
-0.0,
-4.857
+8.6
 ]
 },
 "Hello, Inspector. I am Vidhi, your tutor. Before the High Court hears the lawyers, let us read section 528 beside the old section 482.": {
 "who": "vidhi",
 "a": [
-"audio/ep1/vidhi-0.mp3",
-0.0,
-10.311
+"audio/ep1/vidhi-0-c2b53c96.mp3",
+8.85,
+10.205
 ]
 },
 "The body is the same. \"Code\" became \"Sanhita\". And the heading in the official copy of the old Code says power, in the singular. The BNSS says powers.": {
 "who": "vidhi",
 "a": [
-"audio/ep1/vidhi-0.mp3",
-10.561,
-10.012
+"audio/ep1/vidhi-0-c2b53c96.mp3",
+19.305,
+10.244
 ]
 },
 "Open the book at section 528 and find the changed words.": {
 "who": "vidhi",
 "a": [
-"audio/ep1/vidhi-0.mp3",
-20.824,
-4.451
+"audio/ep1/vidhi-0-c2b53c96.mp3",
+29.799,
+3.911
 ]
 },
 "Section 175(3) is where Sakiri Vasu meets the BNSS. The Magistrate can still order an investigation, but now on an application supported by an affidavit made under section 173(4), after any inquiry he thinks necessary, and after hearing the police officer.": {
 "who": "vidhi",
 "a": [
-"audio/ep1/vidhi-0.mp3",
-25.525,
-19.572
+"audio/ep1/vidhi-0-c2b53c96.mp3",
+33.96,
+19.075
 ]
 },
 "He has incidental and ancillary powers to see that the investigation is proper. That is not inherent power. Inherent power belongs only to the High Court.": {
 "who": "vidhi",
 "a": [
-"audio/ep1/vidhi-0.mp3",
-45.347,
-10.632
+"audio/ep1/vidhi-0-c2b53c96.mp3",
+53.286,
+10.524
 ]
 },
 "Open the book at section 175(3). The highlighted words are all new.": {
 "who": "vidhi",
 "a": [
-"audio/ep1/vidhi-0.mp3",
-56.229,
-5.435
+"audio/ep1/vidhi-0-c2b53c96.mp3",
+64.06,
+5.398
+]
+},
+"Forged FDs? That is the bank's internal matter. Settle it with your borrower. No FIR.": {
+"who": "sho",
+"a": [
+"audio/ep1/sho-0-c5041452.mp3",
+0.0,
+6.84
+]
+},
+"Inspector, the police will not even write it down. Should I rush to the High Court?": {
+"who": "desh",
+"a": [
+"audio/ep1/desh-0-1b7c920b.mp3",
+0.0,
+4.814
 ]
 },
 "My Lord, this petition is under section 482 of the Code of Criminal Procedure, which gives this Court power to quash.": {
 "who": "def",
 "a": [
-"audio/ep1/def-0.mp3",
+"audio/ep1/def-0-981af56b.mp3",
 0.0,
-8.27
+7.643
 ]
 },
 "This Court's inherent power may be used to prevent abuse of the process of any Court.": {
 "who": "def",
 "a": [
-"audio/ep1/def-0.mp3",
-8.52,
-5.24
+"audio/ep1/def-0-981af56b.mp3",
+7.893,
+4.691
 ]
 },
 "The Magistrate who ordered the investigation under section 175(3) can also use inherent power. He can deal with this himself.": {
 "who": "pp",
 "a": [
-"audio/ep1/pp-0.mp3",
+"audio/ep1/pp-0-c5175f48.mp3",
 0.0,
-8.759
+8.86
 ]
 },
 "Under section 156(3) the Magistrate could order investigation on a plain application. No affidavit is needed now either.": {
 "who": "pp",
 "a": [
-"audio/ep1/pp-0.mp3",
-9.009,
-8.438
+"audio/ep1/pp-0-c5175f48.mp3",
+9.11,
+8.76
+]
+},
+"My Lord, an offence is judged by the law in force when it was committed. So the March 2024 forgery falls under sections 420, 467 and 468 of the IPC, which section 358 of the BNS saves, and the 2025 forgeries under sections 318(4), 336(3) and 338 of the BNS. The procedure is different: the FIR and the investigation began after the first of July 2024, so the BNSS governs them all. Section 531(2)(a) keeps the old Code only for an appeal, application, trial, inquiry or investigation already pending on that date.": {
+"who": "amicus",
+"a": [
+"audio/ep1/amicus-0-abef2669.mp3",
+0.0,
+44.15
+]
+},
+"My Lord, section 528 only saves the power the High Court always had: to give effect to an order under the Sanhita, to prevent abuse of the process of any Court, or otherwise to secure the ends of justice. As Madhu Limaye held under the old section 482, the power is ordinarily not exercised where the Code gives a specific remedy. It is used sparingly, to do real justice.": {
+"who": "amicus",
+"a": [
+"audio/ep1/amicus-0-abef2669.mp3",
+44.4,
+25.775
 ]
 }
 };

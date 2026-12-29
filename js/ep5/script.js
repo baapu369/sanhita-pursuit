@@ -9,7 +9,7 @@ export const EP = {
   sections: 's.2(1)(k), (l) (2(g), (h)) · s.193(9) (173(8)) · s.194 (174) · s.351 (313) · ss.223 to 227 (200 to 204)',
 };
 export const START = [0, 0, 31];
-export const PARTS = { bareact2: 'The torn bare Act: s.193(9) BNSS, proviso', class: 'Class break: the three stages', quiz: 'What comes next?', argue: 'Arguments in the clerk\'s case', bareact: 's.2(1)(l) rebuilt word by word', chase: 'Sea link chase: the hired driver' };
+export const PARTS = { amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', bareact2: 'The torn bare Act: s.193(9) BNSS, proviso', class: 'Class break: the three stages', quiz: 'What comes next?', argue: 'Arguments in the clerk\'s case', bareact: 's.2(1)(l) rebuilt word by word', chase: 'Sea link chase: the hired driver' };
 export const ACTS = {};
 
 export const FILMS = {
@@ -43,6 +43,8 @@ export const FILMS = {
 };
 
 export const L = {
+  amicusIntro: { who: 'mag', text: 'Before I rule on the law, I will hear the amicus curiae, Mr. Anand Rao, Senior Advocate. Inspector, listen carefully.' },
+  drillIntro: { who: 'vidhi', text: 'Quick drill before the chase, Inspector! Lawyers still quote the old CrPC numbers. Name each old number, then tell me what changed.' },
   torn1939: { who: 'kaagaz', text: 'The police dig again in the middle of my trial? Nobody\'s permission needed. And the proviso? Torn, Inspector.' },
   read1939: { who: 'vidhi', text: 'The proviso to section 193(9). Provided that further investigation during the trial may be conducted with the permission of the Court trying the case and the same shall be completed within a period of ninety days which may be extended with the permission of the Court.' },
   courtIntro: { who: 'mag', text: 'The police report in the death of Ravi Sawant is before me. I will hear the prosecution and the defence on several points.' },
@@ -145,9 +147,11 @@ export const BEATS = [
   { t: 'class', key: 'stages' },
   { t: 'quiz', key: 'next', place: 'magCourt', cam: 'wide', obj: 'Walk the case through its stages', kicker: 'What comes next?', part: 'quiz' },
   { t: 'argue', key: 'stages', place: 'magCourt', intro: ['courtIntro'], part: 'argue' },
+  { t: 'amicus', place: 'magCourt', intro: ['amicusIntro'] },
   { t: 'wbw', key: 's1939', place: 'magCourt', cam: 'bench', part: 'bareact2', before: ['torn1939'], after: ['read1939'] },
   { t: 'wbw', key: 'inv', place: 'magCourt', cam: 'bench', part: 'bareact', after: ['wbwAfter'] },
   { t: 'film', key: 'f2' },
+  { t: 'drill', place: 'class', cam: 'board', intro: ['drillIntro'] },
   { t: 'chase', line: 'chaseGo' },
 ];
 

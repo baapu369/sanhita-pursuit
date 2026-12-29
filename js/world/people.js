@@ -99,6 +99,7 @@ function paletteFor(kind, o) {
     case 'magistrate': return { shirt: 0xffffff, pants: 0x111111, hair: 0x1a1410, hairStyle: 'bun', robe: 1, robeColor: 0x1b1b1b };
     case 'lawyer': return { shirt: 0xffffff, pants: 0x111111, hair: 0x1a1410, robe: 1, robeColor: 0x222222 };
     case 'pp': return { shirt: 0xffffff, pants: 0x111111, hair: 0x120d0a, hairStyle: 'bun', robe: 1, robeColor: 0x1a1a22 };
+    case 'amicus': return { shirt: 0xffffff, pants: 0x111111, hair: 0xb8b8b8, robe: 1, robeColor: 0x15151c, moustache: 1, fat: 1.04 };
     case 'defence': return { shirt: 0xffffff, pants: 0x111111, hair: 0x2a2018, robe: 1, robeColor: 0x0f0f0f, moustache: 1, fat: 1.12 };
     case 'manager': return { shirt: 0x9cc3e6, pants: 0x34404e, hair: 0x2a2a2a, tie: 0x8a1f2b };
     default: {

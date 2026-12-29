@@ -169,6 +169,8 @@ export const FILMS = {
 
 // ---------- Story lines between activities ----------
 export const L = {
+  amicusIntro: { who: 'judge', text: 'Before I decide, the Court will hear the amicus curiae, Mr. Anand Rao, Senior Advocate. Inspector, listen carefully.' },
+  drillIntro: { who: 'vidhi', text: 'Quick drill before the chase, Inspector! Lawyers still quote the old CrPC numbers. Name each old number, then tell me what changed.' },
   start: { who: 'meera', text: 'Walk to the glowing screen outside the bank to watch the first case film. Arrow keys or W A S D to move, or tap where you want to go.' },
   goSquare: { who: 'meera', text: 'Good. Now walk to Justice Square, the three glowing arches.' },
   sortDone: { who: 'meera', text: 'Papers sorted. Now take the bank manager to the police station and get the FIR registered.' },
@@ -337,7 +339,7 @@ export const DIARY = [
 ];
 
 // ---------- Class break and arguments before the High Court (added in round 3) ----------
-export const PARTS = { class: 'Class break: s.528 and s.175(3)', argue: 'Arguments before the High Court' };
+export const PARTS = { amicus: 'The amicus curiae', drill: 'Section drill: old CrPC numbers', class: 'Class break: s.528 and s.175(3)', argue: 'Arguments before the High Court' };
 export const CLASSES = {
   inherent: {
     title: 'Inherent power and the Magistrate\'s order',

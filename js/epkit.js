@@ -14,7 +14,9 @@ import { choose, reveal } from './games/choice.js';
 import { runSort } from './games/sort.js';
 import { runChase } from './games/chase.js';
 import { runWordByWord } from './games/wordbyword.js';
-import { runArgue } from './games/argue.js';
+import { runArgue, runAmicus } from './games/argue.js';
+import { runDrill } from './games/drill.js';
+import { AMICUS } from './data/amicus.js';
 import { esc, showPanel, hidePanel } from './ui.js';
 
 const COURTS = { magCourt: 'mag', hcHall: 'hc', sessions: 'sessions', cjm: 'cjm' };
@@ -103,7 +105,8 @@ export function makeRun(S, CLIPS) {
       async act(b) { acts[b.name] && acts[b.name](); if (b.wait) await wait(b.wait); },
       async class(b) {
         W.enabled = false; inCity = false;
-        await classBreak({ G, X: usePlace('class'), C: S.CLASSES[b.key], challenge });
+        const C0 = S.CLASSES[b.key]; G.setTopic && G.setTopic(C0.steps.filter(x => x.book).map(x => x.book), C0.title);
+        await classBreak({ G, X: usePlace('class'), C: C0, challenge });
       },
       async quiz(b) {
         const items = S.QUIZ[b.key];
@@ -124,8 +127,22 @@ export function makeRun(S, CLIPS) {
         if (b.intro) { flyCam(...X.cams.wide, 1); G.hud(false); await G.talk(b.intro.map(lineOf)); G.hud(true); }
         await runArgue({ G, CH: X, items: S.ARGUE[b.key], judge: JUDGE_OF[b.place || 'magCourt'], seconds: challenge ? 30 : 0, part: b.part || 'argue' });
       },
+      async amicus(b) {
+        const X = usePlace(b.place || 'magCourt'); inCity = false; W.enabled = false;
+        setMusic('court'); G.objective('The court asks the amicus curiae: predict what he will say');
+        if (b.intro) { flyCam(...X.cams.wide, 1); G.hud(false); await G.talk(b.intro.map(lineOf)); G.hud(true); }
+        const items = (AMICUS[S.EP.id] || []).slice(b.from || 0, b.to || 99);
+        await runAmicus({ G, CH: X, items, judge: JUDGE_OF[b.place || 'magCourt'], seconds: challenge ? 35 : 0, part: b.part || 'amicus' });
+      },
+      async drill(b) {
+        if (b.place) { const X = usePlace(b.place); if (b.cam && X.cams[b.cam]) flyCam(...X.cams[b.cam], 1); inCity = false; X.setBoard && X.setBoard({ head: 'Section drill: the old CrPC numbers', lines: ['1. Name the old CrPC number', '2. Say what the BNSS changed', '3. Earlier levels come back for revision'] }); }
+        W.enabled = false; setMusic('calm'); G.objective('Section drill: old CrPC numbers and what changed');
+        if (b.intro) { G.hud(false); await G.talk(b.intro.map(lineOf)); G.hud(true); }
+        await runDrill({ G, ep: S.EP.id, revise: b.revise ?? 3, seconds: challenge ? 20 : 0, part: b.part || 'drill' });
+      },
       async wbw(b) {
         const Wb = S.WBW[b.key];
+        G.setTopic && G.setTopic(Wb.no);
         if (b.place) { const X = usePlace(b.place); if (b.cam && X.cams[b.cam]) flyCam(...X.cams[b.cam], 1); inCity = false; }
         G.objective('Rebuild ' + Wb.no + ' word by word');
         if (b.before) {
@@ -155,7 +172,7 @@ export function makeRun(S, CLIPS) {
       },
       async chase(b) {
         const rd = usePlace('chase'); inCity = false; W.enabled = false;
-        G.objective('Steer into the lane with the right answer');
+        G.objective('Steer into the lane with the right answer'); G.setTopic && G.setTopic([]);
         setMusic('chase'); fx.siren(2);
         if (b.line) { const l = lineOf(b.line); say(l.text, { who: l.who }); }
         await runChase({ R: rd, gates: S.GATES, speed: challenge ? 24 : 15,
