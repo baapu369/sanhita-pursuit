@@ -1,8 +1,8 @@
 // High Court courtroom interior and the Magistrate's courtroom (shared builder with different dressing).
 // © 2026 Aristotle. All rights reserved.
-import { THREE, mat, glow, textPlane, canvasTex, lights, makeDirector } from '../engine.js?v=1afdcf5e';
-import { makePerson } from './people.js?v=1afdcf5e';
-import { TEX, surface } from './look.js?v=1afdcf5e';
+import { THREE, mat, glow, textPlane, canvasTex, lights, makeDirector } from '../engine.js?v=7d450d68';
+import { makePerson } from './people.js?v=7d450d68';
+import { TEX, surface } from './look.js?v=7d450d68';
 
 function box(w, h, d, m) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.castShadow = true; b.receiveShadow = true; return b; }
 

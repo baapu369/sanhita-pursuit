@@ -1,16 +1,20 @@
 // Sanhita Pursuit — title, inspectors, case board, settings, film library, results.
 // © 2026 Aristotle. All rights reserved.
-import { init, setScene, flyCam, clearTweens, setPaused, untilResumed, setGfx, gameNow, camExact } from './engine.js?v=1afdcf5e';
-import E from './engine.js?v=1afdcf5e';
-import { shown } from './data/crpcnotes.js?v=1afdcf5e';
-import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic, resumeAudio, clipDur, voiceInfo } from './audio.js?v=1afdcf5e';
-import { PAIRS, OFFENCES } from './data/sections.js?v=1afdcf5e';
-import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js?v=1afdcf5e';
-import { setEp, setTopic, topicPairs, teacherHTML, teacherForPair, TOPIC } from './topic.js?v=1afdcf5e';
-import { buildCity } from './world/city.js?v=1afdcf5e';
-import { playFilm } from './film.js?v=1afdcf5e';
-import { EPISODES } from './data/episodes.js?v=1afdcf5e';
-import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js?v=1afdcf5e';
+import { init, setScene, flyCam, clearTweens, setPaused, untilResumed, setGfx, gameNow, camExact } from './engine.js?v=7d450d68';
+import E from './engine.js?v=7d450d68';
+import { initStudy, markSeen, result as secResult, stateOf, dueKeys, nextDue, runRevision, noteBook } from './study.js?v=7d450d68';
+import { caseFilesOpen, draftsOpen, runCaseFile, runDraft, runExam, finalUnlocked } from './practice.js?v=7d450d68';
+import { CASEFILES } from './data/casefiles.js?v=7d450d68';
+import { DRAFTS } from './data/drafts.js?v=7d450d68';
+import { shown } from './data/crpcnotes.js?v=7d450d68';
+import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic, resumeAudio, clipDur, voiceInfo } from './audio.js?v=7d450d68';
+import { PAIRS, OFFENCES } from './data/sections.js?v=7d450d68';
+import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js?v=7d450d68';
+import { setEp, setTopic, topicPairs, teacherHTML, teacherForPair, TOPIC } from './topic.js?v=7d450d68';
+import { buildCity } from './world/city.js?v=7d450d68';
+import { playFilm } from './film.js?v=7d450d68';
+import { EPISODES } from './data/episodes.js?v=7d450d68';
+import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js?v=7d450d68';
 
 const KEY = 'sanhita-pursuit-v1';
 let S = load();
@@ -20,6 +24,7 @@ if (!S) S = { players: [], cur: -1, mode: 'learn', settings: {} };
 Object.assign(settings, S.settings || {});
 if (settings.voiceSrc !== 'device') settings.voiceSrc = 'recorded';
 const me = () => S.players[S.cur];
+initStudy(() => me(), () => save());
 
 // ---------- 3D background for menus ----------
 init($('#view'));
@@ -66,6 +71,7 @@ function hideAll() { ['#title', '#board', '#hud', '#loading'].forEach(s => $(s).
 function showBoard() {
   hideAll(); showBG(); setMusic('calm');
   $('#board').classList.remove('hidden');
+  setTimeout(paintStudy, 0);
   const p = me();
   $('#boardWho').textContent = `Inspector ${p.name} · ${S.mode === 'challenge' ? 'Challenge mode' : 'Learn mode'}`;
   $('#episodes').innerHTML = EPISODES.map(ep => {
@@ -79,6 +85,34 @@ $('#boardTitle').onclick = showTitle;
 $('#boardSettings').onclick = () => openSettings();
 $('#boardFilms').onclick = openLibrary;
 $('#boardTrack').onclick = () => openTracker();
+['#stRev', '#stCase', '#stDraft', '#stExam'].forEach(id => { const b = document.querySelector(id); if (b) b.onclick = () => openStudy(); });
+// ---------- study: revision, case files, drafting, exams ----------
+function studyRun(fn) { hideAll(); showBG(); $('#hud').classList.add('hidden'); return Promise.resolve(fn()).finally(() => { hidePanel(); showBoard(); }); }
+function fmtDue(t) { if (!t) return 'nothing scheduled yet'; const d = Math.max(0, t - Date.now()); const h = Math.round(d / 3600000); return h < 1 ? 'now' : h < 36 ? `in about ${h} hour${h === 1 ? '' : 's'}` : `in about ${Math.round(h / 24)} days`; }
+function paintStudy() {
+  const el = $('#study'); if (!el) return; const n = dueKeys().length;
+  el.querySelector('#stRev').innerHTML = `Revision${n ? ` <span class="badge">${n} due</span>` : ''}`;
+}
+function openStudy() {
+  const p = me(); const n = dueKeys().length; const cf = caseFilesOpen(), dr = draftsOpen();
+  const fin = finalUnlocked(p);
+  const c = modal(`<h2>Study room</h2>
+    <div class="studygrid">
+      <div class="scard"><h3>Revision</h3><p>${n ? `<b>${n}</b> section${n === 1 ? '' : 's'} due now.` : `Nothing due. Next one ${fmtDue(nextDue())}.`} Missed sections come back a day later, then a week, then a month, until you get them right without the book.</p><div class="row"><button class="btn primary" id="sRev" ${n ? '' : 'disabled'}>Revise now</button><button class="btn ghost" id="sPrac">Practice round</button></div></div>
+      <div class="scard"><h3>Case files</h3><p>Fresh facts, no lesson first. You set the steps and the deadlines.</p>${cf.map(x => `<button class="btn opt2" data-cf="${x.id}">${esc(x.title)}${p.cases && p.cases[x.id] ? ` <small>best ${p.cases[x.id].best} of ${p.cases[x.id].of}</small>` : ''}</button>`).join('') || '<p class="muted small">Opens with Level 2.</p>'}<p class="muted small">${CASEFILES.length - cf.length ? `${CASEFILES.length - cf.length} more open with later levels.` : ''}</p></div>
+      <div class="scard"><h3>Drafting</h3><p>Fill in a real document, scored against the bare text.</p>${dr.map(x => `<button class="btn opt2" data-dr="${x.id}">${esc(x.title)}${p.drafts && p.drafts[x.id] ? ` <small>best ${p.drafts[x.id].best} of ${p.drafts[x.id].of}</small>` : ''}</button>`).join('')}</div>
+      <div class="scard"><h3>Exams</h3><p>A timed paper across every level so far.${p.exam && p.exam.practice ? ` Your best: ${p.exam.practice.best}%.` : ''}</p><div class="row"><button class="btn" id="sPaper">Practice paper (15 minutes)</button><button class="btn" id="sFinal" ${fin ? '' : 'disabled'}>Final exam (30 minutes)</button></div><p class="muted small">${fin ? 'The final exam is open.' : 'The final exam opens once all the classes are in the game and every level is solved.'}</p></div>
+    </div>
+    <div class="row"><span class="spacer"></span><button class="btn primary" id="sClose">Close</button></div>`, { wide: true });
+  const after = (msg) => { toast(msg); };
+  c.querySelector('#sClose').onclick = closeModal;
+  c.querySelector('#sRev').onclick = () => { closeModal(); studyRun(() => runRevision({ onDone: r => after(`Revision: ${r.right} of ${r.total} right.`) })); };
+  c.querySelector('#sPrac').onclick = () => { closeModal(); studyRun(() => runRevision({ practice: true, onDone: r => after(r.total ? `Practice: ${r.right} of ${r.total} right.` : 'Play a level first, then practise its sections here.') })); };
+  c.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { closeModal(); const x = CASEFILES.find(q => q.id === b.dataset.cf); studyRun(() => runCaseFile(x, { me, save }).then(r => after(`${x.title}: ${r.right} of ${r.total} steps right.`))); });
+  c.querySelectorAll('[data-dr]').forEach(b => b.onclick = () => { closeModal(); const x = DRAFTS.find(q => q.id === b.dataset.dr); runDraft(x, { me, save }).then(() => { paintStudy(); }); });
+  c.querySelector('#sPaper').onclick = () => { closeModal(); studyRun(() => runExam({ me, save }).then(r => after(`Practice paper: ${r.right} of ${r.total} (${r.pct}%).`))); };
+  c.querySelector('#sFinal').onclick = () => { closeModal(); studyRun(() => runExam({ final: true, me, save }).then(r => after(`Final exam: ${r.right} of ${r.total} (${r.pct}%).`))); };
+}
 
 // ---------- settings ----------
 const TS = { normal: 1, large: 1.15, xl: 1.32 };
@@ -221,7 +255,7 @@ async function startEpisode(ep) {
     escape: (n) => { esc2 = Math.min(100, esc2 + n); setEsc(); },
     record: (cat, ok) => { const r = tally[cat] ||= { ok: 0, n: 0 }; r.n++; if (ok) r.ok++; },
     toast: (t) => toast(t, 4200),
-    caption, talk, endTalk: () => { talkToken++; talkCtl = null; stop(); $('#talk').classList.add('hidden'); },
+    secResult, caption, talk, endTalk: () => { talkToken++; talkCtl = null; stop(); $('#talk').classList.add('hidden'); },
     filmSeen: (k) => { p.films ||= {}; p.films[ep.id + ':' + k] = 1; save(); },
     onQuit: (f) => quitFns.push(f),
     setTopic: (...a) => setTopic(...a),
@@ -258,10 +292,10 @@ function showResults(ep, mod, tally, score, escv, onDone) {
   const stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1;
   const p = me(); const prev = p.best[ep.id];
   if (!prev || score > prev.score) p.best[ep.id] = { score, stars: Math.max(stars, prev?.stars || 0) }; else prev.stars = Math.max(prev.stars, stars);
-  save(); setMusic('calm');
+  markSeen(ep.id); save(); setMusic('calm');
   const names = { ...PART_NAMES, ...(mod.PARTS || {}) };
   const rows = Object.keys(tally).map(k => `<tr><td>${esc(names[k] || k)}</td><td>${tally[k].ok} of ${tally[k].n}</td></tr>`).join('');
-  const c = modal(`<h2 class="center">Case closed: ${esc(ep.title)}</h2>${starsSVG(stars)}<div class="bigscore">${score}</div><p class="center muted">points · ${ok} of ${n} answers right · Kaagaz's escape meter ${Math.round(escv)}%</p>
+  const c = modal(`<h2 class="center">Case closed: ${esc(ep.title)}</h2>${starsSVG(stars)}<div class="bigscore">${score}</div><p class="center muted">points · ${ok} of ${n} answers right · Kaagaz's escape meter ${Math.round(escv)}%</p><p class="center small">Sections you answered come back in Revision tomorrow, then in a week, until you get them right without the book.</p>
     <table class="parts">${rows}</table>
     <div class="row"><button class="btn" id="rDiary">Case diary (revision page)</button><button class="btn" id="rFilms">Watch the films again</button><span class="spacer"></span><button class="btn primary" id="rDone">Back to the case board</button></div>`);
   c.querySelector('#rDiary').onclick = () => openDiary(mod, () => showResults(ep, mod, tally, score, escv, onDone));
@@ -374,6 +408,7 @@ function pairHTML(p, focus) {
 }
 // view: 'topic' (the sections being discussed now), 'all' (every section in the game) or 'offences'
 function openBook({ back = null, view = 'topic', focus = null, keys = null, push = false, task = false } = {}) {
+  noteBook();
   if (!task && !pauseOpen && canPause()) { pauseGame(); push = true; }
   let list = keys ? PAIRS.filter(p => keys.includes(p.key)) : topicPairs();
   if (!list.length) view = view === 'topic' ? 'all' : view;
@@ -406,15 +441,17 @@ function openTracker(back = null, push = false) {
   const inGame = new Set(), met = new Set(), byEp = {};
   for (const id of built) for (const n of (COVER[id] || [])) { inGame.add(n); (byEp[n] ||= []).push(id); if (p && p.best && p.best[id]) met.add(n); }
   const leftN = TOTAL - inGame.size;
-  const chip = (n) => { const cls = met.has(n) ? 'met' : inGame.has(n) ? 'ingame' : ''; const t = inGame.has(n) ? `s.${n} BNSS${CRPC[n] ? ' (CrPC ' + CRPC[n] + ')' : ''} · Level ${byEp[n].map(x => x.slice(2)).join(', ')}` : `s.${n} BNSS · not in the game yet`; return `<span class="sc ${cls}" title="${esc(t)}">${n}</span>`; };
+  const mast = { mastered: 0, tested: 0, seen: 0 }; for (const n of inGame) { const st = stateOf(n); if (st) mast[st]++; }
+  const chip = (n) => { const st = inGame.has(n) ? stateOf(n) : ''; const cls = st === 'mastered' ? 'mast' : st === 'tested' ? 'tested' : (met.has(n) || st === 'seen') ? 'met' : inGame.has(n) ? 'ingame' : ''; const t = inGame.has(n) ? `s.${n} BNSS${CRPC[n] ? ' (CrPC ' + CRPC[n] + ')' : ''} · Level ${byEp[n].map(x => x.slice(2)).join(', ')}` : `s.${n} BNSS · not in the game yet`; return `<span class="sc ${cls}" title="${esc(t)}">${n}</span>`; };
   const rows = CHAPTERS.map(([ch, name, a, b]) => {
     let k = 0; const cells = []; for (let n = a; n <= b; n++) { cells.push(chip(n)); if (inGame.has(n)) k++; }
     return `<div class="trow"><div class="tch"><b>Chapter ${ch}</b> ${esc(name)} <span class="muted small">ss.${a} to ${b} · ${k} of ${b - a + 1} in the game</span></div><div class="tcells">${cells.join('')}</div></div>`;
   }).join('');
-  const list = [...inGame].sort((x, y) => x - y).map(n => `<tr><td>s.${n}</td><td>${CRPC[n] ? 's.' + CRPC[n] : 'new'}</td><td>Level ${byEp[n].map(x => x.slice(2)).join(', ')}</td><td>${met.has(n) ? 'Solved' : 'Not yet played'}</td></tr>`).join('');
+  const list = [...inGame].sort((x, y) => x - y).map(n => `<tr><td>s.${n}</td><td>${CRPC[n] ? 's.' + CRPC[n] : 'new'}</td><td>Level ${byEp[n].map(x => x.slice(2)).join(', ')}</td><td>${({ mastered: 'Mastered', tested: 'Tested', seen: 'Seen' })[stateOf(n)] || (met.has(n) ? 'Seen' : 'Not yet played')}</td></tr>`).join('');
   const c = modal(`<div class="tracker"><h2>Sections tracker</h2>
     <p><b>${inGame.size}</b> of ${TOTAL} BNSS sections are in the game so far, across ${built.length} levels. <b>${met.size}</b> of them are in levels you have solved. <b>${leftN}</b> are left for the classes still to come.</p>
-    <div class="legend"><span class="sc met">n</span> in a level you solved <span class="sc ingame">n</span> in the game, not solved yet <span class="sc">n</span> not in the game yet</div>
+    <p>Mastery: <b>${mast.mastered}</b> mastered, <b>${mast.tested}</b> tested, <b>${mast.seen}</b> seen only. A section is mastered once you get it right in revision a day and a week later, without the book.</p>
+    <div class="legend"><span class="sc mast">n</span> mastered <span class="sc tested">n</span> tested <span class="sc met">n</span> seen <span class="sc ingame">n</span> in the game, not met yet <span class="sc">n</span> not in the game yet</div>
     ${rows}
     <h3>Covered sections, with the old CrPC number</h3><table class="offt"><tr><th>BNSS</th><th>CrPC</th><th>Where</th><th>You</th></tr>${list}</table>
     <h3>Other Acts the game touches</h3><table class="offt">${OTHER.map(o => `<tr><td>${esc(o[0])}</td><td>${esc(o[1])}</td><td>Level ${o[2].slice(2)}</td></tr>`).join('')}</table>
@@ -423,6 +460,6 @@ function openTracker(back = null, push = false) {
 }
 
 // ---------- start ----------
-window.SP = { S, openTracker, startEpisode: (id) => startEpisode(EPISODES.find(e => e.id === id)) };
+window.SP = { S, openTracker, openBook, startEpisode: (id) => startEpisode(EPISODES.find(e => e.id === id)) };
 document.fonts && document.fonts.ready.then(() => {});
 setTimeout(showTitle, 300);

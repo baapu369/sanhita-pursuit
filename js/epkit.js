@@ -1,32 +1,33 @@
 // The episode kit: plays an episode written as a list of beats (walk, film, class break, arguments, quiz,
 // word by word, sorting, chase). Episodes 2 onwards are written this way, so a new class only needs a script.
 // © 2026 Aristotle. All rights reserved.
-import { setScene, flyCam, wait, removeLabels, disposeScene, textPlane } from './engine.js?v=1afdcf5e';
-import { say, stop, registerClips, preloadClips, setMusic, fx, sfx } from './audio.js?v=1afdcf5e';
-import { buildCity, BOUNDS } from './world/city.js?v=1afdcf5e';
-import { buildCourt } from './world/court.js?v=1afdcf5e';
-import { buildRoad } from './world/road.js?v=1afdcf5e';
-import { buildClassroom } from './world/classroom.js?v=1afdcf5e';
-import { makePerson } from './world/people.js?v=1afdcf5e';
-import { makeWalker } from './walker.js?v=1afdcf5e';
-import { playFilm } from './film.js?v=1afdcf5e';
-import { choose, reveal } from './games/choice.js?v=1afdcf5e';
-import { runSort } from './games/sort.js?v=1afdcf5e';
-import { runChase } from './games/chase.js?v=1afdcf5e';
-import { runWordByWord } from './games/wordbyword.js?v=1afdcf5e';
-import { runArgue, runAmicus } from './games/argue.js?v=1afdcf5e';
-import { runDrill } from './games/drill.js?v=1afdcf5e';
-import { AMICUS } from './data/amicus.js?v=1afdcf5e';
-import { runDeadline } from './games/deadline.js?v=1afdcf5e';
-import { runRaid, runRaidReview } from './games/raid.js?v=1afdcf5e';
-import { runBoss } from './games/boss.js?v=1afdcf5e';
-import { BOSS } from './data/boss.js?v=1afdcf5e';
-import { RAID, RAID_REVIEW } from './data/raid.js?v=1afdcf5e';
-import { DIAGRAMS } from './data/diagrams.js?v=1afdcf5e';
-import { showDiagram, hideDiagram } from './diagram.js?v=1afdcf5e';
-import { runIntro } from './intro.js?v=1afdcf5e';
-import { buildDen } from './world/den.js?v=1afdcf5e';
-import { esc, showPanel, hidePanel } from './ui.js?v=1afdcf5e';
+import { setScene, flyCam, wait, removeLabels, disposeScene, textPlane } from './engine.js?v=7d450d68';
+import { say, stop, registerClips, preloadClips, setMusic, fx, sfx } from './audio.js?v=7d450d68';
+import { buildCity, BOUNDS } from './world/city.js?v=7d450d68';
+import { buildCourt } from './world/court.js?v=7d450d68';
+import { buildRoad } from './world/road.js?v=7d450d68';
+import { buildClassroom } from './world/classroom.js?v=7d450d68';
+import { makePerson } from './world/people.js?v=7d450d68';
+import { makeWalker } from './walker.js?v=7d450d68';
+import { playFilm } from './film.js?v=7d450d68';
+import { choose, reveal } from './games/choice.js?v=7d450d68';
+import { runSort } from './games/sort.js?v=7d450d68';
+import { runChase } from './games/chase.js?v=7d450d68';
+import { runWordByWord } from './games/wordbyword.js?v=7d450d68';
+import { runArgue, runAmicus } from './games/argue.js?v=7d450d68';
+import { runDrill } from './games/drill.js?v=7d450d68';
+import { AMICUS } from './data/amicus.js?v=7d450d68';
+import { runDeadline } from './games/deadline.js?v=7d450d68';
+import { runRaid, runRaidReview } from './games/raid.js?v=7d450d68';
+import { runBoss } from './games/boss.js?v=7d450d68';
+import { BOSS } from './data/boss.js?v=7d450d68';
+import { RAID, RAID_REVIEW } from './data/raid.js?v=7d450d68';
+import { DIAGRAMS } from './data/diagrams.js?v=7d450d68';
+import { showDiagram, hideDiagram } from './diagram.js?v=7d450d68';
+import { runIntro } from './intro.js?v=7d450d68';
+import { applyScenes, expand } from './data/scenes.js?v=7d450d68';
+import { buildDen } from './world/den.js?v=7d450d68';
+import { esc, showPanel, hidePanel } from './ui.js?v=7d450d68';
 
 const COURTS = { magCourt: 'mag', hcHall: 'hc', sessions: 'sessions', cjm: 'cjm' };
 export const JUDGE_OF = { magCourt: 'mag', hcHall: 'judge', sessions: 'sj', cjm: 'cjm' };
@@ -90,6 +91,7 @@ export function makeRun(S, CLIPS) {
     G.onQuit(() => { W.dispose(); });
     const L = S.L || {};
     const lineOf = (x) => (typeof x === 'string' ? L[x] : x);
+    const linesOf = (arr) => arr.flatMap(x => (typeof x === 'string' ? expand(S.EP.id, x, L) : [x]));
     const film = async (key) => { W.enabled = false; G.hud(false); setMusic('calm'); await playFilm(S.FILMS[key], { usePlace, acts }); G.filmSeen(key); G.hud(true); };
     const challenge = G.mode === 'challenge';
     let inCity = false;
@@ -100,7 +102,7 @@ export function makeRun(S, CLIPS) {
         if (!inCity || ST.cur !== H) { usePlace('city'); W.place(...(b.at || [0, 20, Math.PI])); W.camNow(); }
         inCity = true; W.enabled = true; setMusic('city');
         G.objective(b.obj);
-        if (b.line) { const l = lineOf(b.line); G.caption(l, say(l.text, { who: l.who })); }
+        if (b.line) { const ex = expand(S.EP.id, b.line, L); if (ex.length > 1) { W.enabled = false; G.hud(false); await G.talk(ex); G.hud(true); W.enabled = true; } else { const l = lineOf(b.line); G.caption(l, say(l.text, { who: l.who })); } }
         if (b.follow && H.people[b.follow]) { const p = H.people[b.follow]; p.visible = true; if (b.followAt) p.position.set(b.followAt[0], 0, b.followAt[1]); W.follow(p, 1.6); }
         const [x, z, label, col] = b.ring;
         const r = W.addRing('r', x, z, label, col || 0x7fd3ff);
@@ -111,7 +113,7 @@ export function makeRun(S, CLIPS) {
       async talk(b) {
         if (b.place) { const X = usePlace(b.place); if (b.cam && X.cams[b.cam]) flyCam(...X.cams[b.cam], b.fly ?? 1); inCity = b.place === 'city' && inCity; }
         if (b.act) acts[b.act] && acts[b.act]();
-        G.hud(false); await G.talk(b.lines.map(lineOf)); G.hud(true);
+        G.hud(false); await G.talk(linesOf(b.lines)); G.hud(true);
       },
       async act(b) { acts[b.name] && acts[b.name](); if (b.wait) await wait(b.wait); },
       async class(b) {
@@ -135,33 +137,33 @@ export function makeRun(S, CLIPS) {
       async argue(b) {
         const X = usePlace(b.place || 'magCourt'); inCity = false; W.enabled = false;
         setMusic('court'); if (b.obj) G.objective(b.obj); else G.objective('Judge each submission, then settle it with the exact law');
-        if (b.intro) { flyCam(...X.cams.wide, 1); G.hud(false); await G.talk(b.intro.map(lineOf)); G.hud(true); }
+        if (b.intro) { flyCam(...X.cams.wide, 1); G.hud(false); await G.talk(linesOf(b.intro)); G.hud(true); }
         await runArgue({ G, CH: X, items: S.ARGUE[b.key], judge: JUDGE_OF[b.place || 'magCourt'], seconds: challenge ? 30 : 0, part: b.part || 'argue' });
       },
       async amicus(b) {
         const X = usePlace(b.place || 'magCourt'); inCity = false; W.enabled = false;
         setMusic('court'); G.objective('The court asks the amicus curiae: predict what he will say');
-        if (b.intro) { flyCam(...X.cams.wide, 1); G.hud(false); await G.talk(b.intro.map(lineOf)); G.hud(true); }
+        if (b.intro) { flyCam(...X.cams.wide, 1); G.hud(false); await G.talk(linesOf(b.intro)); G.hud(true); }
         const items = (AMICUS[S.EP.id] || []).slice(b.from || 0, b.to || 99);
         await runAmicus({ G, CH: X, items, judge: JUDGE_OF[b.place || 'magCourt'], seconds: challenge ? 35 : 0, part: b.part || 'amicus' });
       },
       async drill(b) {
         if (b.place) { const X = usePlace(b.place); if (b.cam && X.cams[b.cam]) flyCam(...X.cams[b.cam], 1); inCity = false; X.setBoard && X.setBoard({ head: 'Section drill: the old CrPC numbers', lines: ['1. Name the old CrPC number', '2. Say what the BNSS changed', '3. Earlier levels come back for revision'] }); }
         W.enabled = false; setMusic('calm'); G.objective('Section drill: old CrPC numbers and what changed');
-        if (b.intro) { G.hud(false); await G.talk(b.intro.map(lineOf)); G.hud(true); }
+        if (b.intro) { G.hud(false); await G.talk(linesOf(b.intro)); G.hud(true); }
         await runDrill({ G, ep: S.EP.id, revise: b.revise ?? 3, seconds: challenge ? 20 : 0, part: b.part || 'drill' });
       },
       async deadline(b) {
         const D = S.DEADLINE; const rd = usePlace('deadline'); inCity = false; W.enabled = false;
         setMusic('chase'); fx.siren(2); G.objective('Produce him before a Magistrate within 24 hours');
-        if (D.intro) { flyCam(...rd.cams.chaseStart, 0.8); G.hud(false); await G.talk(D.intro.map(lineOf)); G.hud(true); }
+        if (D.intro) { flyCam(...rd.cams.chaseStart, 0.8); G.hud(false); await G.talk(linesOf(D.intro)); G.hud(true); }
         G.setTopic(['58'], 'twenty-four hours s.58');
         const res = await runDeadline({ R: rd, gates: D.gates, start: D.start, hoursLeft: D.hours || 24, speed: challenge ? 20 : 17, hourPerSec: challenge ? 0.36 : 0.3,
           onResult: (g, ok) => { G.record('deadline', ok); G.score(ok ? 60 : -30); } });
         G.record('deadline', res.inTime);
         if (res.inTime) { G.score(200 + Math.round(res.hoursLeft * 10)); G.toast(`Produced before the Magistrate with ${Math.floor(res.hoursLeft)} hours to spare.`); }
         else { G.escape(15); G.score(-150); }
-        G.hud(false); await G.talk((res.inTime ? D.win : D.lose).map(lineOf)); G.hud(true);
+        G.hud(false); await G.talk(linesOf((res.inTime ? D.win : D.lose))); G.hud(true);
       },
       async raid(b) {
         const X = usePlace('den'); inCity = false; W.enabled = false; setMusic('city');
@@ -191,12 +193,12 @@ export function makeRun(S, CLIPS) {
           const C = ST.cur; const k = C && C !== H && C.people && C.people.kaagaz;
           if (k) { k.visible = true; k.userData.armPose = 'argue'; k.userData.mood = 'laugh'; }
           fx.paper && fx.paper();
-          G.hud(false); await G.talk(b.before.map(lineOf)); G.hud(true);
+          G.hud(false); await G.talk(linesOf(b.before)); G.hud(true);
           if (k) { k.userData.armPose = null; k.userData.mood = 'idle'; }
         }
         const res = await runWordByWord({ kicker: Wb.kicker || 'The torn bare Act · word by word', no: Wb.no, head: Wb.head, chunks: Wb.chunks, decoys: Wb.decoys, onMistake: () => { G.score(-15); G.escape(2); } });
         G.record(b.part || 'bareact', res.mistakes === 0); G.score(Math.max(40, 200 - res.mistakes * 15));
-        if (b.after) { G.hud(false); await G.talk(b.after.map(lineOf)); G.hud(true); }
+        if (b.after) { G.hud(false); await G.talk(linesOf(b.after)); G.hud(true); }
       },
       async sort(b) {
         usePlace('city'); W.place(...(b.at || [0, 16.5, Math.PI])); W.camNow(); W.enabled = true; inCity = true; setMusic('city');
@@ -262,5 +264,6 @@ export async function classBreak({ G, X, C, challenge = false, dkey = '' }) {
 
 // Build the module an episode exports from its script and clips.
 export function episode(S, CLIPS) {
+  applyScenes(S.EP.id, S);
   return { EP: S.EP, FILMS: S.FILMS, DIARY: S.DIARY, PARTS: S.PARTS || {}, CLIPS, stage: makeStage(S), run: makeRun(S, CLIPS) };
 }

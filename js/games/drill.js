@@ -1,12 +1,12 @@
 // Section drill: for each section pair, name the old CrPC number, then say what changed in the BNSS.
 // Earlier levels' sections come back for revision, so the old numbers stick.
 // © 2026 Aristotle. All rights reserved.
-import { choose, reveal } from './choice.js?v=1afdcf5e';
-import { sfx } from '../audio.js?v=1afdcf5e';
-import { esc, shuffle } from '../ui.js?v=1afdcf5e';
-import { PAIRS } from '../data/sections.js?v=1afdcf5e';
-import { DRILLS } from '../data/drills.js?v=1afdcf5e';
-import { askNumber, revealNumber } from './typein.js?v=1afdcf5e';
+import { choose, reveal } from './choice.js?v=7d450d68';
+import { sfx } from '../audio.js?v=7d450d68';
+import { esc, shuffle } from '../ui.js?v=7d450d68';
+import { PAIRS } from '../data/sections.js?v=7d450d68';
+import { DRILLS } from '../data/drills.js?v=7d450d68';
+import { askNumber, revealNumber } from './typein.js?v=7d450d68';
 
 const NEW = 'There is none: it is new in the BNSS';
 function crpcNo(p) { return p.crpc ? p.crpc.no.replace(/^s\./, 's.') + ' CrPC' : NEW; }
@@ -49,11 +49,11 @@ export async function runDrill({ G, ep, revise = 3, seconds = 0, part = 'drill' 
       ok1 = r1.i === 0;
       await reveal(r1, 0, `${esc(p.bnss.no)} BNSS has no twin in the CrPC. It is new.`);
     }
-    G.record(part, ok1);
+    G.record(part, ok1); G.secResult && G.secResult(p.key, ok1);
     if (ok1) { right++; sfx.correct(); G.score(80); } else { sfx.wrong(); G.score(-20); G.escape(2); }
     const d = DRILLS[p.key]; if (!d) continue;
     const r2 = await choose({ kicker: `What changed? · ${esc(p.bnss.no)} BNSS`, title: d.q, html: '', options: d.options, seconds, shuffle: true });
-    const ok2 = r2.i === 0; G.record(part, ok2);
+    const ok2 = r2.i === 0; G.record(part, ok2); G.secResult && G.secResult(p.key, ok2);
     if (ok2) { right++; sfx.correct(); G.score(80); } else { sfx.wrong(); G.score(-30); G.escape(3); }
     await reveal(r2, 0, esc(d.why));
   }

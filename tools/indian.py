@@ -35,7 +35,7 @@ def word(tok, w):
     _cache[w] = out; return out
 SMALL = {'a': 'ə', 'A': 'ə', 'an': 'ən', 'the': 'də', 'The': 'də', 'to': 'ʈuː', 'of': 'ɔf', 'and': 'ənɖ', 'for': 'fɔːɾ'}
 TOKS = re.compile(r"[A-Za-z][A-Za-z'-]*|\d+|[.,!?;:]|\S")
-def phonemes(tok, text):
+def phonemes_old(tok, text):
     out = []
     for m in TOKS.finditer(text):
         w = m.group(0)
@@ -45,3 +45,24 @@ def phonemes(tok, text):
         if not re.match(r'[A-Za-z0-9]', w): continue
         out.append(' ' + word(tok, w))
     return ''.join(out).strip()
+
+# v5: English is written in Devanagari the way Hindi papers write English words (कोर्ट, सेक्शन, मजिस्ट्रेट), then read with
+# espeak's Hindi rules. The Hindi voices were trained on exactly these sounds and this rhythm, so they speak natural
+# Indian English instead of forcing English sounds and English stress through a Hindi voice (which sounded tonal).
+from deva import english_word
+TOKS2 = re.compile(r"[A-Za-z][A-Za-z']*|\d+|[.,!?;:]|-|\S")
+def to_deva(tok, text):
+    out = []
+    for m in TOKS2.finditer(text):
+        w = m.group(0)
+        if w in '.,!?;:': out.append(w); continue
+        if w == '-': continue
+        if w in NAMES: out.append(' ' + NAMES[w]); continue
+        if re.match(r"[A-Za-z]", w):
+            base = re.sub(r"'s$", '', w).replace("'", '')
+            d = english_word(tok, base)
+            if re.search(r"'s$", w): d += 'ज़'
+            out.append(' ' + d)
+    return ''.join(out).strip()
+def phonemes(tok, text):
+    return tok.phonemize(to_deva(tok, text), 'hi').strip()

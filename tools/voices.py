@@ -12,7 +12,7 @@ import indian
 # with a livelier English voice for more lift, reading English text with British English phonemes. Each line is spoken a
 # sentence at a time (long sentences a clause at a time), so nothing is slurred or dropped, and each sentence gets its own
 # pace: exclamations and questions come quicker and a little higher. Characters are told apart by pitch, pace and room.
-VERSION = 'v4-indian'
+VERSION = 'v5-hinglish'
 ROOM = 'aecho=0.8:0.4:35:0.12'
 # Only Kokoro's four Hindi voices are used, unblended; the English is given Indian English sounds in tools/indian.py.
 CAST = {

@@ -7,6 +7,8 @@ import path from 'path';
 const ep = process.argv[2] || 'ep1';
 const m = await import(pathToFileURL(path.resolve(`js/${ep}/script.js`)).href);
 const { RULINGS, OBJ } = await import(pathToFileURL(path.resolve('js/data/rulings.js')).href);
+const { SCENES, applyScenes } = await import(pathToFileURL(path.resolve('js/data/scenes.js')).href);
+applyScenes(ep, m);
 const seen = new Map();
 const add = (text, who) => { if (text && text.trim()) seen.set(text.trim(), who); };
 for (const f of Object.values(m.FILMS)) for (const s of f.shots) for (const l of s.lines) add(l.text, l.who);
@@ -18,6 +20,7 @@ const { AMICUS } = await import(pathToFileURL(path.resolve('js/data/amicus.js'))
 const am = AMICUS[ep] || [];
 const amJudge = ep === 'ep1' ? 'judge' : JUDGE[((m.BEATS || []).find(b => b.t === 'amicus') || {}).place || 'magCourt'];
 const extra = [];
+for (const list of Object.values((SCENES[ep] || {}).expand || {})) for (const l of list) extra.push(l);
 const { INTRO, INTRO_END } = await import(pathToFileURL(path.resolve('js/data/intro.js')).href);
 if (INTRO[ep]) { extra.push({ text: INTRO[ep].lead, who: 'meera' }); for (const it of INTRO[ep].items) extra.push({ text: it[2], who: 'meera' }); extra.push({ text: INTRO_END, who: 'meera' }); }
 const { BOSS, TAUNTS, WINS } = await import(pathToFileURL(path.resolve('js/data/boss.js')).href);

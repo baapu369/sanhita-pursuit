@@ -1,29 +1,31 @@
 // Episode 1 — The Paper King (Class 1). Walk the city, watch the case films, and stop Kaagaz at every step.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, setScene, flyCam, wait, removeLabels, disposeScene, tween } from '../engine.js?v=1afdcf5e';
-import { say, stop, sayLines, registerClips, preloadClips, setMusic, fx, sfx } from '../audio.js?v=1afdcf5e';
-import { buildCity, BOUNDS } from '../world/city.js?v=1afdcf5e';
-import { buildCourt } from '../world/court.js?v=1afdcf5e';
-import { buildRoad } from '../world/road.js?v=1afdcf5e';
-import { makeWalker } from '../walker.js?v=1afdcf5e';
-import { runIntro } from '../intro.js?v=1afdcf5e';
-import { playFilm } from '../film.js?v=1afdcf5e';
-import { choose, reveal } from '../games/choice.js?v=1afdcf5e';
-import { runSort } from '../games/sort.js?v=1afdcf5e';
-import { runDuel } from '../games/duel.js?v=1afdcf5e';
-import { runChase } from '../games/chase.js?v=1afdcf5e';
-import { runWordByWord } from '../games/wordbyword.js?v=1afdcf5e';
-import { stepToward } from '../world/people.js?v=1afdcf5e';
-import { EP, FILMS, L, CARDS, BALANCE, DUEL, GATES, DIARY, WBW, PARTS, CLASSES, ARGUE } from './script.js?v=1afdcf5e';
-import { buildClassroom } from '../world/classroom.js?v=1afdcf5e';
-import { runArgue, runAmicus } from '../games/argue.js?v=1afdcf5e';
-import { runDrill } from '../games/drill.js?v=1afdcf5e';
-import { AMICUS } from '../data/amicus.js?v=1afdcf5e';
-import { runBoss } from '../games/boss.js?v=1afdcf5e';
-import { BOSS } from '../data/boss.js?v=1afdcf5e';
-import { classBreak } from '../epkit.js?v=1afdcf5e';
-import { CLIPS } from '../data/voice-ep1.js?v=1afdcf5e';
+import { THREE, setScene, flyCam, wait, removeLabels, disposeScene, tween } from '../engine.js?v=7d450d68';
+import { say, stop, sayLines, registerClips, preloadClips, setMusic, fx, sfx } from '../audio.js?v=7d450d68';
+import { buildCity, BOUNDS } from '../world/city.js?v=7d450d68';
+import { buildCourt } from '../world/court.js?v=7d450d68';
+import { buildRoad } from '../world/road.js?v=7d450d68';
+import { makeWalker } from '../walker.js?v=7d450d68';
+import { runIntro } from '../intro.js?v=7d450d68';
+import { applyScenes, expand } from '../data/scenes.js?v=7d450d68';
+import { playFilm } from '../film.js?v=7d450d68';
+import { choose, reveal } from '../games/choice.js?v=7d450d68';
+import { runSort } from '../games/sort.js?v=7d450d68';
+import { runDuel } from '../games/duel.js?v=7d450d68';
+import { runChase } from '../games/chase.js?v=7d450d68';
+import { runWordByWord } from '../games/wordbyword.js?v=7d450d68';
+import { stepToward } from '../world/people.js?v=7d450d68';
+import { EP, FILMS, L, CARDS, BALANCE, DUEL, GATES, DIARY, WBW, PARTS, CLASSES, ARGUE } from './script.js?v=7d450d68';
+import { buildClassroom } from '../world/classroom.js?v=7d450d68';
+import { runArgue, runAmicus } from '../games/argue.js?v=7d450d68';
+import { runDrill } from '../games/drill.js?v=7d450d68';
+import { AMICUS } from '../data/amicus.js?v=7d450d68';
+import { runBoss } from '../games/boss.js?v=7d450d68';
+import { BOSS } from '../data/boss.js?v=7d450d68';
+import { classBreak } from '../epkit.js?v=7d450d68';
+import { CLIPS } from '../data/voice-ep1.js?v=7d450d68';
 
+applyScenes('ep1', { FILMS });
 export { EP, FILMS, DIARY, CLIPS, PARTS };
 
 // The places and film actions, shared by the episode and the film library
@@ -59,6 +61,7 @@ export function stage() {
 }
 
 export async function run(G) {
+  const xp = (...keys) => keys.flatMap(k => expand('ep1', k, L));
   registerClips(CLIPS);
   preloadClips([L.start.text, ...FILMS.f1.shots.flatMap(s => s.lines.map(l => l.text))].slice(0, 6));
   const ST = stage();
@@ -109,7 +112,7 @@ export async function run(G) {
   flyCam([4, 3.2, 21.5], [9.6, 1.6, 17.4], 1.2);
   P.sho.userData.armPose = 'argue';
   G.hud(false);
-  await G.talk([L.shoRefuse, L.deshAsk, L.meeraThink]);
+  await G.talk(xp('shoRefuse', 'deshAsk', 'meeraThink'));
   P.sho.userData.armPose = null; G.hud(true);
   W.camTo(1); W.enabled = true;
   G.objective('Walk Mr Deshmukh to the right building');
@@ -178,9 +181,9 @@ export async function run(G) {
   const ch = usePlace('hcHall');
   setMusic('court');
   G.objective('Judge each submission, then settle it with the exact law');
-  flyCam(...ch.cams.wide, 1); G.hud(false); await G.talk([L.hcArgue]); G.hud(true);
+  flyCam(...ch.cams.wide, 1); G.hud(false); await G.talk(xp('hcArgue')); G.hud(true);
   await runArgue({ G, CH: ch, items: ARGUE.hc, judge: 'judge', seconds: G.mode === 'challenge' ? 30 : 0, part: 'argue' });
-  { G.hud(false); await G.talk([L.amicusIntro]); G.hud(true);
+  { G.hud(false); await G.talk(xp('amicusIntro')); G.hud(true);
     await runAmicus({ G, CH: ch, items: AMICUS.ep1, judge: 'judge', seconds: G.mode === 'challenge' ? 35 : 0, part: 'amicus' }); }
   // the torn page: rebuild s.528 word by word
   flyCam(...ch.cams.duel, 1);

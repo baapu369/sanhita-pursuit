@@ -162,3 +162,24 @@ Each inspector card keeps its own scores and the films watched, in this browser.
 - **Film-style conversation**: `makeDirector` (engine.js) cuts the camera to whoever speaks, over alternating
   shoulders; speakers gesture, judges nod, listeners turn. Courts and the city have it; the camera returns afterwards.
 - Films have ↻ Again too.
+
+## Round 8 (Dec 29, night): Indian accent fixed at the root, film scenes, study room
+
+- **Why the voices sounded Chinese or Vietnamese**: the Hindi voices were being fed English sounds and English word stress,
+  one word at a time. They were trained only on Hindi sounds, so the stress came out as sing-song pitch jumps. Now
+  `tools/deva.py` writes every English word in Devanagari the way Hindi papers spell English (कोर्ट, सेक्शन,
+  मजिस्ट्रेट), and espeak's Hindi rules turn that into sounds. The voices hear exactly what they were trained on.
+  `tools/indian.py` → `phonemes()`; voices.py VERSION `v5-hinglish`. Add common words to `LEX` in deva.py if one
+  ever sounds odd.
+- **Film scenes** (`js/data/scenes.js`): every level's case films and court openings rewritten as conversation.
+  `films[key]` replaces each shot's lines; `expand[key]` turns one script line into a whole exchange. New classes
+  can add their scenes the same way.
+- **Study room** (case board → Revision, Case files, Drafting, Exams):
+  - `js/study.js`: each section's record (seen, tested, box, due). A miss comes back in a day; right answers in
+    revision move it to a week, then a month. Three boxes up without opening the book = mastered.
+    Questions are built from `js/data/intro.js` and `js/data/drills.js`, so new levels need no new code.
+  - `js/data/casefiles.js` + `js/practice.js`: case files with a timeline of deadlines; each opens with its level.
+  - `js/data/drafts.js`: drafting rounds (s.35(3) notice, s.187 remand application), scored against the bare text.
+  - Exams: a 15-minute practice paper now; the 30-minute final exam opens when every class in `episodes.js` is built
+    and solved.
+  - The tracker colours each section: mastered, tested, seen.

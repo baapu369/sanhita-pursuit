@@ -322,3 +322,25 @@ a.teach:hover{background:rgba(255,60,60,.25)}
 .introlist .inos b{color:#9ff0b8}
 .introlist .inos span{color:var(--amber);font-weight:800;font-size:14px}
 .introlist p{margin:4px 0 0;font-size:15px;line-height:1.4}
+/* study room */
+.study{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 12px}
+.study .badge,.badge{background:var(--gold);color:#221600;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:900;margin-left:4px}
+.studygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:8px 0}
+.scard{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.scard h3{margin:0 0 6px}
+.scard p{margin:0 0 8px;line-height:1.45}
+.btn.opt2{display:block;width:100%;text-align:left;margin:6px 0}
+.btn.opt2 small{color:var(--mute);margin-left:6px}
+#studyBar{position:fixed;left:10px;right:10px;top:10px;z-index:30;display:flex;gap:10px;align-items:center;padding:8px 12px}
+#studyBar.hidden{display:none}
+.casefacts{background:rgba(233,196,106,.1);border-left:4px solid var(--gold);padding:8px 12px;border-radius:8px;margin:6px 0}
+.timeline{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+.timeline .tl{font-size:12.5px;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.06)}
+.timeline .tl.ok{border:1px solid #2f8f5a}.timeline .tl.no{border:1px solid #a33}.timeline .tl.now{border:1px solid var(--gold);background:rgba(233,196,106,.16)}
+details.facts{margin:4px 0 8px;font-size:14px;color:var(--mute)}
+.draftdoc{font-family:Georgia,"Times New Roman",serif;background:#fbf7ec;color:#1d1a14;padding:16px 18px;border-radius:10px;line-height:1.9;font-size:calc(16px * var(--ts))}
+.draftdoc select.dblank{font:inherit;font-size:.92em;padding:1px 4px;border-radius:6px;border:1px solid #b9a77a;background:#fff;color:#1d1a14;max-width:100%}
+.draftdoc select.dblank.need{outline:2px solid #e0a030}.draftdoc select.dblank.ok{background:#dff3e4;border-color:#2f8f5a}.draftdoc select.dblank.no{background:#f7dede;border-color:#a33}
+.draftdoc .dfix{color:#1d6b3a;font-weight:700;margin-left:4px}
+.sc.mast{background:#e9c46a;color:#221600;border-color:#e9c46a}
+.sc.tested{background:rgba(127,211,255,.35);border-color:#7fd3ff}

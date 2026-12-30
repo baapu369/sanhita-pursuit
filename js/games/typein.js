@@ -1,9 +1,9 @@
 // Typed answers: the player types a section number with no options to lean on. Accepts the forms lawyers write:
 // 167, s.167, s 167, sec 167, section 167, u/s 167, 167 CrPC, 154(3), s.154 (3). Two tries, then a clue, then the answer.
 // © 2026 Aristotle. All rights reserved.
-import { showPanel, hidePanel, esc } from '../ui.js?v=1afdcf5e';
-import { sfx } from '../audio.js?v=1afdcf5e';
-import { gameNow } from '../engine.js?v=1afdcf5e';
+import { showPanel, hidePanel, esc } from '../ui.js?v=7d450d68';
+import { sfx } from '../audio.js?v=7d450d68';
+import { gameNow } from '../engine.js?v=7d450d68';
 
 // "u/s 154 (3) CrPC" -> { n: '154', sub: '(3)' }
 export function parseSection(s) {
