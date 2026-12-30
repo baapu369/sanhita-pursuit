@@ -1,6 +1,6 @@
 // Low-poly people built from simple shapes, with a walk cycle and a few gestures.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, mat } from '../engine.js?v=7d450d68';
+import { THREE, mat } from '../engine.js?v=dc9fbb31';
 
 const SKIN = [0xc68a5a, 0xb87a4b, 0xd9a274, 0x9c6a44, 0xe0b08a];
 

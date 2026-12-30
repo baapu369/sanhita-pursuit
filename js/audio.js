@@ -1,8 +1,9 @@
 // Sanhita Pursuit — recorded voices, browser speech fallback, music and sound effects made in code
 // © 2026 Aristotle. All rights reserved.
+import { shown } from './data/crpcnotes.js?v=dc9fbb31';
 export const settings = {
   voice: 'recorded', rate: 1, narrate: true, music: 0.35, sfx: 0.8, muted: false,
-  voiceSrc: 'recorded', // 'recorded' (default): the game's recordings; 'device': this device's Indian English voices
+  voiceSrc: 'device', // 'device' (default): Edge's natural Indian English voices when present, else the recordings; 'recorded': always the recordings
 };
 
 // ================= Narration =================
@@ -46,37 +47,50 @@ export function indianVoices() {
   // natural (online) voices first: they sound far better
   return list.sort((a, b) => (/natural|online/i.test(b.name) ? 1 : 0) - (/natural|online/i.test(a.name) ? 1 : 0));
 }
+// Natural (online) voices only: Edge's Neerja and Prabhat, or Google's English (India). Older offline voices
+// such as Heera and Ravi sound robotic, so the recordings play instead of them.
+const NATURAL = v => /natural|online|google/i.test(v.name);
+export function naturalIndian() { return indianVoices().filter(v => /en[-_]IN/i.test(v.lang) && NATURAL(v)); }
 export function usingDevice() {
   if (settings.voiceSrc !== 'device') return false;
-  return indianVoices().length > 0;
+  return naturalIndian().length > 0;
 }
+// A few minor characters use Edge's Hindi voices (they read English with an Indian accent) for variety.
+const HINDI_FOR = { munna: /madhur/i, sho: /madhur/i, crowd: /madhur/i, asha: /swara/i };
+const FEM_EN = /neerja|aashi|ananya|kavya|heera|female/i, MAL_EN = /prabhat|aarav|kunal|rehaan|arjun|ravi|\bmale/i;
 function deviceVoiceFor(who) {
-  const list = indianVoices(); if (!list.length) return null;
-  const fem = FEMALE.has(who || 'meera');
-  const want = list.filter(v => (fem ? FEM_RE.test(v.name) && !/\bmale/i.test(v.name.replace(/female/i, '')) : MAL_RE.test(v.name) && !/female/i.test(v.name)));
-  const pool = want.length ? want : list;
-  const keys = Object.keys(CAST).filter(k => FEMALE.has(k) === fem);
-  const v = pool[Math.max(0, keys.indexOf(who || 'meera')) % pool.length];
-  // no voice of the right kind on this device: shift the pitch so men and women still sound different
-  const shift = want.length ? 0 : FEM_RE.test(v.name) ? (fem ? 0 : -0.28) : MAL_RE.test(v.name) ? (fem ? 0.25 : 0) : (fem ? 0.08 : -0.22);
+  const nat = naturalIndian(); if (!nat.length) return null;
+  const k = who || 'meera';
+  if (HINDI_FOR[k]) { const h = voices.find(v => HINDI_FOR[k].test(v.name) && /hi[-_]IN/i.test(v.lang) && NATURAL(v)); if (h) return { v: h, shift: 0 }; }
+  const fem = FEMALE.has(k);
+  const want = nat.filter(v => (fem ? FEM_EN.test(v.name) && !/\bmale/i.test(v.name.replace(/female/i, '')) : MAL_EN.test(v.name) && !/female/i.test(v.name)));
+  const pool = want.length ? want : nat;
+  const keys = Object.keys(CAST).filter(c => FEMALE.has(c) === fem && !HINDI_FOR[c]);
+  const v = pool[Math.max(0, keys.indexOf(k)) % pool.length];
+  const shift = want.length ? 0 : (fem ? 0.22 : -0.25);
   return { v, shift };
 }
 export function voiceInfo() {
-  if (!synth) return { ok: false, text: 'This browser has no speech engine, so the lessons show as captions only.' };
+  if (!synth) return { ok: false, text: 'This browser has no speech engine, so the recordings play.' };
   if (!voices.length) loadVoices();
-  if (!chosen) return { ok: false, text: 'No voices found yet. Captions still show every word. Try Test voice once more in a moment.' };
-  const ind = indianVoices();
-  if (settings.voiceSrc !== 'device') return { ok: true, indian: false, text: ind.length ? `Using the game's recorded voices. This device also has Indian English voices: ${ind.slice(0, 4).map(v => v.name).join(', ')}.` : "Using the game's recorded voices." };
-  if (ind.length) return { ok: true, indian: true, text: `Using this device's Indian English voices: ${ind.slice(0, 4).map(v => v.name).join(', ')}.` };
-  if (settings.voiceSrc === 'device') return { ok: false, text: "This device has no Indian English voice yet, so the game's recordings play. On Windows, open the game in Microsoft Edge for Neerja and Prabhat. On Android, add Google's English (India) voice in Settings, Text-to-speech." };
-  const indian = /en[-_]IN/i.test(chosen.lang) || /india/i.test(chosen.name);
-  return {
-    ok: true, indian,
-    text: indian ? `Voice in use: ${chosen.name}.`
-      : `Voice in use: ${chosen.name}. No Indian English voice is on this device. For the Indian voices Neerja and Prabhat, open the game in Microsoft Edge.`,
-  };
+  const nat = naturalIndian();
+  const names = nat.map(v => v.name.replace(/^Microsoft /, '').replace(/ Online \(Natural\)/, '').replace(/ - .*$/, '')).slice(0, 4).join(', ');
+  if (settings.voiceSrc !== 'device') return { ok: true, indian: false, text: nat.length ? `Using the game's recordings. This browser also has natural Indian voices: ${names}.` : "Using the game's recordings." };
+  if (nat.length) return { ok: true, indian: true, text: `Using this browser's natural Indian English voices: ${names}.` };
+  return { ok: false, text: "No natural Indian English voice in this browser, so the game's recordings play. Open the game in Microsoft Edge for Neerja and Prabhat." };
 }
 
+// How a line with section numbers is read aloud by a device voice: "175(3) (CrPC 156(3))" -> "175 3, old C R P C 156 3,"
+export function lawSpoken(text) {
+  let t = shown(String(text));
+  for (let i = 0; i < 3; i++) t = t.replace(/(\d+[A-Z]{0,2})\((\d+[A-Za-z]?)\)/g, '$1 $2');
+  return t
+    .replace(/\((?:old )?CrPC ([^()]*)\)/g, ', old C R P C $1,')
+    .replace(/\((?:old )?IPC ([^()]*)\)/g, ', old I P C $1,')
+    .replace(/\((?:old )?(?:Evidence Act|IEA) ([^()]*)\)/g, ', old Evidence Act $1,')
+    .replace(/\bCrPC\b/g, 'C R P C').replace(/\bss\.\s?(?=\d)/g, 'sections ').replace(/\bs\.\s?(?=\d)/g, 'section ')
+    .replace(/\br\/w\b/gi, 'read with').replace(/\bu\/s\b/gi, 'under section');
+}
 // Turn written text into words the speech engine reads correctly
 const ROMAN = { i: 'one', ii: 'two', iii: 'three', iv: 'four', v: 'five', vi: 'six', vii: 'seven', viii: 'eight', ix: 'nine', x: 'ten' };
 export function speakable(text) {
@@ -105,13 +119,13 @@ export function speakable(text) {
 }
 // Split into short pieces: whole sentences, and long sentences again at commas,
 // because some browsers cut off a single long utterance part-way.
-function sentences(text) {
+function sentences(text, max = 180) {
   const out = [];
   for (const sen of text.split(/(?<=[.!?])\s+/)) {
-    if (sen.length <= 180) { if (sen.trim()) out.push(sen.trim()); continue; }
+    if (sen.length <= max) { if (sen.trim()) out.push(sen.trim()); continue; }
     let buf = '';
     for (const bit of sen.split(/(?<=[,;:])\s+/)) {
-      if (buf && (buf + ' ' + bit).length > 180) { out.push(buf); buf = bit; } else buf = buf ? buf + ' ' + bit : bit;
+      if (buf && (buf + ' ' + bit).length > max) { out.push(buf); buf = bit; } else buf = buf ? buf + ' ' + bit : bit;
     }
     if (buf.trim()) out.push(buf.trim());
   }
@@ -179,11 +193,11 @@ function playClip(clip, my) {
     s.playbackRate.value = rate;
     const g = ctx.createGain(); g.gain.value = 1.0; s.connect(g); g.connect(master);
     let done = false;
-    const end = (v) => { if (done) return; done = true; clearInterval(poll); clearTimeout(cut); try { s.stop(); } catch (e) { /* ignore */ } res(v); };
+    const end = (v) => { if (done) return; done = true; clipOn = false; clearInterval(poll); clearTimeout(cut); try { s.stop(); } catch (e) { /* ignore */ } res(v); };
     s.onended = () => end(my === token);
     const t0 = ctx.currentTime, maxT = (len || buf.duration) / rate + 1.5;
     const poll = setInterval(() => { if (my !== token) end(false); else if (ctx.currentTime - t0 > maxT) end(true); }, 80); // safety net in audio time
-    srcNode = s;
+    srcNode = s; clipOn = true;
     if (len > 0) { s.start(0, off, len); } else s.start();
     const cut = null;
   }));
@@ -214,14 +228,20 @@ export function say(text, { force = false, who = null, chain = false } = {}) {
   if (!synth || !voices.length) return silent();
   if (!chosen) pickVoice();
   const cast = CAST[who] || CAST.meera;
-  const parts = sentences(speakable(text));
+  const dev = usingDevice();
+  // Natural voices read a whole line in one breath, so they are not cut into pieces;
+  // other voices get short pieces, because some browsers stop a long utterance part-way.
+  const parts = dev ? [speakable(lawSpoken(text))] : sentences(speakable(text));
   return new Promise(res => {
-    let i = 0;
+    const st = { parts, i: 0, off: 0, word: 0, paused: false, my, res, run: null };
     const next = () => {
-      if (my !== token) return res(false);
-      if (i >= parts.length) return res(true);
-      const u = new SpeechSynthesisUtterance(parts[i++]);
-      const dd = usingDevice() ? deviceVoiceFor(who) : null, dv = dd && dd.v;
+      if (my !== token) { if (live.st === st) live.st = null; return res(false); }
+      if (st.paused) return;
+      if (st.i >= parts.length) { if (live.st === st) live.st = null; return res(true); }
+      const piece = parts[st.i].slice(st.off);
+      const base = st.off; st.word = base;
+      const u = new SpeechSynthesisUtterance(piece);
+      const dd = dev ? deviceVoiceFor(who) : null, dv = dd && dd.v;
       const vv = dv || chosen;
       if (vv) { u.voice = vv; u.lang = vv.lang; } else u.lang = 'en-IN';
       // with a real Indian voice, keep pitch near natural so it does not sound robotic
@@ -229,24 +249,27 @@ export function say(text, { force = false, who = null, chain = false } = {}) {
       live.add(u);
       let done = false, started = false;
       const words = u.text.split(' ').length;
-      const fin = () => { if (done) return; done = true; clearTimeout(guard); live.delete(u); next(); };
+      const fin = () => { if (done) return; done = true; clearTimeout(guard); live.delete(u); if (st.paused) return; st.i++; st.off = 0; next(); };
       u.onstart = () => { started = true; };
+      u.onboundary = e => { if (!e.name || e.name === 'word') st.word = base + e.charIndex; };
       u.onend = fin; u.onerror = fin;
       // safety net only: generous, so it never cuts a sentence short
       const guard = setTimeout(function chk() {
-        if (done) return;
+        if (done || st.paused) return;
         if (synth.speaking && started) { setTimeout(chk, 1500); return; }
         fin();
       }, (2 + words * 0.6 / settings.rate) * 1000 + 3000);
       synth.speak(u);
       if (synth.paused) synth.resume();
     };
+    st.run = next;
+    live.st = st;
     // Chrome may swallow the first words if we speak in the same instant we cancelled
     if (wasBusy) setTimeout(next, 120); else next();
   });
   }
 }
-export function stop() { token++; if (synth) synth.cancel(); if (srcNode) { try { srcNode.stop(); } catch (e) { /* ignore */ } srcNode = null; } }
+export function stop() { token++; const st = live.st; if (st && st.paused) { live.st = null; st.res(false); } if (synth) synth.cancel(); if (srcNode) { try { srcNode.stop(); } catch (e) { /* ignore */ } srcNode = null; } }
 export function speaking() { return !!(synth && synth.speaking); }
 // unlock speech on iOS/Safari: must be called from a tap
 export function unlockSpeech() {
@@ -304,9 +327,9 @@ function noise(t0, dur, { type = 'bandpass', freq = 2000, q = 1, gain = 0.2, att
 }
 
 export const sfx = {
-  correct() { if (!ctx) return; const t = ctx.currentTime; tone(880, t, 0.25, { gain: 0.2 }); tone(1318.5, t + 0.09, 0.4, { gain: 0.18 }); },
-  wrong() { if (!ctx) return; const t = ctx.currentTime; tone(150, t, 0.35, { type: 'sawtooth', gain: 0.12, filter: 600 }); tone(110, t + 0.12, 0.35, { type: 'sawtooth', gain: 0.1, filter: 500 }); },
-  click() { if (!ctx) return; tone(1200, ctx.currentTime, 0.05, { gain: 0.06, type: 'triangle' }); },
+  correct() { if (!ctx) return; const t = ctx.currentTime; tone(587.3, t, 0.9, { gain: 0.12 }); tone(880, t + 0.08, 1.1, { gain: 0.1 }); tone(1174.7, t + 0.08, 0.7, { gain: 0.03 }); },
+  wrong() { if (!ctx) return; const t = ctx.currentTime; tone(73.4, t, 0.6, { type: 'sawtooth', gain: 0.1, filter: 380 }); tone(77.8, t, 0.6, { type: 'sawtooth', gain: 0.08, filter: 380 }); noise(t, 0.12, { type: 'lowpass', freq: 500, gain: 0.12 }); },
+  click() { if (!ctx) return; const t = ctx.currentTime; tone(640, t, 0.045, { gain: 0.05, type: 'sine' }); noise(t, 0.02, { type: 'highpass', freq: 3000, gain: 0.03 }); },
   whoosh() { if (!ctx) return; noise(ctx.currentTime, 0.6, { freq: 400, sweepTo: 3000, gain: 0.12, attack: 0.2 }); },
   scoop() { if (!ctx) return; const t = ctx.currentTime; noise(t, 0.8, { freq: 3000, sweepTo: 500, gain: 0.1, attack: 0.1 }); tone(300, t, 0.6, { slideTo: 700, gain: 0.06 }); },
   fizz() { if (!ctx) return; const t = ctx.currentTime; noise(t, 0.9, { type: 'highpass', freq: 3000, gain: 0.25, attack: 0.02 }); tone(500, t, 0.4, { type: 'triangle', slideTo: 1200, gain: 0.08 }); },
@@ -316,7 +339,7 @@ export const sfx = {
   bubble() { if (!ctx) return; const t = ctx.currentTime; for (let i = 0; i < 8; i++) tone(400 + Math.random() * 500, t + i * 0.09, 0.08, { slideTo: 900 + Math.random() * 600, gain: 0.07 }); },
   clunk() { if (!ctx) return; const t = ctx.currentTime; tone(90, t, 0.3, { type: 'triangle', gain: 0.3 }); noise(t, 0.15, { freq: 800, gain: 0.1 }); },
   star(i = 0) { if (!ctx) return; const t = ctx.currentTime; tone(660 * Math.pow(1.26, i), t, 0.5, { gain: 0.16 }); tone(1320 * Math.pow(1.26, i), t + 0.05, 0.6, { gain: 0.06 }); },
-  fanfare() { if (!ctx) return; const t = ctx.currentTime; [523, 659, 784, 1046].forEach((f, i) => tone(f, t + i * 0.12, 0.5, { gain: 0.14, type: 'triangle' })); },
+  fanfare() { sting('verdict'); },
   tick() { if (!ctx) return; tone(1600, ctx.currentTime, 0.03, { gain: 0.05, type: 'square', filter: 3000 }); },
   heartbeat() { if (!ctx) return; const t = ctx.currentTime; tone(62, t, 0.16, { type: 'sine', gain: 0.5, attack: 0.005 }); tone(55, t + 0.2, 0.2, { type: 'sine', gain: 0.38, attack: 0.005 }); },
   thunder() { if (!ctx) return; noise(ctx.currentTime, 1.6, { type: 'lowpass', freq: 300, gain: 0.5, attack: 0.02, sweepTo: 80 }); },
@@ -353,55 +376,151 @@ export const droneHum = {
   },
 };
 
-// ================= Music (generated) =================
+// ================= Score (composed in code) =================
+// An original thriller score with an Indian colour, written note by note: nothing here is random.
+// Instruments are built from oscillators and noise: strings, pads, tanpura, a bansuri-like flute,
+// tabla, timpani, taiko and low brass. A small hall reverb sits on everything, and the music
+// drops under any spoken line so the words stay clear. (c) 2026 Aristotle. Free of any licence.
 const N = n => 440 * Math.pow(2, (n - 69) / 12);
-const TRACKS = {
-  calm: { bpm: 72, chords: [[48, 55, 59, 64], [45, 52, 55, 60], [41, 48, 52, 57], [43, 50, 55, 59]], arp: 0.5, bass: false, hat: false },
-  city: { bpm: 92, chords: [[50, 57, 62, 65], [46, 53, 58, 62], [48, 55, 60, 64], [45, 52, 57, 60]], arp: 0.8, bass: true, hat: true, kick: true, lead: [74, 0, 72, 74, 77, 0, 76, 74, 72, 0, 69, 72, 74, 0, 0, 0] },
-  court: { bpm: 84, chords: [[45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59], [40, 47, 52, 56]], arp: 0.7, bass: true, hat: false },
-  tense: { bpm: 104, chords: [[45, 52, 57, 60], [46, 53, 58, 61], [45, 52, 57, 60], [44, 51, 56, 59]], arp: 1, bass: true, hat: true, kick: true },
-  chase: { bpm: 138, chords: [[45, 52, 57, 60], [41, 48, 53, 57], [48, 55, 60, 64], [43, 50, 55, 62]], arp: 1, bass: true, hat: true, kick: true, lead: [81, 79, 76, 79, 81, 84, 81, 0, 79, 76, 74, 76, 79, 0, 76, 0] },
+let verbSend = null, duckG = null;
+function scoreBus() {
+  if (duckG) return;
+  duckG = ctx.createGain(); duckG.connect(musicBus);
+  const verb = ctx.createConvolver();
+  const len = Math.floor(ctx.sampleRate * 2.6), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+  verb.buffer = ir; verbSend = ctx.createGain(); verbSend.gain.value = 0.3; verbSend.connect(verb); verb.connect(duckG);
+}
+function env(g, t, a, hold, rel, peak) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.setValueAtTime(peak, t + a + hold); g.gain.exponentialRampToValueAtTime(0.0001, t + a + hold + rel); return t + a + hold + rel; }
+function osc(type, f, t, end, dest, detune = 0) { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.detune.value = detune; o.connect(dest); o.start(t); o.stop(end + 0.05); return o; }
+function lp(freq, dest, q = 0.7) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq; f.Q.value = q; f.connect(dest); return f; }
+function gainTo(dest, v = 1) { const g = ctx.createGain(); g.gain.value = v; g.connect(dest); return g; }
+function hiss(out, t, dur, { type = 'bandpass', freq = 2000, q = 1, vol = 0.05, a = 0.003, to = null } = {}) {
+  const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+  const f = ctx.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = q; if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur);
+  const g = ctx.createGain(); s.connect(f); f.connect(g); g.connect(out);
+  env(g, t, a, 0, Math.max(0.01, dur - a), vol); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+}
+const I = {
+  pad(out, t, notes, dur, { vol = 0.018, cut = 900 } = {}) {
+    const g = gainTo(out, 0), f = lp(cut * 0.6, g); const end = env(g, t, Math.min(1.2, dur * 0.35), dur * 0.4, Math.max(0.6, dur * 0.5), vol);
+    f.frequency.linearRampToValueAtTime(cut, t + dur * 0.5);
+    for (const n of notes) { osc('sawtooth', N(n), t, end, f, -8); osc('sawtooth', N(n), t, end, f, 8); }
+  },
+  string(out, t, n, dur, { vol = 0.045, cut = 1500, a = 0.012 } = {}) {
+    const g = gainTo(out, 0), f = lp(cut, g, 1.1); const end = env(g, t, a, dur * 0.35, dur * 0.65, vol);
+    osc('sawtooth', N(n), t, end, f, -6); osc('sawtooth', N(n), t, end, f, 6);
+  },
+  tanpura(out, t, n, { vol = 0.035 } = {}) {
+    const g = gainTo(out, 0), f = lp(3400, g, 2.5); f.frequency.setValueAtTime(3400, t); f.frequency.exponentialRampToValueAtTime(650, t + 2.6);
+    const end = env(g, t, 0.015, 0.25, 3, vol); osc('sawtooth', N(n), t, end, f); osc('sawtooth', N(n), t, end, f, 5);
+  },
+  flute(out, t, n, dur, { vol = 0.05 } = {}) {
+    const g = gainTo(out, 0); const end = env(g, t, 0.07, dur * 0.65, dur * 0.35 + 0.25, vol);
+    const o = osc('sine', N(n), t, end, g), o2 = osc('triangle', N(n) * 2, t, end, gainTo(g, 0.1));
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 5.3; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(N(n) * 0.007, t + Math.min(0.5, dur + 0.1));
+    lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(end + 0.05);
+    hiss(out, t, 0.12, { freq: N(n) * 2, q: 1.5, vol: vol * 0.25, a: 0.02 });
+  },
+  tabla(out, t, bol, vol = 1) {
+    if (bol === 'dha' || bol === 'ge') { const b = gainTo(out, 0); const e = env(b, t, 0.004, 0.02, 0.42, 0.15 * vol); const o = osc('sine', 80, t, e, b); o.frequency.exponentialRampToValueAtTime(bol === 'ge' ? 116 : 94, t + 0.22); }
+    if (bol !== 'ge') {
+      const d = gainTo(out, 0); const e = env(d, t, 0.002, 0.004, bol === 'tin' ? 0.1 : bol === 'ta' ? 0.16 : 0.34, (bol === 'ta' ? 0.06 : 0.08) * vol);
+      [1, 2, 2.98, 4.1].forEach((m, i) => osc('sine', 392 * m, t, e, gainTo(d, [1, 0.5, 0.3, 0.14][i])));
+      hiss(out, t, 0.02, { type: 'highpass', freq: 3500, vol: 0.03 * vol });
+    }
+  },
+  timpani(out, t, n, vol = 0.22) { const g = gainTo(out, 0); const e = env(g, t, 0.004, 0.04, 1.3, vol); const o = osc('sine', N(n), t, e, g); o.frequency.exponentialRampToValueAtTime(N(n) * 0.97, t + 0.5); osc('sine', N(n) * 1.5, t, t + 0.5, gainTo(g, 0.25)); hiss(out, t, 0.1, { type: 'lowpass', freq: 400, vol: vol * 0.4 }); },
+  taiko(out, t, vol = 0.3) { const g = gainTo(out, 0); const e = env(g, t, 0.003, 0.01, 0.36, vol); const o = osc('sine', 72, t, e, g); o.frequency.exponentialRampToValueAtTime(38, t + 0.3); hiss(out, t, 0.08, { type: 'lowpass', freq: 900, vol: vol * 0.35 }); },
+  brass(out, t, notes, dur, vol = 0.03) {
+    const g = gainTo(out, 0), f = lp(400, g, 1.5); f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(2600, t + 0.07); f.frequency.exponentialRampToValueAtTime(900, t + 0.5);
+    const end = env(g, t, 0.035, dur * 0.4, dur * 0.6 + 0.2, vol); for (const n of notes) { osc('sawtooth', N(n), t, end, f, -4); osc('sawtooth', N(n), t, end, f, 5); }
+  },
+  bell(out, t, n, vol = 0.05) { [[1, 1, 2.4], [2.76, 0.45, 1.2], [5.4, 0.2, 0.6]].forEach(([m, v, d]) => { const g = gainTo(out, 0); const e = env(g, t, 0.002, 0, d, vol * v); osc('sine', N(n) * m, t, e, g); }); },
 };
-let track = null, nextTime = 0, step = 0, timer = null, intensity = 1;
+// harmony: D minor with the raised seventh (the colour of raga Kirwani). MIDI 50 is D3.
+const DM = [50, 53, 57, 62], BB = [46, 53, 58, 62], GM = [43, 50, 55, 58], AM = [45, 52, 57, 61], CM = [48, 55, 60, 64], EB = [51, 55, 58, 63], CSD = [49, 52, 55, 61];
+// the main theme: rises to the dominant, falls through the raised seventh back home
+const THEME = [[74, 2], [69, 1], [70, 1], [69, 2], [67, 1], [65, 1], [64, 2], [61, 1], [62, 5]];
+function melody(out, t, s, notes, { inst = 'flute', vol = 0.05, unit = 2, oct = 0 } = {}) {
+  let at = t; for (const [n, len] of notes) { const d = len * unit * s; if (inst === 'flute') I.flute(out, at, n + oct, d * 0.95, { vol }); else I.string(out, at, n + oct, d, { vol, a: 0.06, cut: 2400 }); at += d; }
+}
+const SCORE = {
+  calm: { bpm: 64, bar(out, t, s, b) {
+    const ch = [DM, BB, GM, AM][Math.floor(b / 2) % 4];
+    [45, 50, 50, 38].forEach((n, i) => I.tanpura(out, t + i * 4 * s, n));
+    if (b % 2 === 0) I.pad(out, t, ch, 32 * s, { vol: 0.012, cut: 800 });
+    if (b % 8 === 2) melody(out, t, s, THEME, { vol: 0.04, unit: 2 });
+  } },
+  city: { bpm: 92, bar(out, t, s, b) {
+    const ch = [DM, BB, GM, AM][b % 4], r = ch[0] - 12 + (ch[0] < 48 ? 12 : 0);
+    [0, 0, 7, 0, 3, 0, 7, 5].forEach((iv, i) => I.string(out, t + i * 2 * s, r + iv, 1.6 * s, { vol: i % 4 === 0 ? 0.05 : 0.032, cut: 1100 }));
+    ['dha', 'ge', 'na', 'tin', 'na', 'ta', 'dha', 'na'].forEach((bol, i) => I.tabla(out, t + i * 2 * s, bol, i % 4 === 0 ? 1 : 0.7));
+    I.pad(out, t, ch, 16 * s, { vol: 0.011, cut: 1000 });
+    if (b % 16 === 8) melody(out, t, s, THEME, { vol: 0.04, unit: 2 });
+  } },
+  court: { bpm: 70, bar(out, t, s, b) {
+    const ch = [DM, [48, 53, 57, 62], BB, AM][b % 4];
+    I.string(out, t, ch[0] - 12, 16 * s, { vol: 0.035, cut: 700, a: 0.6 }); I.string(out, t, ch[0] - 5, 16 * s, { vol: 0.022, cut: 700, a: 0.8 });
+    I.pad(out, t, ch, 16 * s, { vol: 0.012, cut: 700 });
+    I.timpani(out, t, 38, 0.16); I.timpani(out, t + 1.4 * s, 38, 0.1);
+    if (b % 4 === 0) I.bell(out, t + 8 * s, 86, 0.025);
+    if (b % 8 === 4) melody(out, t, s, THEME.slice(0, 5), { inst: 'string', vol: 0.03, unit: 2, oct: -12 });
+  } },
+  tense: { bpm: 104, bar(out, t, s, b) {
+    const ch = [DM, EB, DM, CSD][b % 4];
+    for (let i = 0; i < 16; i++) I.string(out, t + i * s, ch[0] + (i % 2 ? 12 : 0), 0.85 * s, { vol: i % 4 === 0 ? 0.04 : 0.024, cut: 1300 });
+    I.pad(out, t, ch, 16 * s, { vol: 0.012, cut: 900 });
+    I.timpani(out, t, 38, 0.18); I.timpani(out, t + 1.5 * s, 38, 0.12);
+    if (b % 4 === 3) hiss(out, t + 8 * s, 8 * s, { freq: 500, to: 4000, q: 0.8, vol: 0.025, a: 7 * s });
+  } },
+  chase: { bpm: 138, bar(out, t, s, b) {
+    const ch = [DM, BB, CM, AM][b % 4], r = ch[0] < 48 ? ch[0] : ch[0] - 12;
+    for (let i = 0; i < 16; i++) I.string(out, t + i * s, r + [0, 12, 7, 12][i % 4], 0.8 * s, { vol: i % 4 === 0 ? 0.042 : 0.026, cut: 1600 });
+    [0, 6, 8, 11].forEach(i => I.taiko(out, t + i * s, i === 0 ? 0.34 : 0.24));
+    [2, 4, 10, 14].forEach(i => I.tabla(out, t + i * s, 'na', 0.8)); [7, 15].forEach(i => I.tabla(out, t + i * s, 'tin', 0.7));
+    if (b % 2 === 0) { I.brass(out, t, ch.slice(0, 3), 2 * s, 0.028); I.brass(out, t + 3 * s, ch.slice(0, 3), 2 * s, 0.022); }
+    if (b % 8 === 4) melody(out, t, s, THEME, { inst: 'string', vol: 0.03, unit: 1, oct: 12 });
+  } },
+  victory: { bpm: 84, bar(out, t, s, b) {
+    const ch = [[50, 54, 57, 62], [55, 59, 62, 67], [57, 61, 64, 69], [50, 54, 57, 62]][b % 4];
+    I.pad(out, t, ch, 16 * s, { vol: 0.016, cut: 1400 });
+    [45, 50, 50, 38].forEach((n, i) => I.tanpura(out, t + i * 4 * s, n, { vol: 0.025 }));
+    if (b % 4 === 0) melody(out, t, s, [[62, 2], [66, 2], [69, 4], [74, 8]], { vol: 0.045, unit: 1 });
+  } },
+};
+let track = null, timer = null, intensity = 1, nextBar = 0, barNo = 0, out = null, clipOn = false;
 // speed the music up (1 = normal, up to about 1.6) when time is running out
 export function setMusicIntensity(x) { intensity = Math.max(0.8, Math.min(1.8, x || 1)); }
 export function setMusic(name) {
   if (!ctx) { track = name; return; }
   if (track === name && timer) return;
-  track = name; step = 0; nextTime = ctx.currentTime + 0.1; intensity = 1;
-  if (timer) clearInterval(timer);
-  timer = null;
-  if (!name) return;
-  timer = setInterval(schedule, 100);
+  scoreBus();
+  track = name; intensity = 1;
+  if (out) { const o = out; o.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.3); setTimeout(() => { try { o.disconnect(); } catch (e) { /* ignore */ } }, 3000); out = null; }
+  if (timer) { clearInterval(timer); timer = null; }
+  if (!name || !SCORE[name]) return;
+  out = ctx.createGain(); out.gain.setValueAtTime(0.0001, ctx.currentTime); out.gain.exponentialRampToValueAtTime(1, ctx.currentTime + 0.8);
+  out.connect(duckG); out.connect(verbSend);
+  barNo = 0; nextBar = ctx.currentTime + 0.12;
+  timer = setInterval(schedule, 100); schedule();
 }
 export function resumeMusic() { if (track && ctx && !timer) { const n = track; track = null; setMusic(n); } }
 function schedule() {
-  if (!ctx || !track) return;
-  const T = TRACKS[track];
-  const eighth = 60 / (T.bpm * intensity) / 2;
-  while (nextTime < ctx.currentTime + 0.3) {
-    const bar = Math.floor(step / 8) % T.chords.length;
-    const ch = T.chords[bar];
-    const s8 = step % 8;
-    if (s8 === 0) {
-      ch.forEach(n => tone(N(n), nextTime, eighth * 8.2, { type: 'triangle', gain: 0.035, attack: eighth * 2.5, bus: musicBus, filter: 1200 }));
-      if (T.bass) tone(N(ch[0] - 12), nextTime, eighth * 1.6, { type: 'square', gain: 0.05, bus: musicBus, filter: 400 });
-    }
-    if (T.bass && s8 % 2 === 0 && s8) tone(N(ch[0] - 12), nextTime, eighth * 0.9, { type: 'square', gain: 0.04, bus: musicBus, filter: 380 });
-    if (Math.random() < T.arp * (track === 'calm' ? 0.55 : 0.85)) {
-      const n = ch[(step * 3 + bar) % ch.length] + 12 + (Math.random() < 0.3 ? 12 : 0);
-      tone(N(n), nextTime, track === 'calm' ? 1.4 : 0.35, { type: 'sine', gain: track === 'calm' ? 0.03 : 0.035, bus: musicBus });
-    }
-    if (T.kick && s8 % 4 === 0) tone(110, nextTime, 0.18, { type: 'sine', gain: 0.12, bus: musicBus, slideTo: 40, attack: 0.004 });
-    if (T.lead && s8 % 2 === 0) { const ln = T.lead[(step / 2) % T.lead.length]; if (ln) tone(N(ln), nextTime, eighth * 1.8, { type: 'triangle', gain: 0.028, bus: musicBus, attack: 0.02, filter: 2400 }); }
-    if (T.hat) {
-      const s = ctx.createBufferSource(); s.buffer = noiseBuf;
-      const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000;
-      const g = ctx.createGain(); g.gain.setValueAtTime(s8 % 2 ? 0.015 : 0.03, nextTime); g.gain.exponentialRampToValueAtTime(0.0001, nextTime + 0.05);
-      s.connect(f); f.connect(g); g.connect(musicBus); s.start(nextTime, Math.random()); s.stop(nextTime + 0.06);
-    }
-    nextTime += eighth; step++;
-  }
+  if (!ctx || !track || !out) return;
+  const talking = clipOn || !!(synth && synth.speaking);
+  duckG.gain.setTargetAtTime(talking ? 0.35 : 1, ctx.currentTime, talking ? 0.12 : 0.6);
+  const T = SCORE[track];
+  while (nextBar < ctx.currentTime + 0.5) { const s = 60 / (T.bpm * intensity) / 4; T.bar(out, nextBar, s, barNo); nextBar += 16 * s; barNo++; }
+}
+// short dramatic cues: a reveal, a cliffhanger, a verdict
+export function sting(kind = 'reveal') {
+  if (!ctx) return; scoreBus();
+  const o = gainTo(duckG, 1); o.connect(verbSend); const t = ctx.currentTime + 0.02;
+  if (kind === 'reveal') { hiss(o, t, 0.7, { freq: 300, to: 5000, q: 0.7, vol: 0.05, a: 0.65 }); I.timpani(o, t + 0.7, 38, 0.3); I.brass(o, t + 0.7, [38, 45, 50, 53], 1.4, 0.05); }
+  else if (kind === 'cliff') { I.string(o, t, 49, 2.4, { vol: 0.05, cut: 900, a: 0.4 }); I.string(o, t, 50, 2.4, { vol: 0.05, cut: 900, a: 0.4 }); for (let i = 0; i < 10; i++) I.timpani(o, t + i * 0.08, 38, 0.06 + i * 0.012); I.taiko(o, t + 0.9, 0.4); }
+  else if (kind === 'verdict') { I.bell(o, t, 74, 0.06); I.brass(o, t + 0.05, [50, 54, 57, 62], 2, 0.04); I.timpani(o, t, 38, 0.25); }
+  setTimeout(() => { try { o.disconnect(); } catch (e) { /* ignore */ } }, 6000);
 }
 
 // ---- extra sounds for Sanhita Pursuit ----
@@ -420,12 +539,17 @@ export function sayAny(text, who) { return say(text, { who, force: false }); }
 // Pause holds the line where it is: recorded lines freeze mid-word and carry on from there on resume.
 let held = false;
 export function pauseAudio() {
-  if (timer) { clearInterval(timer); timer = null; }
+  if (timer) { clearInterval(timer); timer = null; if (out) out.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.05); }
   if (ctx && srcNode && ctx.state === 'running') { held = true; ctx.suspend().catch(() => {}); }
-  if (synth && (synth.speaking || synth.pending)) { token++; synth.cancel(); } // browser voices cannot hold their place reliably
+  // a device voice holds its place: we note the word being spoken and start again from it on resume
+  const st = live.st;
+  if (st && !st.paused && synth && (synth.speaking || synth.pending)) { st.paused = true; st.off = st.word || st.off; synth.cancel(); }
+  else if (synth && (synth.speaking || synth.pending)) { token++; synth.cancel(); }
 }
 export function resumeAudio() {
   if (ctx && (held || ctx.state === 'suspended')) ctx.resume().catch(() => {});
   held = false;
+  const st = live.st;
+  if (st && st.paused) { st.paused = false; if (st.my === token) setTimeout(st.run, 60); else st.res(false); }
   resumeMusic();
 }

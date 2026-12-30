@@ -1,13 +1,14 @@
 // Case files, drafting rounds and the exams. All of them read their content from data files, so new classes
 // add case files, drafts and questions without touching this code.
 // (c) 2026 Aristotle. All rights reserved.
-import { CASEFILES } from './data/casefiles.js?v=7d450d68';
-import { DRAFTS } from './data/drafts.js?v=7d450d68';
-import { EPISODES } from './data/episodes.js?v=7d450d68';
-import { choose, reveal } from './games/choice.js?v=7d450d68';
-import { bank, askAbout, result, studyBar, noteBook } from './study.js?v=7d450d68';
-import { esc, shuffle, modal, closeModal, showPanel, hidePanel } from './ui.js?v=7d450d68';
-import { sfx } from './audio.js?v=7d450d68';
+import { CASEFILES } from './data/casefiles.js?v=dc9fbb31';
+import { DRAFTS } from './data/drafts.js?v=dc9fbb31';
+import { EPISODES } from './data/episodes.js?v=dc9fbb31';
+import { choose, reveal } from './games/choice.js?v=dc9fbb31';
+import { bank, askAbout, result, studyBar, noteBook } from './study.js?v=dc9fbb31';
+import { esc, shuffle, modal, closeModal, showPanel, hidePanel } from './ui.js?v=dc9fbb31';
+import { sfx } from './audio.js?v=dc9fbb31';
+import { OFFPAIRS, OFFFACTS, procedureOf } from './data/offences.js?v=dc9fbb31';
 
 const epNum = (id) => +String(id).replace(/\D/g, '');
 const built = () => EPISODES.filter(e => e.load).map(e => e.id);
@@ -69,7 +70,8 @@ export async function runExam({ final = false, me, save }) {
   const nQ = final ? 30 : 15, minutes = final ? 30 : 15;
   // a mix: section questions from every level so far, and case file steps
   const steps = caseFilesOpen().flatMap(cf => cf.steps.map(s => ({ cf, s })));
-  const pool = shuffle([...items.map(it => ({ it })), ...steps]).slice(0, nQ);
+  const offQ = shuffle(OFFPAIRS.filter(o => o.pNew)).slice(0, final ? 6 : 3).map(o => ({ oq: shuffle(offQuestions(o))[0] }));
+  const pool = shuffle([...shuffle([...items.map(it => ({ it })), ...steps]).slice(0, nQ - offQ.length), ...offQ]);
   const bar = studyBar(final ? 'Final exam' : 'Practice paper', pool.length);
   const end = Date.now() + minutes * 60 * 1000;
   const tick = setInterval(() => { const left = Math.max(0, end - Date.now()); bar.note(`${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')} left`); }, 500);
@@ -79,17 +81,65 @@ export async function runExam({ final = false, me, save }) {
     bar.step(i); asked++;
     const q = pool[i]; const secs = Math.max(10, Math.min(90, Math.floor(left)));
     let ok;
-    if (q.it) ok = await askAbout(q.it, { kicker: `${final ? 'Final exam' : 'Practice paper'} · ${i + 1} of ${pool.length}`, seconds: secs });
+    if (q.oq) { const r = await choose({ kicker: `${final ? 'Final exam' : 'Practice paper'} · ${i + 1} of ${pool.length} · the offences`, title: q.oq.title, html: q.oq.html || '', options: q.oq.options, shuffle: true, seconds: secs }); ok = r.i === 0; await reveal(r, 0, esc(q.oq.why)); }
+    else if (q.it) ok = await askAbout(q.it, { kicker: `${final ? 'Final exam' : 'Practice paper'} · ${i + 1} of ${pool.length}`, seconds: secs });
     else {
       const r = await choose({ kicker: `${final ? 'Final exam' : 'Practice paper'} · ${i + 1} of ${pool.length} · from case file: ${q.cf.title}`, title: q.s.q, html: `<p class="situ">${esc(q.cf.facts)}</p>`, options: q.s.options, shuffle: true, seconds: secs });
       ok = r.i === 0; await reveal(r, 0, esc(q.s.why));
     }
     if (ok) right++;
-    for (const k of q.it ? [q.it.key] : (q.s.keys || [])) result(k, ok);
+    for (const k of q.oq ? [] : q.it ? [q.it.key] : (q.s.keys || [])) result(k, ok);
   }
   clearInterval(tick); bar.close();
   const p = me(); p.exam ||= {}; const k = final ? 'final' : 'practice';
   const prev = p.exam[k]; const pct = Math.round(100 * right / Math.max(1, pool.length));
   if (!prev || pct > prev.best) p.exam[k] = { best: pct, right, of: pool.length, at: Date.now() }; save();
   return { right, total: pool.length, asked, pct };
+}
+
+// ---------- offence drill: name the offence from the facts, then the procedure it sets off ----------
+const pick = (a, n) => shuffle(a).slice(0, n);
+function offQuestions(o) {
+  const pr = procedureOf(o);
+  const same = OFFPAIRS.filter(x => x.group === o.group && x.key !== o.key && x.pNew);
+  const label = (x) => `${x.bns.no} (old IPC ${x.key}): ${x.title}`;
+  const qs = [];
+  const f = OFFFACTS.find(x => x.key === o.key);
+  if (f && same.length >= 2) qs.push({ title: 'Which offence do these facts make out?', html: `<p class="situ">${esc(f.facts)}</p>`, options: [label(o), ...pick(same, 2).map(label)], why: `${o.bns.no}, old IPC ${o.key}. ${o.note}` });
+  qs.push({ title: `${o.bns.no} (old IPC ${o.key}), ${o.title.toLowerCase()}: can the police investigate it without a Magistrate's order?`,
+    options: o.cog ? ['Yes. It is cognizable', 'No. It is non-cognizable, so s.174(2) BNSS needs the Magistrate\'s order'] : ['No. It is non-cognizable, so s.174(2) BNSS needs the Magistrate\'s order, unless a cognizable offence is in the same case', 'Yes. It is cognizable'],
+    why: `First Schedule: ${o.cNew}. ${pr.fir}` });
+  qs.push({ title: `${o.bns.no} (old IPC ${o.key}): the accused is remanded. After how many days without a charge sheet does default bail arise?`,
+    options: pr.days === 90 ? ['90 days', '60 days', '180 days'] : ['60 days', '90 days', '30 days'],
+    why: `It carries: ${o.pNew}. ${pr.bail}` });
+  if (o.cog) qs.push({ title: `${o.bns.no} (old IPC ${o.key}): on what footing can the accused be arrested without a warrant?`,
+    options: o.yrs > 7 ? ['On credible information under s.35(1)(c) BNSS: it carries more than seven years', 'Only if necessary under s.35(1)(b), with reasons; otherwise a notice under s.35(3)'] : ['Only if necessary under s.35(1)(b) BNSS, with reasons recorded; otherwise a notice under s.35(3)', 'On credible information under s.35(1)(c): it carries more than seven years'],
+    why: pr.arrest });
+  if (o.cog) qs.push({ title: `${o.bns.no} (old IPC ${o.key}): is a 14-day preliminary enquiry under s.173(3) BNSS open before registering the FIR?`,
+    options: /^Yes/.test(pr.pe) ? ['Yes, with a DSP\'s permission: it carries three years or more but less than seven', 'No. s.173(3) does not reach this offence'] : ['No. s.173(3) covers only offences carrying three years or more but less than seven', 'Yes, with a DSP\'s permission'],
+    why: pr.pe });
+  if (o.oldYrs) qs.push({ title: `What did the BNS do to the maximum punishment of old IPC ${o.key}?`,
+    options: [`Raised it from ${o.oldYrs} year${o.oldYrs > 1 ? 's' : ''} to ${o.yrs} years`, 'Left it unchanged', 'Made it punishable with fine only'],
+    why: `${o.ipc.no}: ${o.pOld}. ${o.bns.no}: ${o.pNew}.` });
+  return qs.map(q => ({ ...q, key: o.key }));
+}
+export async function runOffenceDrill({ me, save, n = 10 }) {
+  const p = me(); p.off ||= {};
+  const offs = OFFPAIRS.filter(o => o.pNew);
+  // offences you got wrong last time come first
+  const weak = offs.filter(o => p.off[o.key] && p.off[o.key].wrong > p.off[o.key].right);
+  const order = [...shuffle(weak), ...shuffle(offs.filter(o => !weak.includes(o)))];
+  const pool = order.slice(0, n).map(o => pick(offQuestions(o), 1)[0]);
+  const bar = studyBar('Offence drill', pool.length);
+  let right = 0;
+  for (let i = 0; i < pool.length; i++) {
+    const q = pool[i]; bar.step(i);
+    const r = await choose({ kicker: `Offence drill · ${i + 1} of ${pool.length}`, title: q.title, html: q.html || '', options: q.options, shuffle: true });
+    const ok = r.i === 0; if (ok) { right++; sfx.correct(); } else sfx.wrong();
+    const rec = (p.off[q.key] ||= { right: 0, wrong: 0 }); ok ? rec.right++ : rec.wrong++;
+    await reveal(r, 0, esc(q.why));
+  }
+  bar.close();
+  p.offBest = Math.max(p.offBest || 0, Math.round(100 * right / Math.max(1, pool.length))); save();
+  return { right, total: pool.length };
 }

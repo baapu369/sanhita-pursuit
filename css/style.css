@@ -344,3 +344,39 @@ details.facts{margin:4px 0 8px;font-size:14px;color:var(--mute)}
 .draftdoc .dfix{color:#1d6b3a;font-weight:700;margin-left:4px}
 .sc.mast{background:#e9c46a;color:#221600;border-color:#e9c46a}
 .sc.tested{background:rgba(127,211,255,.35);border-color:#7fd3ff}
+/* offences: IPC beside BNS */
+.pcol .tx{white-space:pre-line}
+.offjump{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.offjump a{color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:4px 10px;text-decoration:none;font-size:14px}
+.offfacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px;font-size:15px}
+.offfacts div{display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.04);border-radius:10px;padding:8px}
+.offfacts b{color:var(--gold);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.offfacts .old{opacity:.75}
+.offproc{margin:6px 0;font-size:15px}.offproc summary{cursor:pointer;color:var(--gold)}.offproc ul{margin:6px 0 0 18px;padding:0}.offproc li{margin:3px 0}
+@media (max-width:700px){.offfacts{grid-template-columns:1fr}}
+/* cold open and cliffhanger cards */
+.cine{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at center,rgba(20,16,10,.92),rgba(0,0,0,.98));display:flex;flex-direction:column;justify-content:space-between;animation:cineIn .6s ease both}
+.cine.out{animation:cineOut .45s ease both}
+.cine .bar{height:11vh;background:#000;display:flex;align-items:center;justify-content:flex-end;padding:0 24px}
+.cine .cin{max-width:860px;margin:0 auto;padding:0 24px;text-align:left}
+.cine .ck{font:600 14px/1.4 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);opacity:0;animation:cineUp .7s .2s ease both}
+.cine h1{font:700 clamp(28px,4.6vw,54px)/1.12 Georgia,"Times New Roman",serif;color:#f4efe4;margin:.35em 0 .6em;opacity:0;animation:cineUp .9s .5s ease both}
+.cine.cliff h1{color:#ffd7a8}
+.cine .cl p{font:400 clamp(17px,2vw,21px)/1.5 Georgia,serif;color:#e9e3d6;margin:.5em 0;animation:cineUp .5s ease both}
+.cine .cl b{font:600 .8em system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin-right:.6em}
+@keyframes cineIn{from{opacity:0}to{opacity:1}}@keyframes cineOut{to{opacity:0}}
+@keyframes cineUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* ---- grown-up look: a sober type scale, tighter corners, a film grade on the 3D, letterbox in cutscenes ---- */
+html,body{font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;letter-spacing:.005em}
+h1,h2,h3,.logo,.brand,.bookep{font-family:Georgia,"Times New Roman",serif;letter-spacing:.01em}
+.kicker,.lab,.ck{font-family:"Inter","Segoe UI",system-ui,sans-serif}
+.glass{border-radius:8px}
+.btn{border-radius:6px;font-weight:600;letter-spacing:.01em}
+#view{filter:saturate(.78) contrast(1.08) sepia(.08) brightness(.97)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:6;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+body:has(#film:not(.hidden)) #view{filter:saturate(.7) contrast(1.12) sepia(.1) brightness(.95)}
+#film:not(.hidden)::before,#film:not(.hidden)::after{content:"";position:fixed;left:0;right:0;height:7vh;background:#000;z-index:-1;pointer-events:none}
+#film:not(.hidden)::before{top:0}#film:not(.hidden)::after{bottom:0}
+.rank{display:inline-block;font:600 12px/1 "Inter",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#1a1408;background:var(--gold);padding:5px 8px;border-radius:3px;margin-right:6px;vertical-align:2px}
+.promo{text-align:center;padding:10px 6px}.promo h2{font-size:30px;margin:.3em 0;color:var(--gold)}

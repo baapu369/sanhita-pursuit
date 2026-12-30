@@ -1,9 +1,9 @@
 // Walking in a 3D scene: arrow keys / W A S D, or tap the ground to walk there. The camera follows.
 // Glowing rings mark places to go; walking into a ring triggers it.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, flyCam, addLabel, glow } from './engine.js?v=7d450d68';
-import E from './engine.js?v=7d450d68';
-import { makePerson, stepToward } from './world/people.js?v=7d450d68';
+import { THREE, flyCam, addLabel, glow } from './engine.js?v=dc9fbb31';
+import E from './engine.js?v=dc9fbb31';
+import { makePerson, stepToward } from './world/people.js?v=dc9fbb31';
 
 export function makeWalker(H, bounds, opts = {}) {
   const player = makePerson('inspector', { moustache: 1 });

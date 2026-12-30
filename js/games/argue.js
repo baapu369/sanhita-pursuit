@@ -2,13 +2,13 @@
 // a section. Some readings quote the old CrPC, some twist the meaning, and some are right. The player, the police
 // officer in the case, first says whether the submission is right, then picks the exact law that settles it.
 // © 2026 Aristotle. All rights reserved.
-import { flyCam, wait, gameNow } from '../engine.js?v=7d450d68';
-import { sfx, fx, say, stop } from '../audio.js?v=7d450d68';
-import { choose, reveal } from './choice.js?v=7d450d68';
-import { esc } from '../ui.js?v=7d450d68';
+import { flyCam, wait, gameNow } from '../engine.js?v=dc9fbb31';
+import { sfx, fx, say, stop } from '../audio.js?v=dc9fbb31';
+import { choose, reveal } from './choice.js?v=dc9fbb31';
+import { esc } from '../ui.js?v=dc9fbb31';
 
-import { RULINGS, OBJ } from '../data/rulings.js?v=7d450d68';
-import { showPanel, hidePanel } from '../ui.js?v=7d450d68';
+import { RULINGS, OBJ } from '../data/rulings.js?v=dc9fbb31';
+import { showPanel, hidePanel } from '../ui.js?v=dc9fbb31';
 export { RULINGS, OBJ };
 const WHO = { def: { name: 'The defence', key: 'def', cam: 'def' }, pp: { name: 'The Public Prosecutor', key: 'pp', cam: 'pp' } };
 

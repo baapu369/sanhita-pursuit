@@ -1,20 +1,23 @@
 // Sanhita Pursuit — title, inspectors, case board, settings, film library, results.
 // © 2026 Aristotle. All rights reserved.
-import { init, setScene, flyCam, clearTweens, setPaused, untilResumed, setGfx, gameNow, camExact } from './engine.js?v=7d450d68';
-import E from './engine.js?v=7d450d68';
-import { initStudy, markSeen, result as secResult, stateOf, dueKeys, nextDue, runRevision, noteBook } from './study.js?v=7d450d68';
-import { caseFilesOpen, draftsOpen, runCaseFile, runDraft, runExam, finalUnlocked } from './practice.js?v=7d450d68';
-import { CASEFILES } from './data/casefiles.js?v=7d450d68';
-import { DRAFTS } from './data/drafts.js?v=7d450d68';
-import { shown } from './data/crpcnotes.js?v=7d450d68';
-import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic, resumeAudio, clipDur, voiceInfo } from './audio.js?v=7d450d68';
-import { PAIRS, OFFENCES } from './data/sections.js?v=7d450d68';
-import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js?v=7d450d68';
-import { setEp, setTopic, topicPairs, teacherHTML, teacherForPair, TOPIC } from './topic.js?v=7d450d68';
-import { buildCity } from './world/city.js?v=7d450d68';
-import { playFilm } from './film.js?v=7d450d68';
-import { EPISODES } from './data/episodes.js?v=7d450d68';
-import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js?v=7d450d68';
+import { init, setScene, flyCam, clearTweens, setPaused, untilResumed, setGfx, gameNow, camExact } from './engine.js?v=dc9fbb31';
+import E from './engine.js?v=dc9fbb31';
+import { initStudy, markSeen, result as secResult, stateOf, dueKeys, nextDue, runRevision, noteBook } from './study.js?v=dc9fbb31';
+import { caseFilesOpen, draftsOpen, runCaseFile, runDraft, runExam, finalUnlocked, runOffenceDrill } from './practice.js?v=dc9fbb31';
+import { CASEFILES } from './data/casefiles.js?v=dc9fbb31';
+import { DRAFTS } from './data/drafts.js?v=dc9fbb31';
+import { shown } from './data/crpcnotes.js?v=dc9fbb31';
+import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, sting, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic, resumeAudio, clipDur, voiceInfo } from './audio.js?v=dc9fbb31';
+import { PAIRS, OFFENCES } from './data/sections.js?v=dc9fbb31';
+import { OFFPAIRS, GROUPS as OFFGROUPS, procedureOf } from './data/offences.js?v=dc9fbb31';
+import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js?v=dc9fbb31';
+import { setEp, setTopic, topicPairs, teacherHTML, teacherForPair, TOPIC } from './topic.js?v=dc9fbb31';
+import { buildCity } from './world/city.js?v=dc9fbb31';
+import { playFilm } from './film.js?v=dc9fbb31';
+import { EPISODES } from './data/episodes.js?v=dc9fbb31';
+import { SEASON } from './data/season.js?v=dc9fbb31';
+import { rankOf } from './career.js?v=dc9fbb31';
+import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js?v=dc9fbb31';
 
 const KEY = 'sanhita-pursuit-v1';
 let S = load();
@@ -22,7 +25,9 @@ function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } 
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } }
 if (!S) S = { players: [], cur: -1, mode: 'learn', settings: {} };
 Object.assign(settings, S.settings || {});
-if (settings.voiceSrc !== 'device') settings.voiceSrc = 'recorded';
+// Edge's natural Indian voices are the default from Dec 30; an earlier saved 'recorded' counts only if chosen by hand.
+if (!(S.settings && S.settings.voicePicked)) settings.voiceSrc = 'device';
+if (settings.voiceSrc !== 'recorded') settings.voiceSrc = 'device';
 const me = () => S.players[S.cur];
 initStudy(() => me(), () => save());
 
@@ -73,7 +78,10 @@ function showBoard() {
   $('#board').classList.remove('hidden');
   setTimeout(paintStudy, 0);
   const p = me();
-  $('#boardWho').textContent = `Inspector ${p.name} · ${S.mode === 'challenge' ? 'Challenge mode' : 'Learn mode'}`;
+  const rk = rankOf(p);
+  $('#boardWho').innerHTML = `<span class="rank">${esc(rk.name)}</span> ${esc(p.name)} · ${S.mode === 'challenge' ? 'Challenge mode' : 'Learn mode'}<br><span class="muted small">${rk.merit} merit point${rk.merit === 1 ? '' : 's'}${rk.next ? ` · ${rk.toNext} more for ${esc(rk.next.name)}` : ' · the top of the ladder'}. Stars, clean case files, the offence drill and the final exam earn merit.</span>`;
+  if (p.rankSeen !== undefined && rk.i > p.rankSeen) setTimeout(() => promoted(rk), 400);
+  p.rankSeen = Math.max(p.rankSeen ?? 0, rk.i); save();
   $('#episodes').innerHTML = EPISODES.map(ep => {
     const best = p.best[ep.id];
     const state = ep.load ? (best ? `Solved · ${best.stars} star${best.stars > 1 ? 's' : ''} · best ${best.score} pts` : 'Open the file') : ep.next ? 'Built after your go-ahead' : 'Coming with the next lessons';
@@ -85,7 +93,7 @@ $('#boardTitle').onclick = showTitle;
 $('#boardSettings').onclick = () => openSettings();
 $('#boardFilms').onclick = openLibrary;
 $('#boardTrack').onclick = () => openTracker();
-['#stRev', '#stCase', '#stDraft', '#stExam'].forEach(id => { const b = document.querySelector(id); if (b) b.onclick = () => openStudy(); });
+['#stRev', '#stCase', '#stDraft', '#stOff', '#stExam'].forEach(id => { const b = document.querySelector(id); if (b) b.onclick = () => openStudy(); });
 // ---------- study: revision, case files, drafting, exams ----------
 function studyRun(fn) { hideAll(); showBG(); $('#hud').classList.add('hidden'); return Promise.resolve(fn()).finally(() => { hidePanel(); showBoard(); }); }
 function fmtDue(t) { if (!t) return 'nothing scheduled yet'; const d = Math.max(0, t - Date.now()); const h = Math.round(d / 3600000); return h < 1 ? 'now' : h < 36 ? `in about ${h} hour${h === 1 ? '' : 's'}` : `in about ${Math.round(h / 24)} days`; }
@@ -101,6 +109,7 @@ function openStudy() {
       <div class="scard"><h3>Revision</h3><p>${n ? `<b>${n}</b> section${n === 1 ? '' : 's'} due now.` : `Nothing due. Next one ${fmtDue(nextDue())}.`} Missed sections come back a day later, then a week, then a month, until you get them right without the book.</p><div class="row"><button class="btn primary" id="sRev" ${n ? '' : 'disabled'}>Revise now</button><button class="btn ghost" id="sPrac">Practice round</button></div></div>
       <div class="scard"><h3>Case files</h3><p>Fresh facts, no lesson first. You set the steps and the deadlines.</p>${cf.map(x => `<button class="btn opt2" data-cf="${x.id}">${esc(x.title)}${p.cases && p.cases[x.id] ? ` <small>best ${p.cases[x.id].best} of ${p.cases[x.id].of}</small>` : ''}</button>`).join('') || '<p class="muted small">Opens with Level 2.</p>'}<p class="muted small">${CASEFILES.length - cf.length ? `${CASEFILES.length - cf.length} more open with later levels.` : ''}</p></div>
       <div class="scard"><h3>Drafting</h3><p>Fill in a real document, scored against the bare text.</p>${dr.map(x => `<button class="btn opt2" data-dr="${x.id}">${esc(x.title)}${p.drafts && p.drafts[x.id] ? ` <small>best ${p.drafts[x.id].best} of ${p.drafts[x.id].of}</small>` : ''}</button>`).join('')}</div>
+      <div class="scard"><h3>The offences</h3><p>Ten quick questions on breach of trust, cheating and forgery: name the offence from the facts, then say what it sets off under the BNSS.${p.offBest ? ` Your best: ${p.offBest}%.` : ''}</p><div class="row"><button class="btn primary" id="sOff">Offence drill</button><button class="btn ghost" id="sOffBook">Read the sections</button></div></div>
       <div class="scard"><h3>Exams</h3><p>A timed paper across every level so far.${p.exam && p.exam.practice ? ` Your best: ${p.exam.practice.best}%.` : ''}</p><div class="row"><button class="btn" id="sPaper">Practice paper (15 minutes)</button><button class="btn" id="sFinal" ${fin ? '' : 'disabled'}>Final exam (30 minutes)</button></div><p class="muted small">${fin ? 'The final exam is open.' : 'The final exam opens once all the classes are in the game and every level is solved.'}</p></div>
     </div>
     <div class="row"><span class="spacer"></span><button class="btn primary" id="sClose">Close</button></div>`, { wide: true });
@@ -110,6 +119,8 @@ function openStudy() {
   c.querySelector('#sPrac').onclick = () => { closeModal(); studyRun(() => runRevision({ practice: true, onDone: r => after(r.total ? `Practice: ${r.right} of ${r.total} right.` : 'Play a level first, then practise its sections here.') })); };
   c.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { closeModal(); const x = CASEFILES.find(q => q.id === b.dataset.cf); studyRun(() => runCaseFile(x, { me, save }).then(r => after(`${x.title}: ${r.right} of ${r.total} steps right.`))); });
   c.querySelectorAll('[data-dr]').forEach(b => b.onclick = () => { closeModal(); const x = DRAFTS.find(q => q.id === b.dataset.dr); runDraft(x, { me, save }).then(() => { paintStudy(); }); });
+  c.querySelector('#sOff').onclick = () => { closeModal(); studyRun(() => runOffenceDrill({ me, save }).then(r => after(`Offence drill: ${r.right} of ${r.total} right.`))); };
+  c.querySelector('#sOffBook').onclick = () => { closeModal(); openBook({ view: 'offences', back: openStudy }); };
   c.querySelector('#sPaper').onclick = () => { closeModal(); studyRun(() => runExam({ me, save }).then(r => after(`Practice paper: ${r.right} of ${r.total} (${r.pct}%).`))); };
   c.querySelector('#sFinal').onclick = () => { closeModal(); studyRun(() => runExam({ final: true, me, save }).then(r => after(`Final exam: ${r.right} of ${r.total} (${r.pct}%).`))); };
 }
@@ -122,7 +133,7 @@ function openSettings(push = false) {
   const c = modal(`<h2>Voice, sound, text and graphics</h2>
     <div class="setrow"><span>Text size</span><div class="seg" id="sTs"><button data-v="normal">Normal</button><button data-v="large">Large</button><button data-v="xl">Extra large</button></div></div>
     <div class="setrow"><span>Graphics</span><div class="seg" id="sGfx"><button data-v="fast">Fast</button><button data-v="normal">Normal</button><button data-v="best">Best</button></div></div>
-    <div class="setrow"><span>Voices</span><div class="seg" id="sSrc"><button data-v="recorded">Game recordings</button><button data-v="device">This device's Indian voice</button></div></div>
+    <div class="setrow"><span>Voices</span><div class="seg" id="sSrc"><button data-v="device">Edge's Indian voices</button><button data-v="recorded">Game recordings</button></div></div>
     <p class="muted small" id="sSrcInfo"></p>
     <div class="setrow"><span>Character voices</span><div class="seg" id="sNar"><button data-v="1">On</button><button data-v="0">Off (captions only)</button></div></div>
     <div class="setrow"><span>Voice speed</span><input type="range" id="sRate" min="0.9" max="1.1" step="0.05" value="${settings.rate}"></div>
@@ -135,7 +146,7 @@ function openSettings(push = false) {
   const src = c.querySelector('#sSrc'), srcInfo = c.querySelector('#sSrcInfo');
   const paintSrc = () => { src.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (settings.voiceSrc === 'device' ? 'device' : 'recorded'))); srcInfo.textContent = voiceInfo().text; };
   paintSrc(); setTimeout(paintSrc, 600);
-  src.onclick = e => { const b = e.target.closest('button'); if (!b) return; settings.voiceSrc = b.dataset.v; paintSrc(); persist(); };
+  src.onclick = e => { const b = e.target.closest('button'); if (!b) return; settings.voiceSrc = b.dataset.v; settings.voicePicked = true; paintSrc(); persist(); };
   const gx = c.querySelector('#sGfx');
   const paintGx = () => gx.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === E.gfx));
   paintGx(); gx.onclick = e => { const b = e.target.closest('button'); if (!b) return; setGfx(b.dataset.v); paintGx(); toast(b.dataset.v === 'fast' ? 'Fast graphics: smoother on older laptops. Shadows are simpler.' : b.dataset.v === 'best' ? 'Best graphics: sharpest picture. Rain and shadows are fullest from the next scene.' : 'Normal graphics.'); };
@@ -149,7 +160,7 @@ function openSettings(push = false) {
   c.querySelector('#sTest').onclick = () => { unlockAudio(); say('Then we answer every hole with the exact words of the law. In this case, every word matters.', { who: 'meera', force: true }); };
   c.querySelector('#sDone').onclick = () => { stop(); closeModal(); };
 }
-function persist() { S.settings = { narrate: settings.narrate, rate: settings.rate, music: settings.music, sfx: settings.sfx, textSize: settings.textSize || 'large', voiceSrc: settings.voiceSrc === 'device' ? 'device' : 'recorded' }; save(); }
+function persist() { S.settings = { narrate: settings.narrate, rate: settings.rate, music: settings.music, sfx: settings.sfx, textSize: settings.textSize || 'large', voiceSrc: settings.voiceSrc === 'device' ? 'device' : 'recorded', voicePicked: !!settings.voicePicked }; save(); }
 
 // ---------- dialogue bar ----------
 // Long lines are shown two lines at a time: sentences grouped into short bursts, timed to the voice.
@@ -234,6 +245,36 @@ function caption(l, voice) {
   else capT = setTimeout(hide, Math.max(4000, l.text.split(' ').length * 420));
 }
 
+function promoted(rk) {
+  sting('verdict');
+  const c = modal(`<div class="promo"><div class="kicker">Promotion order</div><h2>${esc(rk.name)}</h2><p>With ${rk.merit} merit points you are promoted. ${rk.next ? `${rk.toNext} more points for ${esc(rk.next.name)}.` : 'You have reached the top of the ladder.'}</p></div><div class="row"><span class="spacer"></span><button class="btn primary" id="prOk">Take charge</button></div>`);
+  c.querySelector('#prOk').onclick = () => { sfx.click(); closeModal(); };
+}
+// ---------- cold opens and cliffhangers: a letterboxed title card with two spoken lines ----------
+function cine(card, kind = 'hook') {
+  if (!card) return Promise.resolve();
+  return new Promise(done => {
+    let el = $('#cine'); if (!el) { el = document.createElement('section'); el.id = 'cine'; document.body.appendChild(el); }
+    el.className = 'cine ' + kind;
+    el.innerHTML = `<div class="bar top"></div><div class="cin"><div class="ck">${esc(card.kicker)}</div><h1>${esc(card.headline)}</h1><div class="cl"></div></div><div class="bar bot"><button class="btn ghost small" id="cineGo">${kind === 'hook' ? 'Begin' : 'Continue'}</button></div>`;
+    const lines = el.querySelector('.cl'); let gone = false;
+    const end = () => { if (gone) return; gone = true; stop(); el.classList.add('out'); setTimeout(() => { el.remove(); done(); }, 450); };
+    el.querySelector('#cineGo').onclick = () => { sfx.click(); end(); };
+    sting(kind === 'hook' ? 'reveal' : 'cliff');
+    (async () => {
+      await new Promise(r => setTimeout(r, 1100));
+      for (const [who, text] of card.lines) {
+        if (gone) return;
+        const c = CAST[who] || CAST.meera;
+        const row = document.createElement('p'); row.innerHTML = `<b style="color:${c.color}">${esc(c.name)}</b> ${esc(shown(text))}`; lines.appendChild(row);
+        await say(text, { who });
+        await new Promise(r => setTimeout(r, 450));
+      }
+      if (!gone) el.querySelector('#cineGo').classList.add('primary');
+    })();
+  });
+}
+
 // ---------- playing an episode ----------
 let running = null;
 async function startEpisode(ep) {
@@ -270,11 +311,14 @@ async function startEpisode(ep) {
   };
   const token = {}; running = token;
   token.quit = () => { quitFns.forEach(f => f()); };
+  const story = SEASON[ep.id] || {};
   try {
+    if (story.hook) { $('#hud').classList.add('hidden'); setMusic('tense'); await cine(story.hook, 'hook'); $('#hud').classList.remove('hidden'); }
     const res = await mod.run(G);
     if (running !== token) return;
     running = null;
     $('#hud').classList.add('hidden');
+    if (story.cliff) { setMusic(null); await cine(story.cliff, 'cliff'); }
     showResults(ep, mod, tally, score, esc2, () => { res.dispose(); showBoard(); });
   } catch (e) { console.error(e); if (running === token) { running = null; toast('Something went wrong. Back to the case board.'); showBoard(); } }
 }
@@ -292,10 +336,10 @@ function showResults(ep, mod, tally, score, escv, onDone) {
   const stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1;
   const p = me(); const prev = p.best[ep.id];
   if (!prev || score > prev.score) p.best[ep.id] = { score, stars: Math.max(stars, prev?.stars || 0) }; else prev.stars = Math.max(prev.stars, stars);
-  markSeen(ep.id); save(); setMusic('calm');
+  markSeen(ep.id); save(); setMusic('victory'); sting('verdict');
   const names = { ...PART_NAMES, ...(mod.PARTS || {}) };
   const rows = Object.keys(tally).map(k => `<tr><td>${esc(names[k] || k)}</td><td>${tally[k].ok} of ${tally[k].n}</td></tr>`).join('');
-  const c = modal(`<h2 class="center">Case closed: ${esc(ep.title)}</h2>${starsSVG(stars)}<div class="bigscore">${score}</div><p class="center muted">points · ${ok} of ${n} answers right · Kaagaz's escape meter ${Math.round(escv)}%</p><p class="center small">Sections you answered come back in Revision tomorrow, then in a week, until you get them right without the book.</p>
+  const c = modal(`<h2 class="center">Case closed: ${esc(ep.title)}</h2>${starsSVG(stars)}<div class="bigscore">${score}</div><p class="center muted">points · ${ok} of ${n} answers right · Kaagaz's escape meter ${Math.round(escv)}%</p><p class="center"><span class="rank">${esc(rankOf(p).name)}</span> <span class="muted small">${rankOf(p).merit} merit points${rankOf(p).next ? ` · ${rankOf(p).toNext} more for ${esc(rankOf(p).next.name)}` : ''}</span></p><p class="center small">Sections you answered come back in Revision tomorrow, then in a week, until you get them right without the book.</p>
     <table class="parts">${rows}</table>
     <div class="row"><button class="btn" id="rDiary">Case diary (revision page)</button><button class="btn" id="rFilms">Watch the films again</button><span class="spacer"></span><button class="btn primary" id="rDone">Back to the case board</button></div>`);
   c.querySelector('#rDiary').onclick = () => openDiary(mod, () => showResults(ep, mod, tally, score, escv, onDone));
@@ -406,6 +450,22 @@ function pairHTML(p, focus) {
         ${crpc}
       </div><div class="pnote">${esc(p.note)}</div>${teacherForPair(p.key)}</div>`;
 }
+// the offences the game turns on: IPC beside BNS, word for word, with what each sets off under the BNSS
+function offPairHTML(o, focus) {
+  const pr = o.yrs ? procedureOf(o) : null;
+  const facts = o.yrs ? `<div class="offfacts"><div><b>Punishment</b><span>BNS: ${esc(o.pNew)}</span><span class="old">IPC: ${esc(o.pOld)}</span></div><div><b>First Schedule</b><span>BNSS: ${esc(o.cNew)}</span><span class="old">CrPC: ${esc(o.cOld)}</span></div></div>
+    <details class="offproc"><summary>What this offence sets off under the BNSS</summary><ul><li><b>Information:</b> ${esc(pr.fir)}</li><li><b>Preliminary enquiry:</b> ${esc(pr.pe)}</li><li><b>Arrest:</b> ${esc(pr.arrest)}</li><li><b>Default bail:</b> ${esc(pr.bail)}</li></ul></details>` : '';
+  return `<div class="pair ${o.key === focus ? 'focus' : ''}" id="off-${esc(o.key)}"><h3>${esc(o.title)}</h3><div class="pcols">
+        <div class="pcol"><div class="lab">BNS 2023</div><div class="no">${esc(o.bns.no)}</div><div class="hd">${marked(o.bns.head)}</div><div class="tx">${marked(o.bns.text)}</div></div>
+        <div class="pcol old"><div class="lab">IPC 1860</div><div class="no">${esc(o.ipc.no)}</div><div class="hd">${marked(o.ipc.head)}</div><div class="tx">${marked(o.ipc.text)}</div></div>
+      </div>${facts}<div class="pnote">${esc(o.note)}</div></div>`;
+}
+function offencesHTML(focus) {
+  const jump = `<div class="offjump">${OFFGROUPS.map((g, i) => `<a href="#offg-${i}" data-offg="${i}">${esc(g)}</a>`).join('')}<a href="#offg-t" data-offg="t">Quick table</a></div>`;
+  const groups = OFFGROUPS.map((g, i) => `<h3 class="bookep" id="offg-${i}">${esc(g)}</h3>` + OFFPAIRS.filter(o => o.group === g).map(o => offPairHTML(o, focus)).join('')).join('');
+  const table = `<h3 class="bookep" id="offg-t">Quick table</h3><table class="offt"><tr><th>BNS</th><th>Old IPC</th><th>Offence</th><th>Punishment</th><th>First Schedule</th></tr>${OFFPAIRS.filter(o => o.pNew).map(o => [o.bns.no.replace(/^s\./, 'BNS ').replace(/ BNS$/, ''), o.ipc.no.replace(/^s\./, 'IPC ').replace(/ IPC$/, ''), o.title, o.pNew, o.cNew]).concat(OFFENCES.filter(r => /^BNS (109|78)/.test(r[0]))).map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`;
+  return `<p class="muted small">IPC 405 to 409, 415 to 424 and 463 to 477A, each beside its BNS section, with punishment and classification. The illustrations to these sections are left out.</p>${jump}${groups}${table}`;
+}
 // view: 'topic' (the sections being discussed now), 'all' (every section in the game) or 'offences'
 function openBook({ back = null, view = 'topic', focus = null, keys = null, push = false, task = false } = {}) {
   noteBook();
@@ -418,15 +478,17 @@ function openBook({ back = null, view = 'topic', focus = null, keys = null, push
   } else if (view === 'all') {
     const eps = [...new Set(PAIRS.map(p => p.ep))];
     body = eps.map(e => { const E2 = EPISODES.find(x => x.id === e); return `<h3 class="bookep">Level ${E2 ? E2.num + ' · ' + esc(E2.title) : esc(e)}</h3>` + PAIRS.filter(p => p.ep === e).map(p => pairHTML(p, focus)).join(''); }).join('');
-  } else body = `<table class="offt"><tr><th>BNS</th><th>Old IPC</th><th>Offence</th><th>Punishment</th><th>First Schedule</th></tr>${OFFENCES.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`;
+  } else body = offencesHTML(focus);
   const hasTopic = !!list.length && (running || keys);
-  const c = modal(`<div class="book"><h2>CrPC ⇄ BNSS</h2><p class="muted small">Word for word from the bare Acts. Highlighted words are the ones that changed.</p>
-    <div class="tabs">${hasTopic ? `<button class="btn small ${view === 'topic' ? 'on' : ''}" id="bkT">Sections now</button>` : ''}<button class="btn small ${view === 'all' ? 'on' : ''}" id="bkS">All sections in the game</button><button class="btn small ${view === 'offences' ? 'on' : ''}" id="bkO">The offences (BNS ⇄ IPC)</button></div>
+  const c = modal(`<div class="book"><h2>${view === 'offences' ? 'IPC ⇄ BNS: the offences' : 'CrPC ⇄ BNSS'}</h2><p class="muted small">Word for word from the bare Acts. Highlighted words are the ones that changed.</p>
+    <div class="tabs">${hasTopic ? `<button class="btn small ${view === 'topic' ? 'on' : ''}" id="bkT">Sections now</button>` : ''}<button class="btn small ${view === 'all' ? 'on' : ''}" id="bkS">All sections in the game</button><button class="btn small ${view === 'offences' ? 'on' : ''}" id="bkO">The offences (IPC ⇄ BNS)</button></div>
     ${body}<div class="row"><span class="spacer"></span><button class="btn primary" id="bkBack">${task ? 'Done reading' : 'Back'}</button></div></div>`, { push, wide: true });
   const again = (v) => { closeModal(); openBook({ back, view: v, focus, keys, push: true, task }); };
   if (c.querySelector('#bkT')) c.querySelector('#bkT').onclick = () => again('topic');
   c.querySelector('#bkS').onclick = () => again('all');
   c.querySelector('#bkO').onclick = () => again('offences');
+  c.querySelectorAll('[data-offg]').forEach(a => a.onclick = (e) => { e.preventDefault(); const el = document.getElementById('offg-' + a.dataset.offg); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  if (focus && view === 'offences') { const el = document.getElementById('off-' + focus); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 60); }
   if (focus && view === 'all') { const el = document.getElementById('pair-' + focus); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 60); }
   c.querySelector('#bkBack').onclick = () => { closeModal(); if (back) back(); };
 }
