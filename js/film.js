@@ -1,11 +1,11 @@
 // Case films: short animated, voiced lessons played in the 3D scenes, with a "board" like the teacher's.
 // Controls: pause, back one line, next line, skip film. Every line also shows as a caption.
 // © 2026 Aristotle. All rights reserved.
-import { shown } from './data/crpcnotes.js?v=dc9fbb31';
-import { flyCam, wait, untilResumed } from './engine.js?v=dc9fbb31';
-import E from './engine.js?v=dc9fbb31';
-import { say, stop, CAST, sfx } from './audio.js?v=dc9fbb31';
-import { esc } from './ui.js?v=dc9fbb31';
+import { shown } from './data/crpcnotes.js?v=22a8b095';
+import { flyCam, wait, untilResumed } from './engine.js?v=22a8b095';
+import E from './engine.js?v=22a8b095';
+import { say, stop, CAST, sfx } from './audio.js?v=22a8b095';
+import { esc } from './ui.js?v=22a8b095';
 
 const $ = id => document.getElementById(id);
 

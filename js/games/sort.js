@@ -1,10 +1,11 @@
 // Carry-and-sort: cards lie on the ground; walk over one to pick it up, read it, and carry it through the right arch.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, glow, tween } from '../engine.js?v=dc9fbb31';
-import { makeCard } from '../world/city.js?v=dc9fbb31';
-import { sfx } from '../audio.js?v=dc9fbb31';
-import { esc } from '../ui.js?v=dc9fbb31';
+import { THREE, glow, tween } from '../engine.js?v=22a8b095';
+import { makeCard } from '../world/city.js?v=22a8b095';
+import { sfx } from '../audio.js?v=22a8b095';
+import { esc } from '../ui.js?v=22a8b095';
 
+import { setTopic } from '../topic.js?v=22a8b095';
 export function runSort({ H, W, cards, bins, area, seconds = 0, onResult, onTick }) {
   const carry = document.getElementById('carry');
   const timer = document.getElementById('sortTimer');
@@ -25,6 +26,7 @@ export function runSort({ H, W, cards, bins, area, seconds = 0, onResult, onTick
   refill();
   const showCarry = () => {
     if (!held) { carry.innerHTML = '<div class="ctitle">Walk over a glowing card to pick it up</div>'; return; }
+    setTopic(held.text);
     carry.innerHTML = `<div class="ctitle">You are carrying</div><div class="ctext">${esc(held.text)}</div><div class="csub">Walk through the arch it belongs to.</div>`;
   };
   carry.classList.remove('hidden'); showCarry();

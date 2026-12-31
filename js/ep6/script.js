@@ -65,6 +65,8 @@ export const CLASSES = {
       { board: { head: 's.173(3): preliminary enquiry (new) and s.173(4): when the police refuse', lines: ['Offence punishable for three years or more but less than seven years.', 'Prior permission of an officer not below the rank of Deputy Superintendent of Police.', 'Preliminary enquiry within fourteen days to see if a prima facie case exists, or proceed with investigation.', 's.173(4): refusal? Send the substance in writing and by post to the SP; failing which, apply to the Magistrate (s.175(3)).'] },
         lines: ['Section 173(3) is new. For an offence punishable for three years or more but less than seven, the officer may, with the prior permission of a Deputy Superintendent of Police, hold a preliminary enquiry within fourteen days. Seven years is not less than seven, so cheating under 318(4) does not qualify.', 'If the station refuses to record the FIR, first write to the Superintendent of Police by post. Only failing that, go to the Magistrate under section 175(3).'] },
       { book: '173-3', say: 'Open the book at section 173(3). The old Code had nothing like it.', ask: 'Open the book at s.173(3) BNSS. Note that the CrPC column is empty.' },
+      { board: { head: 'Statements to the police: s.181 (old 162)', lines: ['A statement made to a police officer during investigation is not signed by its maker.', 'It cannot be used for any purpose at any inquiry or trial, except as the section allows.', 'Proviso to s.181(1): if the witness is called by the prosecution, the accused may use any part of it, duly proved, to contradict him under BSA s.148 (old IEA s.145); the prosecution may too, with the Court\'s permission.', 'Level 9 takes witness statements in full.'] },
+        lines: ['Asha\'s statement to the police is not evidence of its truth, Inspector. Section 181, the old 162. But it is not useless either. If she says something different in court, the defence may use her police statement to contradict her, under section 148 of the Sakshya Adhiniyam. And the prosecution may, with the Court\'s permission.'] },
     ],
     check: [
       { q: 'A depositor reports criminal breach of trust under BNS 316(2), punishable up to five years. May the officer hold a preliminary enquiry?', options: ['Yes, with the prior permission of an officer not below the rank of DSP, within fourteen days', 'No, never', 'Yes, but only with the Magistrate\'s permission'], a: 0, why: 'Five years is "three years or more but less than seven years". s.173(3) allows a preliminary enquiry with the DSP\'s prior permission, within fourteen days.' },
@@ -143,9 +145,9 @@ export const GATES = [
 export const BEATS = [
   { t: 'film', key: 'f1' },
   { t: 'walk', at: [-5.5, 24, Math.PI / 2], obj: 'Walk Asha to the police station', line: 'start', follow: 'asha', followAt: [-6.5, 24.5], ring: [7.6, 17, 'Police station', 0xff6b6b] },
+  { t: 'class', key: 'fir' },
   { t: 'quiz', key: 'desk', place: 'city', cam: 'station', obj: 'Record the information correctly', kicker: 'At the station desk', part: 'quiz' },
   { t: 'wbw', key: 's1731', place: 'city', cam: 'station', part: 'bareact2', act: 'munnaLurk', before: ['torn1731'], after: ['read1731'] },
-  { t: 'class', key: 'fir' },
   { t: 'argue', key: 'fir', place: 'magCourt', intro: ['courtIntro'], part: 'argue' },
   { t: 'amicus', place: 'magCourt', intro: ['amicusIntro'] },
   { t: 'wbw', key: 's1733', place: 'magCourt', cam: 'bench', part: 'bareact', after: ['wbwAfter'] },

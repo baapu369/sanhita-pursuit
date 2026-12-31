@@ -1,9 +1,9 @@
 // A choice card in the side panel, with an optional countdown. Resolves { i, late }.
 // © 2026 Aristotle. All rights reserved.
-import { showPanel, hidePanel, esc } from '../ui.js?v=dc9fbb31';
-import { sfx } from '../audio.js?v=dc9fbb31';
-import { gameNow } from '../engine.js?v=dc9fbb31';
-import { setTopic, keysIn, teacherHTML, TOPIC } from '../topic.js?v=dc9fbb31';
+import { showPanel, hidePanel, esc, autoGo } from '../ui.js?v=22a8b095';
+import { sfx } from '../audio.js?v=22a8b095';
+import E, { gameNow } from '../engine.js?v=22a8b095';
+import { setTopic, keysIn, teacherHTML, TOPIC } from '../topic.js?v=22a8b095';
 
 export function choose({ kicker = '', title = '', html = '', options = [], seconds = 0, shuffle = false }) {
   const order = options.map((_, i) => i);
@@ -47,5 +47,5 @@ export function reveal(res, correct, why, { good = 'Correct', bad = 'Not quite' 
   foot.innerHTML = '<button class="btn primary" data-act="go">Continue</button>';
   p.appendChild(foot);
   box.scrollIntoView({ block: 'nearest' });
-  return new Promise(r => { const b = foot.querySelector('button'); b.focus({ preventScroll: true }); b.onclick = () => { sfx.click(); hidePanel(); r(ok); }; });
+  return new Promise(r => { const b = foot.querySelector('button'); b.focus({ preventScroll: true }); b.onclick = () => { sfx.click(); hidePanel(); r(ok); }; autoGo(b, why, { isPaused: () => E.paused }); });
 }

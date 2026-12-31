@@ -86,6 +86,8 @@ export const CLASSES = {
           { title: 's.506(e): proceedings stand', lines: ['Cognizance under s.210(1)(a) or (b)', 'By a Magistrate not empowered', 'Done erroneously in good faith', 'Not set aside merely because he was not empowered'] },
           { title: 's.507(k): proceedings void', lines: ['Cognizance under s.210(1)(c)', 'By a Magistrate not empowered', 'His proceedings shall be void'] }] },
         lines: ['Last, the irregularities. If a Magistrate who was not empowered takes cognizance on a complaint or a police report, erroneously in good faith, section 506 saves the proceedings. If he takes cognizance on his own knowledge without power, section 507 makes the proceedings void.', 'Your teacher added that a failure of justice can still upset the first kind. That idea comes from a different section, 511. Section 506 itself says only that the proceedings shall not be set aside merely because he was not empowered.'] },
+      { board: { head: 'Cognizance on a complaint: hear the accused first (s.223(1), new proviso)', lines: ['First proviso to s.223(1): no cognizance of an offence on a complaint without giving the accused an opportunity of being heard.', 'The CrPC (old s.200) had no such step: the accused first appeared after process was issued.', 'Level 18 takes complaint cases in full.'] },
+        lines: ['One more thing before court, Inspector. When the Magistrate takes cognizance on a complaint, the BNSS now says he must first give the accused an opportunity of being heard. That is the first proviso to section 223(1). The old section 200 had nothing like it.'] },
     ],
     check: [
       { q: 'A Magistrate takes cognizance on a police report. Must he tell the accused he may ask for another Magistrate?', options: ['No. s.211 applies only to cognizance under s.210(1)(c)', 'Yes, in every case', 'Only if the accused asks'], a: 0, why: 's.211 opens: "When a Magistrate takes cognizance of an offence under clause (c) of sub-section (1) of section 210".' },
@@ -151,9 +153,9 @@ export const GATES = [
 
 export const BEATS = [
   { t: 'film', key: 'f1' },
+  { t: 'class', key: 'cognizance' },
   { t: 'sort', key: 'doors', at: [0, 16.5, Math.PI], obj: 'Carry each paper through its door of cognizance', part: 'sort',
     labels: { fir: '(b) POLICE REPORT\nany mode, incl. electronic', complaint: '(a) COMPLAINT\nof facts', knowledge: '(c) INFORMATION\nor own knowledge' } },
-  { t: 'class', key: 'cognizance' },
   { t: 'argue', key: 'cognizance', place: 'cjm', intro: ['courtIntro'], part: 'argue' },
   { t: 'amicus', place: 'cjm', intro: ['amicusIntro'] },
   { t: 'wbw', key: 's213', place: 'cjm', cam: 'bench', part: 'bareact2', before: ['torn213'], after: ['read213'] },

@@ -3,14 +3,14 @@
 // - a question bank made from the level guides (js/data/intro.js) and the drills (js/data/drills.js)
 // - revision: missed sections come back a day later, then a week later, then a month, until right without the book
 // (c) 2026 Aristotle. All rights reserved.
-import { INTRO } from './data/intro.js?v=dc9fbb31';
-import { DRILLS } from './data/drills.js?v=dc9fbb31';
-import { PAIRS } from './data/sections.js?v=dc9fbb31';
-import { COVER, CRPC } from './data/coverage.js?v=dc9fbb31';
-import { askNumber, revealNumber } from './games/typein.js?v=dc9fbb31';
-import { choose, reveal } from './games/choice.js?v=dc9fbb31';
-import { esc, shuffle, $ } from './ui.js?v=dc9fbb31';
-import { sfx } from './audio.js?v=dc9fbb31';
+import { INTRO } from './data/intro.js?v=22a8b095';
+import { DRILLS } from './data/drills.js?v=22a8b095';
+import { PAIRS } from './data/sections.js?v=22a8b095';
+import { COVER, CRPC } from './data/coverage.js?v=22a8b095';
+import { askNumber, revealNumber } from './games/typein.js?v=22a8b095';
+import { choose, reveal } from './games/choice.js?v=22a8b095';
+import { esc, shuffle, $ } from './ui.js?v=22a8b095';
+import { sfx } from './audio.js?v=22a8b095';
 
 const DAY = 24 * 3600 * 1000;
 const GAPS = [0, 1 * DAY, 7 * DAY, 30 * DAY];   // box 1 comes back in a day, box 2 in a week, box 3 in a month

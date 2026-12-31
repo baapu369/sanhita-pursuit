@@ -1,7 +1,7 @@
 // Small DOM helpers for panels, modals and toasts
 // © 2026 Aristotle. All rights reserved.
-import { setInsets } from './engine.js?v=dc9fbb31';
-import { sfx } from './audio.js?v=dc9fbb31';
+import { setInsets } from './engine.js?v=22a8b095';
+import { sfx } from './audio.js?v=22a8b095';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -79,3 +79,20 @@ export function starsSVG(n, size = 54) {
 }
 
 export function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// Press a Continue button by itself once the player has had time to read, with the seconds shown on it.
+// It holds while the game is paused and stops if the button goes away. Pressing it early still works.
+export function autoGo(btn, text, { min = 5, max = 22, isPaused = () => false } = {}) {
+  if (!btn) return;
+  const words = String(text || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  let left = Math.round(Math.max(min, Math.min(max, 2.5 + words * 0.27)));
+  const label = btn.textContent.replace(/\s*\(\d+\)$/, '');
+  const show = () => { btn.textContent = `${label} (${left})`; };
+  show();
+  const iv = setInterval(() => {
+    if (!btn.isConnected || btn.disabled) return clearInterval(iv);
+    if (isPaused() || document.hidden) return;
+    left--; if (left <= 0) { clearInterval(iv); btn.textContent = label; btn.click(); } else show();
+  }, 1000);
+  btn.addEventListener('click', () => clearInterval(iv), { once: true });
+}

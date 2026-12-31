@@ -77,7 +77,7 @@ export const FILMS = {
       { cam: 'magBench', board: {
           head: 'New words in s.175(3) BNSS (beyond the class, but every word matters)',
           quote: '"Any Magistrate empowered under section 210 may, after considering the application supported by an affidavit made under sub-section (4) of section 173, and after making such inquiry as he thinks necessary and submission made in this regard by the police officer, order such an investigation as above-mentioned."',
-          foot: 's.173(4): when the officer in charge refuses to record the information, the substance may be sent in writing and by post to the Superintendent of Police.' },
+          foot: 's.173(4) (old s.154(3)): when the officer in charge refuses to record the information, the substance may be sent in writing and by post to the Superintendent of Police.' },
         lines: [
           { who: 'meera', text: 'The BNSS added words that the old section did not have. The application must be supported by an affidavit made under section 173(4), the Magistrate may make an inquiry, and he considers what the police officer says.' },
           { who: 'mag', text: 'The application is supported by an affidavit, and the Superintendent of Police did nothing. I order the Economic Offences Wing to register the case and investigate.' }] },

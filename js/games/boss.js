@@ -1,10 +1,10 @@
 // Boss fight: the villain tries three loopholes; the player blocks each by typing the section that shuts it.
 // Reusable: give it a list of tricks ({ trick, q, accept, show, clue, why }) and who speaks them.
 // © 2026 Aristotle. All rights reserved.
-import { askNumber, revealNumber } from './typein.js?v=dc9fbb31';
-import { sfx, fx } from '../audio.js?v=dc9fbb31';
-import { esc } from '../ui.js?v=dc9fbb31';
-import { TAUNTS, WINS } from '../data/boss.js?v=dc9fbb31';
+import { askNumber, revealNumber } from './typein.js?v=22a8b095';
+import { sfx, fx } from '../audio.js?v=22a8b095';
+import { esc } from '../ui.js?v=22a8b095';
+import { TAUNTS, WINS } from '../data/boss.js?v=22a8b095';
 
 export async function runBoss({ G, X, tricks, who = 'kaagaz', seconds = 0, part = 'boss' }) {
   const villain = X && X.people && (X.people[who] || X.people.kaagaz);
@@ -12,7 +12,7 @@ export async function runBoss({ G, X, tricks, who = 'kaagaz', seconds = 0, part 
   const hearts = () => '<div class="bosshp">' + tricks.map((_, i) => `<span class="${i < hp ? 'on' : ''}">◆</span>`).join('') + ` <small>${hp} loophole${hp === 1 ? '' : 's'} left</small></div>`;
   for (let n = 0; n < tricks.length; n++) {
     const t = tricks[n];
-    G.setTopic && G.setTopic(t.accept, t.q);
+    G.setTopic && (G.setTopic(t.q).length || G.setTopic(t.accept));
     if (villain) { villain.visible = true; villain.userData.armPose = 'argue'; villain.userData.mood = 'laugh'; }
     if (X && X.cams && (X.cams.kaagaz || X.cams.bench)) { /* camera is set by the caller's place */ }
     G.hud(false); await G.talk([{ who, text: t.trick }]); G.hud(true);

@@ -1,23 +1,24 @@
 // Sanhita Pursuit — title, inspectors, case board, settings, film library, results.
 // © 2026 Aristotle. All rights reserved.
-import { init, setScene, flyCam, clearTweens, setPaused, untilResumed, setGfx, gameNow, camExact } from './engine.js?v=dc9fbb31';
-import E from './engine.js?v=dc9fbb31';
-import { initStudy, markSeen, result as secResult, stateOf, dueKeys, nextDue, runRevision, noteBook } from './study.js?v=dc9fbb31';
-import { caseFilesOpen, draftsOpen, runCaseFile, runDraft, runExam, finalUnlocked, runOffenceDrill } from './practice.js?v=dc9fbb31';
-import { CASEFILES } from './data/casefiles.js?v=dc9fbb31';
-import { DRAFTS } from './data/drafts.js?v=dc9fbb31';
-import { shown } from './data/crpcnotes.js?v=dc9fbb31';
-import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, sting, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic, resumeAudio, clipDur, voiceInfo } from './audio.js?v=dc9fbb31';
-import { PAIRS, OFFENCES } from './data/sections.js?v=dc9fbb31';
-import { OFFPAIRS, GROUPS as OFFGROUPS, procedureOf } from './data/offences.js?v=dc9fbb31';
-import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js?v=dc9fbb31';
-import { setEp, setTopic, topicPairs, teacherHTML, teacherForPair, TOPIC } from './topic.js?v=dc9fbb31';
-import { buildCity } from './world/city.js?v=dc9fbb31';
-import { playFilm } from './film.js?v=dc9fbb31';
-import { EPISODES } from './data/episodes.js?v=dc9fbb31';
-import { SEASON } from './data/season.js?v=dc9fbb31';
-import { rankOf } from './career.js?v=dc9fbb31';
-import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js?v=dc9fbb31';
+import { init, setScene, flyCam, clearTweens, setPaused, untilResumed, setGfx, gameNow, camExact } from './engine.js?v=22a8b095';
+import E from './engine.js?v=22a8b095';
+import { initStudy, markSeen, result as secResult, stateOf, dueKeys, nextDue, runRevision, noteBook } from './study.js?v=22a8b095';
+import { caseFilesOpen, draftsOpen, runCaseFile, runDraft, runExam, finalUnlocked, runOffenceDrill } from './practice.js?v=22a8b095';
+import { CASEFILES } from './data/casefiles.js?v=22a8b095';
+import { DRAFTS } from './data/drafts.js?v=22a8b095';
+import { shown } from './data/crpcnotes.js?v=22a8b095';
+import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, sting, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic, resumeAudio, clipDur, voiceInfo } from './audio.js?v=22a8b095';
+import { PAIRS, OFFENCES } from './data/sections.js?v=22a8b095';
+import { OFFPAIRS, GROUPS as OFFGROUPS, procedureOf } from './data/offences.js?v=22a8b095';
+import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js?v=22a8b095';
+import { setEp, setTopic, topicPairs, topicCards, teacherHTML, teacherForPair, TOPIC } from './topic.js?v=22a8b095';
+import { buildCity } from './world/city.js?v=22a8b095';
+import { playFilm } from './film.js?v=22a8b095';
+import { EPISODES } from './data/episodes.js?v=22a8b095';
+import './data/levels.js?v=22a8b095';
+import { SEASON } from './data/season.js?v=22a8b095';
+import { rankOf } from './career.js?v=22a8b095';
+import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js?v=22a8b095';
 
 const KEY = 'sanhita-pursuit-v1';
 let S = load();
@@ -27,6 +28,8 @@ if (!S) S = { players: [], cur: -1, mode: 'learn', settings: {} };
 Object.assign(settings, S.settings || {});
 // Edge's natural Indian voices are the default from Dec 30; an earlier saved 'recorded' counts only if chosen by hand.
 if (!(S.settings && S.settings.voicePicked)) settings.voiceSrc = 'device';
+// a little quicker than before, unless the player has set the speed themselves
+if (!(S.settings && S.settings.ratePicked)) settings.rate = 1.12;
 if (settings.voiceSrc !== 'recorded') settings.voiceSrc = 'device';
 const me = () => S.players[S.cur];
 initStudy(() => me(), () => save());
@@ -136,7 +139,7 @@ function openSettings(push = false) {
     <div class="setrow"><span>Voices</span><div class="seg" id="sSrc"><button data-v="device">Edge's Indian voices</button><button data-v="recorded">Game recordings</button></div></div>
     <p class="muted small" id="sSrcInfo"></p>
     <div class="setrow"><span>Character voices</span><div class="seg" id="sNar"><button data-v="1">On</button><button data-v="0">Off (captions only)</button></div></div>
-    <div class="setrow"><span>Voice speed</span><input type="range" id="sRate" min="0.9" max="1.1" step="0.05" value="${settings.rate}"></div>
+    <div class="setrow"><span>Voice speed</span><input type="range" id="sRate" min="0.9" max="1.35" step="0.05" value="${settings.rate}"></div>
     <div class="setrow"><span>Music</span><input type="range" id="sMus" min="0" max="1" step="0.05" value="${settings.music}"></div>
     <div class="setrow"><span>Sound effects</span><input type="range" id="sSfx" min="0" max="1" step="0.05" value="${settings.sfx}"></div>
     <div class="row"><button class="btn" id="sTest">Test voice</button><span class="spacer"></span><button class="btn primary" id="sDone">Done</button></div>`, { push });
@@ -154,13 +157,13 @@ function openSettings(push = false) {
   const paint = () => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', (+b.dataset.v === 1) === settings.narrate));
   paint();
   seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; settings.narrate = b.dataset.v === '1'; paint(); persist(); };
-  c.querySelector('#sRate').oninput = e => { settings.rate = +e.target.value; persist(); };
+  c.querySelector('#sRate').oninput = e => { settings.rate = +e.target.value; settings.ratePicked = true; persist(); };
   c.querySelector('#sMus').oninput = e => { settings.music = +e.target.value; applyVolumes(); persist(); };
   c.querySelector('#sSfx').oninput = e => { settings.sfx = +e.target.value; applyVolumes(); persist(); };
   c.querySelector('#sTest').onclick = () => { unlockAudio(); say('Then we answer every hole with the exact words of the law. In this case, every word matters.', { who: 'meera', force: true }); };
   c.querySelector('#sDone').onclick = () => { stop(); closeModal(); };
 }
-function persist() { S.settings = { narrate: settings.narrate, rate: settings.rate, music: settings.music, sfx: settings.sfx, textSize: settings.textSize || 'large', voiceSrc: settings.voiceSrc === 'device' ? 'device' : 'recorded', voicePicked: !!settings.voicePicked }; save(); }
+function persist() { S.settings = { narrate: settings.narrate, rate: settings.rate, music: settings.music, sfx: settings.sfx, textSize: settings.textSize || 'large', voiceSrc: settings.voiceSrc === 'device' ? 'device' : 'recorded', voicePicked: !!settings.voicePicked, ratePicked: !!settings.ratePicked }; save(); }
 
 // ---------- dialogue bar ----------
 // Long lines are shown two lines at a time: sentences grouped into short bursts, timed to the voice.
@@ -256,9 +259,12 @@ function cine(card, kind = 'hook') {
   return new Promise(done => {
     let el = $('#cine'); if (!el) { el = document.createElement('section'); el.id = 'cine'; document.body.appendChild(el); }
     el.className = 'cine ' + kind;
-    el.innerHTML = `<div class="bar top"></div><div class="cin"><div class="ck">${esc(card.kicker)}</div><h1>${esc(card.headline)}</h1><div class="cl"></div></div><div class="bar bot"><button class="btn ghost small" id="cineGo">${kind === 'hook' ? 'Begin' : 'Continue'}</button></div>`;
-    const lines = el.querySelector('.cl'); let gone = false;
-    const end = () => { if (gone) return; gone = true; stop(); el.classList.add('out'); setTimeout(() => { el.remove(); done(); }, 450); };
+    const label = kind === 'hook' ? 'Begin the case' : 'Continue';
+    el.innerHTML = `<div class="bar top"></div><div class="cin"><div class="ck">${esc(card.kicker)}</div><h1>${esc(card.headline)}</h1><div class="cl"></div><div class="cgo"><button class="btn primary" id="cineGo">${label} ▸</button><span class="cnote" id="cineNote">or press Enter or Space</span></div></div><div class="bar bot"></div>`;
+    const lines = el.querySelector('.cl'); let gone = false, auto = null;
+    const key = (e) => { if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space' || e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); sfx.click(); end(); } };
+    const end = () => { if (gone) return; gone = true; clearInterval(auto); removeEventListener('keydown', key, true); stop(); el.classList.add('out'); setTimeout(() => { el.remove(); done(); }, 450); };
+    addEventListener('keydown', key, true);
     el.querySelector('#cineGo').onclick = () => { sfx.click(); end(); };
     sting(kind === 'hook' ? 'reveal' : 'cliff');
     (async () => {
@@ -267,10 +273,14 @@ function cine(card, kind = 'hook') {
         if (gone) return;
         const c = CAST[who] || CAST.meera;
         const row = document.createElement('p'); row.innerHTML = `<b style="color:${c.color}">${esc(c.name)}</b> ${esc(shown(text))}`; lines.appendChild(row);
-        await say(text, { who });
+        await Promise.race([say(text, { who }), new Promise(r => setTimeout(r, 4000 + text.length * 90))]);
         await new Promise(r => setTimeout(r, 450));
       }
-      if (!gone) el.querySelector('#cineGo').classList.add('primary');
+      if (gone) return;
+      // move on by itself a few seconds after the last line, with a visible countdown
+      let n = 4; const note = el.querySelector('#cineNote');
+      const tick = () => { if (gone) return; if (n <= 0) return end(); note.textContent = `Starting in ${n}… or press Enter or Space`; n--; };
+      tick(); auto = setInterval(tick, 1000);
     })();
   });
 }
@@ -450,6 +460,11 @@ function pairHTML(p, focus) {
         ${crpc}
       </div><div class="pnote">${esc(p.note)}</div>${teacherForPair(p.key)}</div>`;
 }
+// a section on screen that has no word-for-word pair yet: its numbers, chapter, what the game taught, and the teacher
+function cardHTML(c) {
+  const notes = c.notes.length ? `<div class="tx">${c.notes.map(t => `<p>${esc(t)}</p>`).join('')}</div>` : '';
+  return `<div class="pair card"><h3>BNSS s.${esc(c.n)}${c.old && c.old !== c.n ? ` <span class="muted">(old CrPC s.${esc(c.old)})</span>` : ''}</h3><div class="pcols"><div class="pcol"><div class="lab">${esc(c.chap || 'BNSS 2023')}</div>${notes || '<div class="tx muted">The game names this section here; its full text is not in the book yet.</div>'}</div></div>${notes ? '<div class="pnote">What the game teaches about it. The full text of this section is not in the book yet.</div>' : ''}${teacherHTML([c.n], { whole: false })}</div>`;
+}
 // the offences the game turns on: IPC beside BNS, word for word, with what each sets off under the BNSS
 function offPairHTML(o, focus) {
   const pr = o.yrs ? procedureOf(o) : null;
@@ -471,15 +486,17 @@ function openBook({ back = null, view = 'topic', focus = null, keys = null, push
   noteBook();
   if (!task && !pauseOpen && canPause()) { pauseGame(); push = true; }
   let list = keys ? PAIRS.filter(p => keys.includes(p.key)) : topicPairs();
-  if (!list.length) view = view === 'topic' ? 'all' : view;
+  const cards = keys ? [] : topicCards();
+  if (!list.length && !cards.length) view = view === 'topic' ? 'all' : view;
   let body;
   if (view === 'topic') {
-    body = `<p class="muted small">Showing ${list.length === 1 ? 'the section' : 'the sections'} being discussed now.</p>` + list.map(p => pairHTML(p, focus)).join('');
+    const n = list.length + cards.length;
+    body = `<p class="muted small">Showing ${n === 1 ? 'the section' : 'the sections'} on screen now.</p>` + cards.map(cardHTML).join('') + list.map(p => pairHTML(p, focus)).join('');
   } else if (view === 'all') {
     const eps = [...new Set(PAIRS.map(p => p.ep))];
     body = eps.map(e => { const E2 = EPISODES.find(x => x.id === e); return `<h3 class="bookep">Level ${E2 ? E2.num + ' · ' + esc(E2.title) : esc(e)}</h3>` + PAIRS.filter(p => p.ep === e).map(p => pairHTML(p, focus)).join(''); }).join('');
   } else body = offencesHTML(focus);
-  const hasTopic = !!list.length && (running || keys);
+  const hasTopic = !!(list.length || cards.length) && (running || keys);
   const c = modal(`<div class="book"><h2>${view === 'offences' ? 'IPC ⇄ BNS: the offences' : 'CrPC ⇄ BNSS'}</h2><p class="muted small">Word for word from the bare Acts. Highlighted words are the ones that changed.</p>
     <div class="tabs">${hasTopic ? `<button class="btn small ${view === 'topic' ? 'on' : ''}" id="bkT">Sections now</button>` : ''}<button class="btn small ${view === 'all' ? 'on' : ''}" id="bkS">All sections in the game</button><button class="btn small ${view === 'offences' ? 'on' : ''}" id="bkO">The offences (IPC ⇄ BNS)</button></div>
     ${body}<div class="row"><span class="spacer"></span><button class="btn primary" id="bkBack">${task ? 'Done reading' : 'Back'}</button></div></div>`, { push, wide: true });

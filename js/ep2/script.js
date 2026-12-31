@@ -52,6 +52,7 @@ export const FILMS = {
 
 export const L = {
   dlIntro1: { who: 'meera', text: 'Last night we arrested Kaagaz on the sea link, without a warrant. The clock started then: twenty-four hours to produce him before a Magistrate.' },
+  dlRule: { who: 'meera', text: 'The rules of the drive, Inspector. Section 58, the old 57: produce him before a Magistrate within twenty-four hours, not counting the journey. The nearest Magistrate will do, whether he has jurisdiction over the forgery or not. And to keep him longer, only a Magistrate\'s order under section 187.' },
   dlIntro2: { who: 'kaagaz', text: 'Twenty-four hours, Inspector! One traffic jam and I walk out of your lock-up a free man.' },
   dlWin: { who: 'meera', text: 'Produced before the Magistrate in time. Section 58 is satisfied, and only a Magistrate\'s order under section 187 can keep him in custody now.' },
   dlLose1: { who: 'kaagaz', text: 'Twenty-four hours are up! Open the lock-up, Inspector. Goodbye!' },
@@ -159,7 +160,7 @@ export const GATES = [
 
 export const DEADLINE = {
   start: 'Arrested on the sea link last night',
-  intro: ['dlIntro1', 'dlIntro2'], win: ['dlWin'], lose: ['dlLose1', 'dlLose2', 'dlLose3'],
+  intro: ['dlIntro1', 'dlRule', 'dlIntro2'], win: ['dlWin'], lose: ['dlLose1', 'dlLose2', 'dlLose3'],
   gates: [
     { q: 'He was arrested without a warrant. Before whom must he be produced?', lanes: ['A Magistrate', 'Sessions Judge', 'Police Commissioner'], a: 0 },
     { q: 'The twenty-four hours do not count...', lanes: ['Sundays', 'The journey', 'Night hours'], a: 1 },

@@ -71,7 +71,7 @@ export const CLASSES = {
       { book: '232', say: 'Open the book at section 232. Find the two provisos that the old section 209 never had.', ask: 'Open the book at section 232 BNSS and find the two new provisos.' },
       { board: { head: 'Late committal (s.362) and submission (s.364)', cols: [
           { title: 's.362 (old 323): commit', lines: ['Any stage before signing the judgment', 'Case "ought to be tried" by the Court of Session', 'Magistrate SHALL commit it', 'Then Chapter XIX applies'] },
-          { title: 's.364 (old 325): submit', lines: ['After hearing evidence of both sides', 'Accused guilty, needs punishment different in kind or more severe', 'Or, for a second class Magistrate, a bond under s.125', 'MAY record opinion, submit, forward to the CJM'] }] },
+          { title: 's.364 (old 325): submit', lines: ['After hearing evidence of both sides', 'Accused guilty, needs punishment different in kind or more severe', 'Or, for a second class Magistrate, a bond or bail bond under s.125 (CrPC: a bond under s.106)', 'MAY record opinion, submit, forward to the CJM'] }] },
         lines: ['Section 362 is late committal. At any stage before signing the judgment, even after the charge, if the case ought to be tried by the Court of Session, the Magistrate shall commit it. Think of the gravity of the offence and the public interest.', 'Section 364 is submission. The Magistrate finds the accused guilty but cannot give enough punishment. He may record his opinion and send the case to the Chief Judicial Magistrate, who may examine the parties, recall witnesses, take more evidence and pass judgment. Your teacher called it a fresh trial. The bare Act lists those powers.'] },
     ],
     check: [

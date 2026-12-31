@@ -2,13 +2,14 @@
 // a section. Some readings quote the old CrPC, some twist the meaning, and some are right. The player, the police
 // officer in the case, first says whether the submission is right, then picks the exact law that settles it.
 // © 2026 Aristotle. All rights reserved.
-import { flyCam, wait, gameNow } from '../engine.js?v=dc9fbb31';
-import { sfx, fx, say, stop } from '../audio.js?v=dc9fbb31';
-import { choose, reveal } from './choice.js?v=dc9fbb31';
-import { esc } from '../ui.js?v=dc9fbb31';
+import { flyCam, wait, gameNow } from '../engine.js?v=22a8b095';
+import { sfx, fx, say, stop } from '../audio.js?v=22a8b095';
+import { choose, reveal } from './choice.js?v=22a8b095';
+import { esc } from '../ui.js?v=22a8b095';
 
-import { RULINGS, OBJ } from '../data/rulings.js?v=dc9fbb31';
-import { showPanel, hidePanel } from '../ui.js?v=dc9fbb31';
+import { RULINGS, OBJ, BACK, REPLY, OBJECT } from '../data/rulings.js?v=22a8b095';
+import { showPanel, hidePanel, autoGo } from '../ui.js?v=22a8b095';
+import E from '../engine.js?v=22a8b095';
 export { RULINGS, OBJ };
 const WHO = { def: { name: 'The defence', key: 'def', cam: 'def' }, pp: { name: 'The Public Prosecutor', key: 'pp', cam: 'pp' } };
 
@@ -39,10 +40,10 @@ function patienceBar() {
 }
 function note(html) {
   const p = showPanel(html, '<button class="btn primary" data-act="go">Continue</button>');
-  return new Promise(r => { const b = p.querySelector('[data-act=go]'); b.focus({ preventScroll: true }); b.onclick = () => { sfx.click(); hidePanel(); r(); }; });
+  return new Promise(r => { const b = p.querySelector('[data-act=go]'); b.focus({ preventScroll: true }); b.onclick = () => { sfx.click(); hidePanel(); r(); }; autoGo(b, html, { isPaused: () => E.paused }); });
 }
 export async function runArgue({ G, CH, items, judge = 'mag', seconds = 0, part = 'argue', kicker = 'Arguments before the court' }) {
-  let correct = 0;
+  let correct = 0, objCount = 0;
   const flash = document.getElementById('flash');
   const P = CH.people;
   const pat = patienceBar();
@@ -70,9 +71,20 @@ export async function runArgue({ G, CH, items, judge = 'mag', seconds = 0, part 
     let ok1;
     if (objected) {
       fx.gavel && fx.gavel();
-      flyCam(...CH.cams.pp, 0.6); P.pp.userData.armPose = 'argue';
-      await G.talk([{ who: 'pp', text: w.key === 'pp' ? OBJ.correct : OBJ.object }]);
-      P.pp.userData.armPose = null;
+      // the other side objects, the maker of the submission argues back, and the objector answers before the ruling
+      const objector = w.key === 'def' ? 'pp' : 'def';
+      const pool = BACK[it.tag] || BACK[it.right ? 'correct' : 'meaning'];
+      const back = it.back || pool[(n + objCount) % pool.length];
+      const reply = it.reply || REPLY[(n + objCount) % REPLY.length];
+      objCount++;
+      flyCam(...CH.cams[objector], 0.6); P[objector === 'def' ? 'defence' : 'pp'].userData.armPose = 'argue';
+      await G.talk([{ who: objector, text: OBJECT[w.key] }]);
+      P[objector === 'def' ? 'defence' : 'pp'].userData.armPose = null;
+      flyCam(...CH.cams[w.cam], 0.6); speaker.userData.armPose = 'argue';
+      await G.talk([{ who: w.key, text: back }]);
+      speaker.userData.armPose = null;
+      flyCam(...CH.cams[objector], 0.6);
+      await G.talk([{ who: objector, text: reply }]);
       flyCam(...CH.cams.bench, 0.6);
       await G.talk([{ who: judge, text: it.right ? OBJ.overruled : RULINGS.sustained }]);
       ok1 = !it.right;
@@ -121,7 +133,7 @@ export async function runAmicus({ G, CH, items, judge = 'mag', seconds = 0, part
   let correct = 0;
   for (let n = 0; n < items.length; n++) {
     const it = items[n];
-    G.setTopic && G.setTopic(it.keys || [], it.ask);
+    G.setTopic && (G.setTopic(it.ask).length || G.setTopic(it.keys || []));
     flyCam(...CH.cams.bench, 1.0); P.judge && (P.judge.userData.armPose = 'argue');
     G.hud(false); await G.talk([{ who: judge, text: it.ask }]); G.hud(true);
     P.judge && (P.judge.userData.armPose = null);

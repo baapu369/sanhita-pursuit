@@ -1,8 +1,8 @@
 // Sanhita Pursuit — recorded voices, browser speech fallback, music and sound effects made in code
 // © 2026 Aristotle. All rights reserved.
-import { shown } from './data/crpcnotes.js?v=dc9fbb31';
+import { shown } from './data/crpcnotes.js?v=22a8b095';
 export const settings = {
-  voice: 'recorded', rate: 1, narrate: true, music: 0.35, sfx: 0.8, muted: false,
+  voice: 'recorded', rate: 1.12, narrate: true, music: 0.35, sfx: 0.8, muted: false,
   voiceSrc: 'device', // 'device' (default): Edge's natural Indian English voices when present, else the recordings; 'recorded': always the recordings
 };
 
@@ -37,7 +37,7 @@ export function pickVoice() {
   return (chosen = en.find(v => mal.test(v.name) && !/female/i.test(v.name)) || en[0] || voices[0]);
 }
 // ---- this device's own Indian English voices (Edge: Neerja, Prabhat; Windows: Heera, Ravi; Android: Google English India) ----
-const FEMALE = new Set(['meera', 'mag', 'pp', 'vidhi', 'cjm', 'asha']);
+export const FEMALE = new Set(['meera', 'mag', 'pp', 'vidhi', 'cjm', 'asha']);
 const isIN = v => /en[-_]IN/i.test(v.lang) || /india/i.test(v.name);
 const FEM_RE = /neerja|heera|aditi|veena|isha|kajal|swara|female/i, MAL_RE = /prabhat|ravi|hemant|rishi|madhur|\bmale/i;
 export function indianVoices() {
@@ -245,20 +245,24 @@ export function say(text, { force = false, who = null, chain = false } = {}) {
       const vv = dv || chosen;
       if (vv) { u.voice = vv; u.lang = vv.lang; } else u.lang = 'en-IN';
       // with a real Indian voice, keep pitch near natural so it does not sound robotic
-      u.rate = settings.rate * (dv ? 0.5 + cast.rate * 0.5 : cast.rate); u.pitch = dv ? Math.max(0.5, Math.min(1.6, 1 + (cast.pitch - 1) * 0.35 + dd.shift)) : cast.pitch; u.volume = 1;
+      const feel = /!/.test(piece) ? { r: 1.07, p: 0.06 } : /\?\s*$/.test(piece) ? { r: 1.02, p: 0.04 } : { r: 1, p: 0 };
+      u.rate = settings.rate * feel.r * (dv ? 0.5 + cast.rate * 0.5 : cast.rate); u.pitch = Math.max(0.5, Math.min(1.7, (dv ? 1 + (cast.pitch - 1) * 0.35 + dd.shift : cast.pitch) + feel.p)); u.volume = 1;
       live.add(u);
       let done = false, started = false;
       const words = u.text.split(' ').length;
       const fin = () => { if (done) return; done = true; clearTimeout(guard); live.delete(u); if (st.paused) return; st.i++; st.off = 0; next(); };
       u.onstart = () => { started = true; };
-      u.onboundary = e => { if (!e.name || e.name === 'word') st.word = base + e.charIndex; };
+      let lastB = Date.now(); const t0 = Date.now(), cap = (6 + words * 0.75 / settings.rate) * 1000;
+      u.onboundary = e => { lastB = Date.now(); if (!e.name || e.name === 'word') st.word = base + e.charIndex; };
       u.onend = fin; u.onerror = fin;
-      // safety net only: generous, so it never cuts a sentence short
+      // safety net: keep waiting while words are still coming, but never past a hard cap, and move on once the
+      // last word has been reached and nothing more is heard
       const guard = setTimeout(function chk() {
         if (done || st.paused) return;
-        if (synth.speaking && started) { setTimeout(chk, 1500); return; }
+        const nearEnd = st.word - base >= piece.length * 0.85;
+        if (synth.speaking && started && Date.now() - t0 < cap && !(nearEnd && Date.now() - lastB > 2200)) { setTimeout(chk, 700); return; }
         fin();
-      }, (2 + words * 0.6 / settings.rate) * 1000 + 3000);
+      }, (1 + words * 0.42 / settings.rate) * 1000 + 1500);
       synth.speak(u);
       if (synth.paused) synth.resume();
     };

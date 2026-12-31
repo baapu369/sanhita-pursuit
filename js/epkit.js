@@ -1,33 +1,33 @@
 // The episode kit: plays an episode written as a list of beats (walk, film, class break, arguments, quiz,
 // word by word, sorting, chase). Episodes 2 onwards are written this way, so a new class only needs a script.
 // © 2026 Aristotle. All rights reserved.
-import { setScene, flyCam, wait, removeLabels, disposeScene, textPlane } from './engine.js?v=dc9fbb31';
-import { say, stop, registerClips, preloadClips, setMusic, fx, sfx } from './audio.js?v=dc9fbb31';
-import { buildCity, BOUNDS } from './world/city.js?v=dc9fbb31';
-import { buildCourt } from './world/court.js?v=dc9fbb31';
-import { buildRoad } from './world/road.js?v=dc9fbb31';
-import { buildClassroom } from './world/classroom.js?v=dc9fbb31';
-import { makePerson } from './world/people.js?v=dc9fbb31';
-import { makeWalker } from './walker.js?v=dc9fbb31';
-import { playFilm } from './film.js?v=dc9fbb31';
-import { choose, reveal } from './games/choice.js?v=dc9fbb31';
-import { runSort } from './games/sort.js?v=dc9fbb31';
-import { runChase } from './games/chase.js?v=dc9fbb31';
-import { runWordByWord } from './games/wordbyword.js?v=dc9fbb31';
-import { runArgue, runAmicus } from './games/argue.js?v=dc9fbb31';
-import { runDrill } from './games/drill.js?v=dc9fbb31';
-import { AMICUS } from './data/amicus.js?v=dc9fbb31';
-import { runDeadline } from './games/deadline.js?v=dc9fbb31';
-import { runRaid, runRaidReview } from './games/raid.js?v=dc9fbb31';
-import { runBoss } from './games/boss.js?v=dc9fbb31';
-import { BOSS } from './data/boss.js?v=dc9fbb31';
-import { RAID, RAID_REVIEW } from './data/raid.js?v=dc9fbb31';
-import { DIAGRAMS } from './data/diagrams.js?v=dc9fbb31';
-import { showDiagram, hideDiagram } from './diagram.js?v=dc9fbb31';
-import { runIntro } from './intro.js?v=dc9fbb31';
-import { applyScenes, expand } from './data/scenes.js?v=dc9fbb31';
-import { buildDen } from './world/den.js?v=dc9fbb31';
-import { esc, showPanel, hidePanel } from './ui.js?v=dc9fbb31';
+import { setScene, flyCam, wait, removeLabels, disposeScene, textPlane } from './engine.js?v=22a8b095';
+import { say, stop, registerClips, preloadClips, setMusic, fx, sfx } from './audio.js?v=22a8b095';
+import { buildCity, BOUNDS } from './world/city.js?v=22a8b095';
+import { buildCourt } from './world/court.js?v=22a8b095';
+import { buildRoad } from './world/road.js?v=22a8b095';
+import { buildClassroom } from './world/classroom.js?v=22a8b095';
+import { makePerson } from './world/people.js?v=22a8b095';
+import { makeWalker } from './walker.js?v=22a8b095';
+import { playFilm } from './film.js?v=22a8b095';
+import { choose, reveal } from './games/choice.js?v=22a8b095';
+import { runSort } from './games/sort.js?v=22a8b095';
+import { runChase } from './games/chase.js?v=22a8b095';
+import { runWordByWord } from './games/wordbyword.js?v=22a8b095';
+import { runArgue, runAmicus } from './games/argue.js?v=22a8b095';
+import { runDrill } from './games/drill.js?v=22a8b095';
+import { AMICUS } from './data/amicus.js?v=22a8b095';
+import { runDeadline } from './games/deadline.js?v=22a8b095';
+import { runRaid, runRaidReview } from './games/raid.js?v=22a8b095';
+import { runBoss } from './games/boss.js?v=22a8b095';
+import { BOSS } from './data/boss.js?v=22a8b095';
+import { RAID, RAID_REVIEW } from './data/raid.js?v=22a8b095';
+import { DIAGRAMS } from './data/diagrams.js?v=22a8b095';
+import { showDiagram, hideDiagram } from './diagram.js?v=22a8b095';
+import { runIntro } from './intro.js?v=22a8b095';
+import { applyScenes, expand } from './data/scenes.js?v=22a8b095';
+import { buildDen } from './world/den.js?v=22a8b095';
+import { esc, showPanel, hidePanel } from './ui.js?v=22a8b095';
 
 const COURTS = { magCourt: 'mag', hcHall: 'hc', sessions: 'sessions', cjm: 'cjm' };
 export const JUDGE_OF = { magCourt: 'mag', hcHall: 'judge', sessions: 'sj', cjm: 'cjm' };
@@ -128,10 +128,26 @@ export function makeRun(S, CLIPS) {
         if (b.music) setMusic(b.music);
         for (let n = 0; n < items.length; n++) {
           const q = items[n];
-          const res = await choose({ kicker: (b.kicker || 'Your call') + ` · ${n + 1} of ${items.length}`, title: q.q, html: q.situ ? `<p class="situ">${esc(q.situ)}</p>` : '', options: q.options, seconds: challenge ? 30 : 0, shuffle: true });
+          const res = await choose({ kicker: (b.kicker || 'Your call') + ` · ${n + 1} of ${items.length}` + (q.from ? ` · taught in Level ${String(q.from).replace('ep', '')}` : ''), title: q.q, html: q.situ ? `<p class="situ">${esc(q.situ)}</p>` : '', options: q.options, seconds: challenge ? 30 : 0, shuffle: true });
           const ok = res.i === q.a; G.record(b.part || 'quiz', ok);
           if (ok) { sfx.correct(); G.score(100); } else { sfx.wrong(); G.score(-40); G.escape(6); }
           await reveal(res, q.a, q.why);
+        }
+      },
+      // Case memory: a section taught in an earlier level comes back in the story, and the player recalls it
+      async recall(b) {
+        const items = (S.RECALL || {})[b.key] || []; if (!items.length) return;
+        if (b.place) { const X = usePlace(b.place); if (b.cam && X.cams[b.cam]) flyCam(...X.cams[b.cam], 1); inCity = false; }
+        W.enabled = false; G.objective(b.obj || 'Case memory: an old section comes back');
+        for (let n = 0; n < items.length; n++) {
+          const q = items[n];
+          if (q.lines) { G.hud(false); await G.talk(linesOf(q.lines)); G.hud(true); }
+          const lv = String(q.from || '').replace('ep', '');
+          const res = await choose({ kicker: `Case memory · taught in Level ${lv}`, title: q.q, html: q.situ ? `<p class="situ">${esc(q.situ)}</p>` : '', options: q.options, seconds: challenge ? 30 : 0, shuffle: true });
+          const ok = res.i === (q.a || 0); G.record(b.part || 'recall', ok);
+          if (ok) { sfx.correct(); G.score(100); } else { sfx.wrong(); G.score(-40); G.escape(5); }
+          if (q.keys && G.secResult) q.keys.forEach(k => G.secResult(k, ok));
+          await reveal(res, q.a || 0, q.why + (lv ? ` <span class="muted small">(Level ${esc(lv)})</span>` : ''));
         }
       },
       async argue(b) {

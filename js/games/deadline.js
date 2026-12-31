@@ -2,11 +2,12 @@
 // CrPC). The clock runs as you drive; traffic and wrong turns cost hours, right answers at the junctions save them.
 // Miss it and the prisoner walks free. Reusable: give it junction questions and a clock.
 // © 2026 Aristotle. All rights reserved.
-import E from '../engine.js?v=dc9fbb31';
-import { sfx, fx, setMusicIntensity } from '../audio.js?v=dc9fbb31';
-import { LANES, paintSign } from '../world/road.js?v=dc9fbb31';
-import { esc } from '../ui.js?v=dc9fbb31';
+import E from '../engine.js?v=22a8b095';
+import { sfx, fx, setMusicIntensity } from '../audio.js?v=22a8b095';
+import { LANES, paintSign } from '../world/road.js?v=22a8b095';
+import { esc } from '../ui.js?v=22a8b095';
 
+import { setTopic } from '../topic.js?v=22a8b095';
 export function runDeadline({ R, gates, hoursLeft = 24, start = 'Arrested at the toll plaza', speed = 18, hourPerSec = 0.32, onResult }) {
   const hud = document.getElementById('chaseHud'), qEl = document.getElementById('chaseQ'), gapEl = document.getElementById('chaseGap');
   const btnL = document.getElementById('laneL'), btnR = document.getElementById('laneR');
@@ -27,7 +28,7 @@ export function runDeadline({ R, gates, hoursLeft = 24, start = 'Arrested at the
   const draw = () => { clock.innerHTML = `<div class="cl">${esc(start)} · time left to produce him before a Magistrate</div><div class="ct ${left < 4 ? 'low' : ''}">${fmt(left)}</div><div class="cl">Traffic costs 2 hours · a wrong turn costs 3 · a right answer saves 1</div>`; };
   const showQ = () => {
     if (gi >= gates.length) { qEl.innerHTML = '<b>The Magistrate\'s court is ahead.</b> Keep going!'; return; }
-    const G = gates[gi]; const names = ['Left', 'Middle', 'Right'];
+    const G = gates[gi]; const names = ['Left', 'Middle', 'Right']; setTopic(G.q);
     qEl.innerHTML = `<div class="qn">Junction ${gi + 1} of ${gates.length}</div><div class="qt">${esc(G.q)}</div><div class="ql">${G.lanes.map((l, k) => `<span><i>${names[k]}</i> ${esc(l)}</span>`).join('')}</div>`;
   };
   draw(); showQ(); setMusicIntensity(1.05);
