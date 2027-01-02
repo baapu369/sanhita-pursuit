@@ -1,12 +1,12 @@
 // Typed answers: the player types a section number with no options to lean on. Accepts the forms lawyers write:
 // 167, s.167, s 167, sec 167, section 167, u/s 167, 167 CrPC, 154(3), s.154 (3). Two tries, then a clue, then the answer.
 // © 2026 Aristotle. All rights reserved.
-import { showPanel, hidePanel, esc, autoGo } from '../ui.js?v=22a8b095';
-import { sfx } from '../audio.js?v=22a8b095';
-import E, { gameNow } from '../engine.js?v=22a8b095';
+import { showPanel, hidePanel, esc, autoGo } from '../ui.js?v=0c5afef8';
+import { sfx } from '../audio.js?v=0c5afef8';
+import E, { gameNow } from '../engine.js?v=0c5afef8';
 
 // "u/s 154 (3) CrPC" -> { n: '154', sub: '(3)' }
-import { setTopic } from '../topic.js?v=22a8b095';
+import { setTopic } from '../topic.js?v=0c5afef8';
 export function parseSection(s) {
   const t = String(s || '').toLowerCase().replace(/u\/s|under section|sections?|sec\.?|ss?\.|crpc|bnss|bns|ipc|code|sanhita/g, ' ');
   const m = t.match(/(\d{1,3})\s*((?:\(\s*[0-9a-z]+\s*\)\s*)*)/);

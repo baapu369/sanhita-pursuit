@@ -2,14 +2,14 @@
 // a section. Some readings quote the old CrPC, some twist the meaning, and some are right. The player, the police
 // officer in the case, first says whether the submission is right, then picks the exact law that settles it.
 // © 2026 Aristotle. All rights reserved.
-import { flyCam, wait, gameNow } from '../engine.js?v=22a8b095';
-import { sfx, fx, say, stop } from '../audio.js?v=22a8b095';
-import { choose, reveal } from './choice.js?v=22a8b095';
-import { esc } from '../ui.js?v=22a8b095';
+import { flyCam, wait, gameNow } from '../engine.js?v=0c5afef8';
+import { sfx, fx, say, stop } from '../audio.js?v=0c5afef8';
+import { choose, reveal } from './choice.js?v=0c5afef8';
+import { esc } from '../ui.js?v=0c5afef8';
 
-import { RULINGS, OBJ, BACK, REPLY, OBJECT } from '../data/rulings.js?v=22a8b095';
-import { showPanel, hidePanel, autoGo } from '../ui.js?v=22a8b095';
-import E from '../engine.js?v=22a8b095';
+import { RULINGS, OBJ, BACK, REPLY, OBJECT } from '../data/rulings.js?v=0c5afef8';
+import { showPanel, hidePanel, autoGo } from '../ui.js?v=0c5afef8';
+import E from '../engine.js?v=0c5afef8';
 export { RULINGS, OBJ };
 const WHO = { def: { name: 'The defence', key: 'def', cam: 'def' }, pp: { name: 'The Public Prosecutor', key: 'pp', cam: 'pp' } };
 

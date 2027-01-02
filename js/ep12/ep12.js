@@ -1,7 +1,7 @@
 // Episode 12: played by the episode kit from its script. © 2026 Aristotle. All rights reserved.
-import * as S from './script.js?v=22a8b095';
-import { CLIPS } from '../data/voice-ep12.js?v=22a8b095';
-import { episode } from '../epkit.js?v=22a8b095';
+import * as S from './script.js?v=0c5afef8';
+import { CLIPS } from '../data/voice-ep12.js?v=0c5afef8';
+import { episode } from '../epkit.js?v=0c5afef8';
 const M = episode(S, CLIPS);
 export const { EP, FILMS, DIARY, PARTS, stage, run } = M;
 export { CLIPS };

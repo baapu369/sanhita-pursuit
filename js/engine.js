@@ -1,6 +1,6 @@
 // Sanhita Pursuit — 3D engine helpers (three.js, everything built in code)
 // © 2026 Aristotle. All rights reserved.
-import * as THREE from './lib/three.module.min.js?v=22a8b095';
+import * as THREE from './lib/three.module.min.js?v=0c5afef8';
 export { THREE };
 
 const E = {

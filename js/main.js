@@ -1,24 +1,25 @@
 // Sanhita Pursuit — title, inspectors, case board, settings, film library, results.
 // © 2026 Aristotle. All rights reserved.
-import { init, setScene, flyCam, clearTweens, setPaused, untilResumed, setGfx, gameNow, camExact } from './engine.js?v=22a8b095';
-import E from './engine.js?v=22a8b095';
-import { initStudy, markSeen, result as secResult, stateOf, dueKeys, nextDue, runRevision, noteBook } from './study.js?v=22a8b095';
-import { caseFilesOpen, draftsOpen, runCaseFile, runDraft, runExam, finalUnlocked, runOffenceDrill } from './practice.js?v=22a8b095';
-import { CASEFILES } from './data/casefiles.js?v=22a8b095';
-import { DRAFTS } from './data/drafts.js?v=22a8b095';
-import { shown } from './data/crpcnotes.js?v=22a8b095';
-import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, sting, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic, resumeAudio, clipDur, voiceInfo } from './audio.js?v=22a8b095';
-import { PAIRS, OFFENCES } from './data/sections.js?v=22a8b095';
-import { OFFPAIRS, GROUPS as OFFGROUPS, procedureOf } from './data/offences.js?v=22a8b095';
-import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js?v=22a8b095';
-import { setEp, setTopic, topicPairs, topicCards, teacherHTML, teacherForPair, TOPIC } from './topic.js?v=22a8b095';
-import { buildCity } from './world/city.js?v=22a8b095';
-import { playFilm } from './film.js?v=22a8b095';
-import { EPISODES } from './data/episodes.js?v=22a8b095';
-import './data/levels.js?v=22a8b095';
-import { SEASON } from './data/season.js?v=22a8b095';
-import { rankOf } from './career.js?v=22a8b095';
-import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js?v=22a8b095';
+import { init, setScene, flyCam, clearTweens, setPaused, untilResumed, setGfx, gameNow, camExact } from './engine.js?v=0c5afef8';
+import E from './engine.js?v=0c5afef8';
+import { initStudy, markSeen, result as secResult, stateOf, dueKeys, nextDue, runRevision, noteBook } from './study.js?v=0c5afef8';
+import { caseFilesOpen, draftsOpen, runCaseFile, runDraft, runExam, finalUnlocked, runOffenceDrill } from './practice.js?v=0c5afef8';
+import { CASEFILES } from './data/casefiles.js?v=0c5afef8';
+import { DRAFTS } from './data/drafts.js?v=0c5afef8';
+import { shown } from './data/crpcnotes.js?v=0c5afef8';
+import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, sting, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic, resumeAudio, clipDur, voiceInfo } from './audio.js?v=0c5afef8';
+import { PAIRS, OFFENCES } from './data/sections.js?v=0c5afef8';
+import { OFFPAIRS, GROUPS as OFFGROUPS, procedureOf } from './data/offences.js?v=0c5afef8';
+import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js?v=0c5afef8';
+import { setEp, setTopic, topicPairs, topicCards, teacherHTML, teacherForPair, TOPIC } from './topic.js?v=0c5afef8';
+import { buildCity } from './world/city.js?v=0c5afef8';
+import { playFilm } from './film.js?v=0c5afef8';
+import { EPISODES } from './data/episodes.js?v=0c5afef8';
+import './data/levels.js?v=0c5afef8';
+import { SEASON } from './data/season.js?v=0c5afef8';
+import { rankOf } from './career.js?v=0c5afef8';
+import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js?v=0c5afef8';
+import { initProgress } from './progress.js?v=0c5afef8';
 
 const KEY = 'sanhita-pursuit-v1';
 let S = load();
@@ -64,6 +65,7 @@ $('#deletePilot').onclick = () => { const p = me(); if (!p) return;
   const c = modal(`<h2>Remove ${esc(p.name)}?</h2><p>This removes the inspector and their progress on this device.</p><div class="row"><span class="spacer"></span><button class="btn ghost" id="dlNo">Keep</button><button class="btn primary" id="dlOk">Remove</button></div>`);
   c.querySelector('#dlNo').onclick = closeModal;
   c.querySelector('#dlOk').onclick = () => { S.players.splice(S.cur, 1); S.cur = S.players.length ? 0 : -1; save(); renderPlayers(); closeModal(); }; };
+{ const PG = initProgress({ KEY, getS: () => S, me, save }); $('#saveProg').onclick = PG.openSave; $('#loadProg').onclick = PG.openLoad; }
 document.querySelectorAll('.mode').forEach(m => m.onclick = () => { S.mode = m.dataset.mode; save(); renderModes(); sfx.click(); });
 $('#startBtn').onclick = () => {
   unlockAudio(); unlockSpeech();

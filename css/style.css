@@ -386,3 +386,12 @@ body:has(#film:not(.hidden)) #view{filter:saturate(.7) contrast(1.12) sepia(.1) 
 .cine .cnote{color:#cfc7b4;font-size:15px}
 span.teach.none{display:inline-block;padding:6px 10px;border-radius:10px;border:1px dashed rgba(255,255,255,.3);color:#c9cdd6;font-size:14px;line-height:1.3}
 .pair.card .tx p{margin:.3em 0}
+
+.savecode{font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:10px 12px;max-height:40vh;overflow:auto;margin:8px 0}
+.savecode div{display:flex;gap:12px;align-items:baseline;line-height:1.7}
+.savecode i{font-style:normal;opacity:.55;min-width:2.2em;text-align:right;user-select:none}
+.savecode code{white-space:pre;letter-spacing:.06em;user-select:all}
+.savecode.big code{font-size:22px}
+.codein{width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;letter-spacing:.06em;text-transform:uppercase;background:rgba(0,0,0,.35);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px}
+#ldErr:empty{display:none}
+#ldErr{color:#ff9b9b;font-weight:700}

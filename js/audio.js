@@ -1,6 +1,6 @@
 // Sanhita Pursuit — recorded voices, browser speech fallback, music and sound effects made in code
 // © 2026 Aristotle. All rights reserved.
-import { shown } from './data/crpcnotes.js?v=22a8b095';
+import { shown } from './data/crpcnotes.js?v=0c5afef8';
 export const settings = {
   voice: 'recorded', rate: 1.12, narrate: true, music: 0.35, sfx: 0.8, muted: false,
   voiceSrc: 'device', // 'device' (default): Edge's natural Indian English voices when present, else the recordings; 'recorded': always the recordings
@@ -77,7 +77,7 @@ export function voiceInfo() {
   const names = nat.map(v => v.name.replace(/^Microsoft /, '').replace(/ Online \(Natural\)/, '').replace(/ - .*$/, '')).slice(0, 4).join(', ');
   if (settings.voiceSrc !== 'device') return { ok: true, indian: false, text: nat.length ? `Using the game's recordings. This browser also has natural Indian voices: ${names}.` : "Using the game's recordings." };
   if (nat.length) return { ok: true, indian: true, text: `Using this browser's natural Indian English voices: ${names}.` };
-  return { ok: false, text: "No natural Indian English voice in this browser, so the game's recordings play. Open the game in Microsoft Edge for Neerja and Prabhat." };
+  return { ok: false, text: "No natural Indian English voice on this device, so the game's recordings play, and the device's own voice reads any line without a recording. For Indian voices on a tablet or phone, add English (India) in the device's text-to-speech settings. On a computer, Microsoft Edge has Neerja and Prabhat." };
 }
 
 // How a line with section numbers is read aloud by a device voice: "175(3) (CrPC 156(3))" -> "175 3, old C R P C 156 3,"
@@ -225,7 +225,9 @@ export function say(text, { force = false, who = null, chain = false } = {}) {
   if (file) return playClip(file, my).then(r => (r === null ? (my === token ? tts() : false) : r));
   return tts();
   function tts() {
-  if (!synth || !voices.length) return silent();
+  // some tablets list no voices until later; the line is then spoken in the device's default voice
+  if (!synth) return silent();
+  if (!voices.length) loadVoices();
   if (!chosen) pickVoice();
   const cast = CAST[who] || CAST.meera;
   const dev = usingDevice();
