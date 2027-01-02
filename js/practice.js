@@ -1,14 +1,14 @@
 // Case files, drafting rounds and the exams. All of them read their content from data files, so new classes
 // add case files, drafts and questions without touching this code.
 // (c) 2026 Aristotle. All rights reserved.
-import { CASEFILES } from './data/casefiles.js?v=475eb706';
-import { DRAFTS } from './data/drafts.js?v=475eb706';
-import { EPISODES } from './data/episodes.js?v=475eb706';
-import { choose, reveal } from './games/choice.js?v=475eb706';
-import { bank, askAbout, result, studyBar, noteBook } from './study.js?v=475eb706';
-import { esc, shuffle, modal, closeModal, showPanel, hidePanel } from './ui.js?v=475eb706';
-import { sfx } from './audio.js?v=475eb706';
-import { OFFPAIRS, OFFFACTS, procedureOf } from './data/offences.js?v=475eb706';
+import { CASEFILES } from './data/casefiles.js?v=afa6d0a5';
+import { DRAFTS } from './data/drafts.js?v=afa6d0a5';
+import { EPISODES } from './data/episodes.js?v=afa6d0a5';
+import { choose, reveal } from './games/choice.js?v=afa6d0a5';
+import { bank, askAbout, result, studyBar, noteBook } from './study.js?v=afa6d0a5';
+import { esc, shuffle, modal, closeModal, showPanel, hidePanel } from './ui.js?v=afa6d0a5';
+import { sfx } from './audio.js?v=afa6d0a5';
+import { OFFPAIRS, OFFFACTS, procedureOf } from './data/offences.js?v=afa6d0a5';
 
 const epNum = (id) => +String(id).replace(/\D/g, '');
 const built = () => EPISODES.filter(e => e.load).map(e => e.id);

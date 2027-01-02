@@ -2,14 +2,14 @@
 // a section. Some readings quote the old CrPC, some twist the meaning, and some are right. The player, the police
 // officer in the case, first says whether the submission is right, then picks the exact law that settles it.
 // © 2026 Aristotle. All rights reserved.
-import { flyCam, wait, gameNow } from '../engine.js?v=475eb706';
-import { sfx, fx, say, stop } from '../audio.js?v=475eb706';
-import { choose, reveal } from './choice.js?v=475eb706';
-import { esc } from '../ui.js?v=475eb706';
+import { flyCam, wait, gameNow } from '../engine.js?v=afa6d0a5';
+import { sfx, fx, say, stop } from '../audio.js?v=afa6d0a5';
+import { choose, reveal } from './choice.js?v=afa6d0a5';
+import { esc } from '../ui.js?v=afa6d0a5';
 
-import { RULINGS, OBJ, BACK, OPEN, SUSTAIN, OVERRULE, WRONG_GROUND, STEP_IN, ACCEPT, FIXED, FIX_END, NOT_FIXED, NOT_FIX_END } from '../data/rulings.js?v=475eb706';
-import { showPanel, hidePanel, autoGo } from '../ui.js?v=475eb706';
-import E from '../engine.js?v=475eb706';
+import { RULINGS, OBJ, BACK, OPEN, SUSTAIN, OVERRULE, WRONG_GROUND, STEP_IN, ACCEPT, FIXED, FIX_END, NOT_FIXED, NOT_FIX_END } from '../data/rulings.js?v=afa6d0a5';
+import { showPanel, hidePanel, autoGo } from '../ui.js?v=afa6d0a5';
+import E from '../engine.js?v=afa6d0a5';
 export { RULINGS, OBJ };
 const WHO = { def: { name: 'The defence', key: 'def', cam: 'def' }, pp: { name: 'The Public Prosecutor', key: 'pp', cam: 'pp' } };
 

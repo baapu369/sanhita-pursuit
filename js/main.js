@@ -1,30 +1,45 @@
 // Sanhita Pursuit — title, inspectors, case board, settings, film library, results.
 // © 2026 Aristotle. All rights reserved.
-import { init, setScene, flyCam, clearTweens, setPaused, untilResumed, setGfx, gameNow, camExact } from './engine.js?v=475eb706';
-import E from './engine.js?v=475eb706';
-import { initStudy, markSeen, result as secResult, stateOf, dueKeys, nextDue, runRevision, noteBook } from './study.js?v=475eb706';
-import { caseFilesOpen, draftsOpen, runCaseFile, runDraft, runExam, finalUnlocked, runOffenceDrill } from './practice.js?v=475eb706';
-import { CASEFILES } from './data/casefiles.js?v=475eb706';
-import { DRAFTS } from './data/drafts.js?v=475eb706';
-import { shown } from './data/crpcnotes.js?v=475eb706';
-import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, sting, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic, resumeAudio, clipDur, voiceInfo, voiceProgress } from './audio.js?v=475eb706';
-import { PAIRS, OFFENCES } from './data/sections.js?v=475eb706';
-import { OFFPAIRS, GROUPS as OFFGROUPS, procedureOf } from './data/offences.js?v=475eb706';
-import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js?v=475eb706';
-import { setEp, setTopic, topicPairs, topicCards, teacherHTML, teacherForPair, TOPIC } from './topic.js?v=475eb706';
-import { buildCity } from './world/city.js?v=475eb706';
-import { playFilm } from './film.js?v=475eb706';
-import { EPISODES } from './data/episodes.js?v=475eb706';
-import './data/levels.js?v=475eb706';
-import { SEASON } from './data/season.js?v=475eb706';
-import { rankOf } from './career.js?v=475eb706';
-import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js?v=475eb706';
-import { initProgress } from './progress.js?v=475eb706';
+import { init, setScene, flyCam, clearTweens, setPaused, untilResumed, setGfx, gameNow, camExact } from './engine.js?v=afa6d0a5';
+import E from './engine.js?v=afa6d0a5';
+import { initStudy, markSeen, result as secResult, stateOf, dueKeys, nextDue, runRevision, noteBook } from './study.js?v=afa6d0a5';
+import { caseFilesOpen, draftsOpen, runCaseFile, runDraft, runExam, finalUnlocked, runOffenceDrill } from './practice.js?v=afa6d0a5';
+import { CASEFILES } from './data/casefiles.js?v=afa6d0a5';
+import { DRAFTS } from './data/drafts.js?v=afa6d0a5';
+import { shown } from './data/crpcnotes.js?v=afa6d0a5';
+import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, sting, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic, resumeAudio, clipDur, voiceInfo, voiceProgress } from './audio.js?v=afa6d0a5';
+import { PAIRS, OFFENCES } from './data/sections.js?v=afa6d0a5';
+import { OFFPAIRS, GROUPS as OFFGROUPS, procedureOf } from './data/offences.js?v=afa6d0a5';
+import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js?v=afa6d0a5';
+import { setEp, setTopic, topicPairs, topicCards, teacherHTML, teacherForPair, TOPIC } from './topic.js?v=afa6d0a5';
+import { buildCity } from './world/city.js?v=afa6d0a5';
+import { playFilm } from './film.js?v=afa6d0a5';
+import { EPISODES } from './data/episodes.js?v=afa6d0a5';
+import './data/levels.js?v=afa6d0a5';
+import { SEASON } from './data/season.js?v=afa6d0a5';
+import { rankOf } from './career.js?v=afa6d0a5';
+import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js?v=afa6d0a5';
+import { initProgress } from './progress.js?v=afa6d0a5';
+import { storeInit, storeSaved, onStatus, storeLine } from './store.js?v=afa6d0a5';
 
 const KEY = 'sanhita-pursuit-v1';
+// Progress is kept in this browser and, on the Claude page, in the player's own Claude account (store.js).
+await storeInit({ name: 'sp', mine: (k) => k === KEY || k === 'sp-gfx', stamp: 'sanhita-pursuit-saved-at', onNewer: newerFound });
 let S = load();
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } }
+function save(tick = false) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } storeSaved({ tick }); }
+// A newer copy in the Claude account turned up after the game had started: offer it on the title screen.
+function newerFound(at, applied, take) {
+  const use = () => { S = load() || S; Object.assign(settings, S.settings || {}); if (!$('#title').classList.contains('hidden')) showTitle(); toast('Your saved progress from the Claude account is loaded.'); };
+  if (applied) { use(); return; }
+  const el = $('#newerNote'); if (!el) return;
+  el.innerHTML = `<span>Your Claude account has newer progress, saved ${esc(new Date(at).toLocaleString())}.</span> <button class="btn small primary" id="nwUse">Use it</button> <button class="btn small ghost" id="nwKeep">Keep this device's</button>`;
+  el.classList.remove('hidden');
+  el.querySelector('#nwUse').onclick = () => { take(); el.classList.add('hidden'); use(); };
+  el.querySelector('#nwKeep').onclick = () => { el.classList.add('hidden'); save(); };
+}
+function paintStore(st) { const el = $('#storeNote'); if (!el) return; const l = storeLine(st); el.textContent = l.text; el.classList.toggle('warn', l.warn); }
+onStatus(paintStore);
 if (!S) S = { players: [], cur: -1, mode: 'learn', settings: {} };
 Object.assign(settings, S.settings || {});
 // Edge's natural Indian voices are the default from Dec 30; an earlier saved 'recorded' counts only if chosen by hand.
@@ -89,10 +104,17 @@ function showBoard() {
   p.rankSeen = Math.max(p.rankSeen ?? 0, rk.i); save();
   $('#episodes').innerHTML = EPISODES.map(ep => {
     const best = p.best[ep.id];
-    const state = ep.load ? (best ? `Solved · ${best.stars} star${best.stars > 1 ? 's' : ''} · best ${best.score} pts` : 'Open the file') : ep.next ? 'Built after your go-ahead' : 'Coming with the next lessons';
+    const rs = p.resume && p.resume[ep.id];
+    const state = ep.load && rs ? `Resume where you left off · saved ${fmtAgo(rs.at)}` : ep.load ? (best ? `Solved · ${best.stars} star${best.stars > 1 ? 's' : ''} · best ${best.score} pts` : 'Open the file') : ep.next ? 'Built after your go-ahead' : 'Coming with the next lessons';
     return `<button class="epcard ${ep.load ? '' : 'locked'} ${ep.next ? 'next' : ''}" data-id="${ep.id}" ${ep.load ? '' : 'aria-disabled="true"'}><span class="n">LEVEL ${ep.num} · ${esc(ep.cls)}</span><b>${esc(ep.title)}</b><span class="c">${esc(ep.topics)}</span>${ep.sections ? `<span class="s">${esc(ep.sections)}</span>` : ''}<span class="st">${state}</span></button>`;
   }).join('');
-  document.querySelectorAll('.epcard').forEach(b => b.onclick = () => { const ep = EPISODES.find(e => e.id === b.dataset.id); if (ep.load) startEpisode(ep); else toast(ep.next ? 'This episode is designed and will be built next.' : 'This lesson is added with the next set of classes.'); });
+  document.querySelectorAll('.epcard').forEach(b => b.onclick = () => { const ep = EPISODES.find(e => e.id === b.dataset.id); if (ep.load && p.resume && p.resume[ep.id]) askResume(ep, p.resume[ep.id]); else if (ep.load) startEpisode(ep); else toast(ep.next ? 'This episode is designed and will be built next.' : 'This lesson is added with the next set of classes.'); });
+}
+function fmtAgo(t) { const m = Math.round((Date.now() - (t || 0)) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} h ago` : new Date(t).toLocaleDateString(); }
+function askResume(ep, rs) {
+  const c = modal(`<h2>Level ${ep.num} · ${esc(ep.title)}</h2><p>You left this level midway, ${esc(fmtAgo(rs.at))}, with ${rs.score || 0} points. Pick up at the step you were on, or start the level again.</p><div class="row"><button class="btn ghost" id="rsNew">Start again</button><span class="spacer"></span><button class="btn primary" id="rsGo">Resume where I left off</button></div>`);
+  c.querySelector('#rsGo').onclick = () => { closeModal(); if (rs.mode) S.mode = rs.mode; startEpisode(ep, rs); };
+  c.querySelector('#rsNew').onclick = () => { closeModal(); startEpisode(ep); };
 }
 $('#boardTitle').onclick = showTitle;
 $('#boardSettings').onclick = () => openSettings();
@@ -289,19 +311,23 @@ function cine(card, kind = 'hook') {
 
 // ---------- playing an episode ----------
 let running = null;
-async function startEpisode(ep) {
+async function startEpisode(ep, resume = null) {
   hideAll(); bgOn = false;
   const mod = await ep.load();
-  const tally = {}; let score = 0, esc2 = 0, quitFns = [];
+  const tally = resume ? JSON.parse(JSON.stringify(resume.tally || {})) : {}; let score = resume ? resume.score || 0 : 0, esc2 = resume ? resume.esc || 0 : 0, quitFns = [];
   const p = me();
+  if (!resume && p.resume) { delete p.resume[ep.id]; save(); }
   $('#hud').classList.remove('hidden');
   $('#hudEp').textContent = `Level ${ep.num} · ${ep.title}`;
   setEp(ep.id);
   const setScore = () => { $('#hudScore').textContent = score; };
   const setEsc = () => { $('#hudEsc').style.width = Math.min(100, esc2) + '%'; };
-  score = 0; esc2 = 0; setScore(); setEsc();
+  setScore(); setEsc();
   const G = {
     mode: S.mode,
+    startAt: resume ? resume.i || 0 : 0,
+    // the player's place: saved at the start of every step, so a level left midway can be resumed there
+    checkpoint: (i) => { (p.resume ||= {})[ep.id] = { i, score, esc: esc2, tally: JSON.parse(JSON.stringify(tally)), mode: S.mode, at: Date.now() }; save(true); },
     hud: (on) => $('#hud').classList.toggle('hidden', !on),
     objective: (t) => { $('#hudObj').textContent = t; },
     score: (n) => { score = Math.max(0, score + n); setScore(); },
@@ -325,7 +351,7 @@ async function startEpisode(ep) {
   token.quit = () => { quitFns.forEach(f => f()); };
   const story = SEASON[ep.id] || {};
   try {
-    if (story.hook) { $('#hud').classList.add('hidden'); setMusic('tense'); await cine(story.hook, 'hook'); $('#hud').classList.remove('hidden'); }
+    if (story.hook && !resume) { $('#hud').classList.add('hidden'); setMusic('tense'); await cine(story.hook, 'hook'); $('#hud').classList.remove('hidden'); }
     const res = await mod.run(G);
     if (running !== token) return;
     running = null;
@@ -335,7 +361,7 @@ async function startEpisode(ep) {
   } catch (e) { console.error(e); if (running === token) { running = null; toast('Something went wrong. Back to the case board.'); showBoard(); } }
 }
 $('#hudMenu').onclick = () => {
-  const c = modal(`<h2>Menu</h2><p class="muted">The case keeps running in the background.</p><div class="row"><button class="btn" id="mSet">Voice and sound</button><button class="btn" id="mQuit">Leave the case (progress in this episode is lost)</button><span class="spacer"></span><button class="btn primary" id="mBack">Back to the case</button></div>`);
+  const c = modal(`<h2>Menu</h2><p class="muted">The case keeps running in the background.</p><div class="row"><button class="btn" id="mSet">Voice and sound</button><button class="btn" id="mQuit">Leave the case (your place is saved)</button><span class="spacer"></span><button class="btn primary" id="mBack">Back to the case</button></div>`);
   c.querySelector('#mSet').onclick = () => openSettings(true);
   c.querySelector('#mBack').onclick = closeModal;
   c.querySelector('#mQuit').onclick = () => { closeModal(); if (running) { running.quit(); running = null; } stop(); hidePanel(); clearTweens(); ['#film', '#talk', '#carry', '#sortTimer', '#chaseHud'].forEach(s => $(s).classList.add('hidden')); location.reload(); };
@@ -348,7 +374,8 @@ function showResults(ep, mod, tally, score, escv, onDone) {
   const stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1;
   const p = me(); const prev = p.best[ep.id];
   if (!prev || score > prev.score) p.best[ep.id] = { score, stars: Math.max(stars, prev?.stars || 0) }; else prev.stars = Math.max(prev.stars, stars);
-  markSeen(ep.id); save(); setMusic('victory'); sting('verdict');
+  if (p.resume) delete p.resume[ep.id];
+  markSeen(ep.id); save(true); setMusic('victory'); sting('verdict');
   const names = { ...PART_NAMES, ...(mod.PARTS || {}) };
   const rows = Object.keys(tally).map(k => `<tr><td>${esc(names[k] || k)}</td><td>${tally[k].ok} of ${tally[k].n}</td></tr>`).join('');
   const c = modal(`<h2 class="center">Case closed: ${esc(ep.title)}</h2>${starsSVG(stars)}<div class="bigscore">${score}</div><p class="center muted">points · ${ok} of ${n} answers right · Kaagaz's escape meter ${Math.round(escv)}%</p><p class="center"><span class="rank">${esc(rankOf(p).name)}</span> <span class="muted small">${rankOf(p).merit} merit points${rankOf(p).next ? ` · ${rankOf(p).toNext} more for ${esc(rankOf(p).next.name)}` : ''}</span></p><p class="center small">Sections you answered come back in Revision tomorrow, then in a week, until you get them right without the book.</p>
@@ -419,7 +446,7 @@ function pauseGame() {
   d.querySelector('#dAll').onclick = () => openBook({ push: true, view: 'all' });
   d.querySelector('#dTrack').onclick = () => openTracker(null, true);
   d.querySelector('#dSet').onclick = () => openSettings(true);
-  d.querySelector('#dQuit').onclick = () => { const c = modal(`<h2>Leave the case?</h2><p>Your progress in this level is lost.</p><div class="row"><span class="spacer"></span><button class="btn ghost" id="lqNo">Stay</button><button class="btn primary" id="lqOk">Leave</button></div>`, { push: true });
+  d.querySelector('#dQuit').onclick = () => { const c = modal(`<h2>Leave the case?</h2><p>Your place in this level is saved. Open the level again from the case board to resume it.</p><div class="row"><span class="spacer"></span><button class="btn ghost" id="lqNo">Stay</button><button class="btn primary" id="lqOk">Leave</button></div>`, { push: true });
     c.querySelector('#lqNo').onclick = closeModal; c.querySelector('#lqOk').onclick = () => location.reload(); };
 }
 function resumeGame() {
@@ -541,6 +568,6 @@ function openTracker(back = null, push = false) {
 }
 
 // ---------- start ----------
-window.SP = { S, openTracker, openBook, startEpisode: (id) => startEpisode(EPISODES.find(e => e.id === id)) };
+window.SP = { get S() { return S; }, openTracker, openBook, startEpisode: (id, rs) => startEpisode(EPISODES.find(e => e.id === id), rs) };
 document.fonts && document.fonts.ready.then(() => {});
 setTimeout(showTitle, 300);

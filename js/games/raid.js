@@ -1,9 +1,9 @@
 // Search raid done by procedure. The player decides what to do and in what order; nothing says at the time whether a
 // step was missed. The choices are saved and come back at the trial, two levels later (runRaidReview).
 // © 2026 Aristotle. All rights reserved.
-import { showPanel, hidePanel, esc, shuffle } from '../ui.js?v=475eb706';
-import { sfx } from '../audio.js?v=475eb706';
-import { flyCam } from '../engine.js?v=475eb706';
+import { showPanel, hidePanel, esc, shuffle } from '../ui.js?v=afa6d0a5';
+import { sfx } from '../audio.js?v=afa6d0a5';
+import { flyCam } from '../engine.js?v=afa6d0a5';
 
 function panel(html, foot) { return showPanel(html, foot); }
 function clickOnce(p, sel) { return new Promise(r => p.querySelectorAll(sel).forEach(b => b.onclick = () => { sfx.click(); r(b.dataset.v); })); }

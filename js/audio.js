@@ -1,6 +1,6 @@
 // Sanhita Pursuit — recorded voices, browser speech fallback, music and sound effects made in code
 // © 2026 Aristotle. All rights reserved.
-import { shown } from './data/crpcnotes.js?v=475eb706';
+import { shown } from './data/crpcnotes.js?v=afa6d0a5';
 export const settings = {
   voice: 'recorded', rate: 1.12, narrate: true, music: 0.35, sfx: 0.8, muted: false,
   voiceSrc: 'device', // 'device' (default): Edge's natural Indian English voices when present, else the recordings; 'recorded': always the recordings

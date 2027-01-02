@@ -1,7 +1,7 @@
 // Save progress and Load progress: a code (or a file) that carries every inspector's progress to another
 // phone, laptop, TV or PS4 browser. No account and no internet needed. (c) 2026 Aristotle. All rights reserved.
-import { encode, decode, pretty, jsonCode, jsonOf, utf8, unutf8 } from './savecode.js?v=475eb706';
-import { esc, modal, closeModal, toast } from './ui.js?v=475eb706';
+import { encode, decode, pretty, jsonCode, jsonOf, utf8, unutf8 } from './savecode.js?v=afa6d0a5';
+import { esc, modal, closeModal, toast } from './ui.js?v=afa6d0a5';
 
 const GAMES = { SP: true, CD: 'Case Desk' };
 const LEVELS = 28;
@@ -66,7 +66,7 @@ export function initProgress({ KEY, getS, me, save }) {
         const names = o.S.players.map(p => p.name).join(', ');
         c.innerHTML = `<h2>Replace the progress on this device?</h2><p>The code holds ${o.S.players.length} inspector${o.S.players.length === 1 ? '' : 's'}: ${esc(names)}. It replaces every inspector and all progress on this device${S.players.length ? ', including ' + esc(S.players.map(p => p.name).join(', ')) : ''}.</p><div class="row"><span class="spacer"></span><button class="btn ghost" id="ldNo2">Cancel</button><button class="btn primary" id="ldYes">Replace and load</button></div>`;
         c.querySelector('#ldNo2').onclick = closeModal;
-        c.querySelector('#ldYes').onclick = () => { try { localStorage.setItem(KEY, JSON.stringify(o.S)); if (o.gfx) localStorage.setItem('sp-gfx', o.gfx); } catch (e) { toast('This browser will not store progress (private mode?).'); return; } location.reload(); };
+        c.querySelector('#ldYes').onclick = () => { try { localStorage.setItem(KEY, JSON.stringify(o.S)); if (o.gfx) localStorage.setItem('sp-gfx', o.gfx); localStorage.setItem('sanhita-pursuit-saved-at', String(Date.now())); } catch (e) { toast('This browser will not store progress (private mode?).'); return; } location.reload(); };
         return;
       }
       if (d.tag === 'SPS') {

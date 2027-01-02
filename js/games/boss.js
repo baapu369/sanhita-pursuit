@@ -1,10 +1,10 @@
 // Boss fight: the villain tries three loopholes; the player blocks each by typing the section that shuts it.
 // Reusable: give it a list of tricks ({ trick, q, accept, show, clue, why }) and who speaks them.
 // © 2026 Aristotle. All rights reserved.
-import { askNumber, revealNumber } from './typein.js?v=475eb706';
-import { sfx, fx } from '../audio.js?v=475eb706';
-import { esc } from '../ui.js?v=475eb706';
-import { TAUNTS, WINS } from '../data/boss.js?v=475eb706';
+import { askNumber, revealNumber } from './typein.js?v=afa6d0a5';
+import { sfx, fx } from '../audio.js?v=afa6d0a5';
+import { esc } from '../ui.js?v=afa6d0a5';
+import { TAUNTS, WINS } from '../data/boss.js?v=afa6d0a5';
 
 export async function runBoss({ G, X, tricks, who = 'kaagaz', seconds = 0, part = 'boss' }) {
   const villain = X && X.people && (X.people[who] || X.people.kaagaz);

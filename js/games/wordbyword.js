@@ -1,8 +1,8 @@
 // Word by word: the accused has torn a page of the bare Act. Rebuild the section in its exact words and order.
 // Decoy pieces (old CrPC words, overriding words, wrong courts) cost points.
 // © 2026 Aristotle. All rights reserved.
-import { showPanel, hidePanel, esc, shuffle } from '../ui.js?v=475eb706';
-import { sfx } from '../audio.js?v=475eb706';
+import { showPanel, hidePanel, esc, shuffle } from '../ui.js?v=afa6d0a5';
+import { sfx } from '../audio.js?v=afa6d0a5';
 
 export function runWordByWord({ kicker = 'Word by word', no, head, chunks, decoys = [], onMistake }) {
   let next = 0, mistakes = 0;

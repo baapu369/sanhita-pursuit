@@ -1,8 +1,8 @@
 // Kaagaz's den: the back-room print shop where the forged deposit receipts were made. Used for the search raid.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, mat, glow, textPlane, canvasTex, lights } from '../engine.js?v=475eb706';
-import { makePerson } from './people.js?v=475eb706';
-import { TEX, surface } from './look.js?v=475eb706';
+import { THREE, mat, glow, textPlane, canvasTex, lights } from '../engine.js?v=afa6d0a5';
+import { makePerson } from './people.js?v=afa6d0a5';
+import { TEX, surface } from './look.js?v=afa6d0a5';
 
 function box(w, h, d, m) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.castShadow = true; b.receiveShadow = true; return b; }
 export function buildDen() {

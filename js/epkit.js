@@ -1,33 +1,33 @@
 // The episode kit: plays an episode written as a list of beats (walk, film, class break, arguments, quiz,
 // word by word, sorting, chase). Episodes 2 onwards are written this way, so a new class only needs a script.
 // © 2026 Aristotle. All rights reserved.
-import { setScene, flyCam, wait, removeLabels, disposeScene, textPlane } from './engine.js?v=475eb706';
-import { say, stop, registerClips, preloadClips, setMusic, fx, sfx } from './audio.js?v=475eb706';
-import { buildCity, BOUNDS } from './world/city.js?v=475eb706';
-import { buildCourt } from './world/court.js?v=475eb706';
-import { buildRoad } from './world/road.js?v=475eb706';
-import { buildClassroom } from './world/classroom.js?v=475eb706';
-import { makePerson } from './world/people.js?v=475eb706';
-import { makeWalker } from './walker.js?v=475eb706';
-import { playFilm } from './film.js?v=475eb706';
-import { choose, reveal } from './games/choice.js?v=475eb706';
-import { runSort } from './games/sort.js?v=475eb706';
-import { runChase } from './games/chase.js?v=475eb706';
-import { runWordByWord } from './games/wordbyword.js?v=475eb706';
-import { runArgue, runAmicus } from './games/argue.js?v=475eb706';
-import { runDrill } from './games/drill.js?v=475eb706';
-import { AMICUS } from './data/amicus.js?v=475eb706';
-import { runDeadline } from './games/deadline.js?v=475eb706';
-import { runRaid, runRaidReview } from './games/raid.js?v=475eb706';
-import { runBoss } from './games/boss.js?v=475eb706';
-import { BOSS } from './data/boss.js?v=475eb706';
-import { RAID, RAID_REVIEW } from './data/raid.js?v=475eb706';
-import { DIAGRAMS } from './data/diagrams.js?v=475eb706';
-import { showDiagram, hideDiagram } from './diagram.js?v=475eb706';
-import { runIntro } from './intro.js?v=475eb706';
-import { applyScenes, expand } from './data/scenes.js?v=475eb706';
-import { buildDen } from './world/den.js?v=475eb706';
-import { esc, showPanel, hidePanel } from './ui.js?v=475eb706';
+import { setScene, flyCam, wait, removeLabels, disposeScene, textPlane } from './engine.js?v=afa6d0a5';
+import { say, stop, registerClips, preloadClips, setMusic, fx, sfx } from './audio.js?v=afa6d0a5';
+import { buildCity, BOUNDS } from './world/city.js?v=afa6d0a5';
+import { buildCourt } from './world/court.js?v=afa6d0a5';
+import { buildRoad } from './world/road.js?v=afa6d0a5';
+import { buildClassroom } from './world/classroom.js?v=afa6d0a5';
+import { makePerson } from './world/people.js?v=afa6d0a5';
+import { makeWalker } from './walker.js?v=afa6d0a5';
+import { playFilm } from './film.js?v=afa6d0a5';
+import { choose, reveal } from './games/choice.js?v=afa6d0a5';
+import { runSort } from './games/sort.js?v=afa6d0a5';
+import { runChase } from './games/chase.js?v=afa6d0a5';
+import { runWordByWord } from './games/wordbyword.js?v=afa6d0a5';
+import { runArgue, runAmicus } from './games/argue.js?v=afa6d0a5';
+import { runDrill } from './games/drill.js?v=afa6d0a5';
+import { AMICUS } from './data/amicus.js?v=afa6d0a5';
+import { runDeadline } from './games/deadline.js?v=afa6d0a5';
+import { runRaid, runRaidReview } from './games/raid.js?v=afa6d0a5';
+import { runBoss } from './games/boss.js?v=afa6d0a5';
+import { BOSS } from './data/boss.js?v=afa6d0a5';
+import { RAID, RAID_REVIEW } from './data/raid.js?v=afa6d0a5';
+import { DIAGRAMS } from './data/diagrams.js?v=afa6d0a5';
+import { showDiagram, hideDiagram } from './diagram.js?v=afa6d0a5';
+import { runIntro } from './intro.js?v=afa6d0a5';
+import { applyScenes, expand } from './data/scenes.js?v=afa6d0a5';
+import { buildDen } from './world/den.js?v=afa6d0a5';
+import { esc, showPanel, hidePanel } from './ui.js?v=afa6d0a5';
 
 const COURTS = { magCourt: 'mag', hcHall: 'hc', sessions: 'sessions', cjm: 'cjm' };
 export const JUDGE_OF = { magCourt: 'mag', hcHall: 'judge', sessions: 'sj', cjm: 'cjm' };
@@ -239,8 +239,11 @@ export function makeRun(S, CLIPS) {
           onLine: (ok) => { const l = ok ? L.chaseGood : L.chaseHit; if (l && Math.random() < 0.6) say(l.text, { who: l.who }); } });
       },
     };
-    if (S.EP && S.EP.id) await runIntro(G, S.EP.id);
-    for (const b of S.BEATS) { await beats[b.t](b); }
+    const from = Math.min(G.startAt || 0, S.BEATS.length - 1);
+    if (!from && S.EP && S.EP.id) await runIntro(G, S.EP.id);
+    // resuming: set the scene up as the skipped steps would have left it, then go on from the saved step
+    if (from) { for (const b of S.BEATS.slice(0, from)) { const a = b.t === 'act' ? b.name : b.act; if (a && acts[a]) { try { acts[a](); } catch (e) { /* scene only */ } } } G.toast('Resumed where you left off.'); }
+    for (let i = from; i < S.BEATS.length; i++) { G.checkpoint && G.checkpoint(i); const b = S.BEATS[i]; await beats[b.t](b); }
     W.dispose(); setMusic('calm');
     return { dispose: ST.dispose };
   };

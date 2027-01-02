@@ -1,10 +1,10 @@
 // The sea link for the chase: a long bridge over the sea with cable pylons, toll gantries and the toll plaza.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, mat, glow, textPlane, canvasTex, skyDome, lights } from '../engine.js?v=475eb706';
-import E from '../engine.js?v=475eb706';
-import { makeCar } from './city.js?v=475eb706';
-import { makePerson } from './people.js?v=475eb706';
-import { TEX, surface, water, skyline, rain } from './look.js?v=475eb706';
+import { THREE, mat, glow, textPlane, canvasTex, skyDome, lights } from '../engine.js?v=afa6d0a5';
+import E from '../engine.js?v=afa6d0a5';
+import { makeCar } from './city.js?v=afa6d0a5';
+import { makePerson } from './people.js?v=afa6d0a5';
+import { TEX, surface, water, skyline, rain } from './look.js?v=afa6d0a5';
 
 export const LANES = [-3.2, 0, 3.2];
 export const GATE_GAP = 170, FIRST_GATE = 160;

@@ -1,8 +1,8 @@
 // The start of each level: a short guide to its sections, BNSS with the old CrPC beside it, read aloud by Meera.
 // (c) 2026 Aristotle. All rights reserved.
-import { INTRO, INTRO_END } from './data/intro.js?v=475eb706';
-import { esc, showPanel, hidePanel, $ } from './ui.js?v=475eb706';
-import { sfx } from './audio.js?v=475eb706';
+import { INTRO, INTRO_END } from './data/intro.js?v=afa6d0a5';
+import { esc, showPanel, hidePanel, $ } from './ui.js?v=afa6d0a5';
+import { sfx } from './audio.js?v=afa6d0a5';
 
 export async function runIntro(G, id) {
   const I = INTRO[id]; if (!I) return;

@@ -2,12 +2,12 @@
 // CrPC). The clock runs as you drive; traffic and wrong turns cost hours, right answers at the junctions save them.
 // Miss it and the prisoner walks free. Reusable: give it junction questions and a clock.
 // © 2026 Aristotle. All rights reserved.
-import E from '../engine.js?v=475eb706';
-import { sfx, fx, setMusicIntensity } from '../audio.js?v=475eb706';
-import { LANES, paintSign } from '../world/road.js?v=475eb706';
-import { esc } from '../ui.js?v=475eb706';
+import E from '../engine.js?v=afa6d0a5';
+import { sfx, fx, setMusicIntensity } from '../audio.js?v=afa6d0a5';
+import { LANES, paintSign } from '../world/road.js?v=afa6d0a5';
+import { esc } from '../ui.js?v=afa6d0a5';
 
-import { setTopic } from '../topic.js?v=475eb706';
+import { setTopic } from '../topic.js?v=afa6d0a5';
 export function runDeadline({ R, gates, hoursLeft = 24, start = 'Arrested at the toll plaza', speed = 18, hourPerSec = 0.32, onResult }) {
   const hud = document.getElementById('chaseHud'), qEl = document.getElementById('chaseQ'), gapEl = document.getElementById('chaseGap');
   const btnL = document.getElementById('laneL'), btnR = document.getElementById('laneR');

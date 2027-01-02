@@ -1,12 +1,12 @@
 // Section drill: for each section pair, name the old CrPC number, then say what changed in the BNSS.
 // Earlier levels' sections come back for revision, so the old numbers stick.
 // © 2026 Aristotle. All rights reserved.
-import { choose, reveal } from './choice.js?v=475eb706';
-import { sfx } from '../audio.js?v=475eb706';
-import { esc, shuffle } from '../ui.js?v=475eb706';
-import { PAIRS } from '../data/sections.js?v=475eb706';
-import { DRILLS } from '../data/drills.js?v=475eb706';
-import { askNumber, revealNumber } from './typein.js?v=475eb706';
+import { choose, reveal } from './choice.js?v=afa6d0a5';
+import { sfx } from '../audio.js?v=afa6d0a5';
+import { esc, shuffle } from '../ui.js?v=afa6d0a5';
+import { PAIRS } from '../data/sections.js?v=afa6d0a5';
+import { DRILLS } from '../data/drills.js?v=afa6d0a5';
+import { askNumber, revealNumber } from './typein.js?v=afa6d0a5';
 
 const NEW = 'There is none: it is new in the BNSS';
 function crpcNo(p) { return p.crpc ? p.crpc.no.replace(/^s\./, 's.') + ' CrPC' : NEW; }
