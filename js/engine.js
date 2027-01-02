@@ -1,6 +1,6 @@
 // Sanhita Pursuit — 3D engine helpers (three.js, everything built in code)
 // © 2026 Aristotle. All rights reserved.
-import * as THREE from './lib/three.module.min.js?v=0c5afef8';
+import * as THREE from './lib/three.module.min.js?v=475eb706';
 export { THREE };
 
 const E = {
@@ -162,7 +162,7 @@ export function makeDirector(H, map) {
   const v = new THREE.Vector3(), f = new THREE.Vector3();
   let last = null, side = 1;
   return (who, text) => {
-    if (last) { last.userData.armPose = last.userData.prevPose ?? null; if (last.userData.mood === 'nod') last.userData.mood = 'idle'; last = null; }
+    if (last) { last.userData.armPose = last.userData.prevPose ?? null; last.userData.talking = false; if (last.userData.mood === 'nod') last.userData.mood = 'idle'; last = null; }
     if (!who) { for (const p of Object.values(H.people)) if (p.userData.facing0 !== undefined) { p.rotation.y = p.userData.facing0; delete p.userData.facing0; } return; }
     const p = H.people[map[who] || who];
     if (!p || !p.visible) return;
@@ -174,6 +174,10 @@ export function makeDirector(H, map) {
     camExact(cam.toArray(), head.clone().addScaledVector(f, 0.1).toArray(), 0.55);
     p.userData.prevPose = p.userData.armPose;
     const isJudge = /judge|magistrate/.test(p.userData.kind);
+    p.userData.talking = true;
+    // a different gesture for each line, so a speaker does not move the same way every time
+    p.userData.gest = ((p.userData.gest ?? Math.floor(Math.random() * 6)) + 1 + Math.floor(Math.random() * 4)) % 6;
+    p.userData.emph = /!|\?/.test(text || '') ? 1.35 : 1;
     if (isJudge) p.userData.mood = 'nod'; else if (p.userData.armPose !== 'cuffed') p.userData.armPose = 'argue';
     last = p;
     // listeners nearby turn a little toward the speaker

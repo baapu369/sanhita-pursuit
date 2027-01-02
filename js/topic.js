@@ -1,12 +1,12 @@
 // What the game is discussing right now: the sections on screen, so the CrPC ⇄ BNSS book can open at just those,
 // and so the player can jump to the moment in the class video where the teacher explains them.
 // © 2026 Aristotle. All rights reserved.
-import { PAIRS } from './data/sections.js?v=0c5afef8';
-import { MOMENTS, CLASS_OF, link, clock } from './data/teacher.js?v=0c5afef8';
-import { esc } from './ui.js?v=0c5afef8';
-import { FOCUS, SECM, TOPICS, NOTES, CHAP } from './data/focus.js?v=0c5afef8';
-import { CRPC, COVER } from './data/coverage.js?v=0c5afef8';
-import { secsIn } from './secref.js?v=0c5afef8';
+import { PAIRS } from './data/sections.js?v=475eb706';
+import { MOMENTS, CLASS_OF, link, clock } from './data/teacher.js?v=475eb706';
+import { esc } from './ui.js?v=475eb706';
+import { FOCUS, SECM, TOPICS, NOTES, CHAP } from './data/focus.js?v=475eb706';
+import { CRPC, COVER } from './data/coverage.js?v=475eb706';
+import { secsIn } from './secref.js?v=475eb706';
 
 const RX = {
   '528': /\b(528|482)\b|inherent power/i,

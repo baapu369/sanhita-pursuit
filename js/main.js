@@ -1,25 +1,25 @@
 // Sanhita Pursuit — title, inspectors, case board, settings, film library, results.
 // © 2026 Aristotle. All rights reserved.
-import { init, setScene, flyCam, clearTweens, setPaused, untilResumed, setGfx, gameNow, camExact } from './engine.js?v=0c5afef8';
-import E from './engine.js?v=0c5afef8';
-import { initStudy, markSeen, result as secResult, stateOf, dueKeys, nextDue, runRevision, noteBook } from './study.js?v=0c5afef8';
-import { caseFilesOpen, draftsOpen, runCaseFile, runDraft, runExam, finalUnlocked, runOffenceDrill } from './practice.js?v=0c5afef8';
-import { CASEFILES } from './data/casefiles.js?v=0c5afef8';
-import { DRAFTS } from './data/drafts.js?v=0c5afef8';
-import { shown } from './data/crpcnotes.js?v=0c5afef8';
-import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, sting, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic, resumeAudio, clipDur, voiceInfo } from './audio.js?v=0c5afef8';
-import { PAIRS, OFFENCES } from './data/sections.js?v=0c5afef8';
-import { OFFPAIRS, GROUPS as OFFGROUPS, procedureOf } from './data/offences.js?v=0c5afef8';
-import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js?v=0c5afef8';
-import { setEp, setTopic, topicPairs, topicCards, teacherHTML, teacherForPair, TOPIC } from './topic.js?v=0c5afef8';
-import { buildCity } from './world/city.js?v=0c5afef8';
-import { playFilm } from './film.js?v=0c5afef8';
-import { EPISODES } from './data/episodes.js?v=0c5afef8';
-import './data/levels.js?v=0c5afef8';
-import { SEASON } from './data/season.js?v=0c5afef8';
-import { rankOf } from './career.js?v=0c5afef8';
-import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js?v=0c5afef8';
-import { initProgress } from './progress.js?v=0c5afef8';
+import { init, setScene, flyCam, clearTweens, setPaused, untilResumed, setGfx, gameNow, camExact } from './engine.js?v=475eb706';
+import E from './engine.js?v=475eb706';
+import { initStudy, markSeen, result as secResult, stateOf, dueKeys, nextDue, runRevision, noteBook } from './study.js?v=475eb706';
+import { caseFilesOpen, draftsOpen, runCaseFile, runDraft, runExam, finalUnlocked, runOffenceDrill } from './practice.js?v=475eb706';
+import { CASEFILES } from './data/casefiles.js?v=475eb706';
+import { DRAFTS } from './data/drafts.js?v=475eb706';
+import { shown } from './data/crpcnotes.js?v=475eb706';
+import { settings, unlockAudio, unlockSpeech, applyVolumes, setMusic, sting, say, stop, sfx, CAST, registerClips, pauseAudio, resumeMusic, resumeAudio, clipDur, voiceInfo, voiceProgress } from './audio.js?v=475eb706';
+import { PAIRS, OFFENCES } from './data/sections.js?v=475eb706';
+import { OFFPAIRS, GROUPS as OFFGROUPS, procedureOf } from './data/offences.js?v=475eb706';
+import { $, esc, modal, closeModal, toast, hidePanel, showPanel, starsSVG, modalDepth, modalOpen, hideModal } from './ui.js?v=475eb706';
+import { setEp, setTopic, topicPairs, topicCards, teacherHTML, teacherForPair, TOPIC } from './topic.js?v=475eb706';
+import { buildCity } from './world/city.js?v=475eb706';
+import { playFilm } from './film.js?v=475eb706';
+import { EPISODES } from './data/episodes.js?v=475eb706';
+import './data/levels.js?v=475eb706';
+import { SEASON } from './data/season.js?v=475eb706';
+import { rankOf } from './career.js?v=475eb706';
+import { CHAPTERS, COVER, CRPC, OTHER, TOTAL } from './data/coverage.js?v=475eb706';
+import { initProgress } from './progress.js?v=475eb706';
 
 const KEY = 'sanhita-pursuit-v1';
 let S = load();
@@ -183,11 +183,11 @@ function showBursts(l) {
   const paint = (i) => { el.textContent = parts[i]; el.dataset.burst = parts.length > 1 ? `${i + 1}/${parts.length}` : ''; };
   paint(0);
   if (parts.length < 2) return;
-  const dur = (clipDur(l.text, l.who) || l.text.split(' ').length * 0.38) * 1000;
+  // each burst comes up when the voice reaches it, never on a clock of its own, so text and voice stay together
   const total = parts.reduce((a, p) => a + p.length, 0);
-  const at = []; let acc = 0; for (const p of parts) { at.push(dur * acc / total); acc += p.length; }
-  const t0 = gameNow(); let cur = 0;
-  const iv = setInterval(() => { const e = gameNow() - t0; let k = cur; while (k + 1 < parts.length && e >= at[k + 1]) k++; if (k !== cur) { cur = k; paint(k); } if (cur >= parts.length - 1) clearInterval(iv); }, 100);
+  const at = []; let acc = 0; for (const p of parts) { at.push(acc / total); acc += p.length; }
+  let cur = 0; const t0 = gameNow(), est = (clipDur(l.text, l.who) || l.text.split(' ').length * 0.42) * 1000;
+  const iv = setInterval(() => { let f = voiceProgress(); if (f == null) { const e = gameNow() - t0 - 3000; if (e < 0) return; f = e / est; } let k = cur; while (k + 1 < parts.length && f >= at[k + 1] - 0.01) k++; if (k !== cur) { cur = k; paint(k); } if (cur >= parts.length - 1) clearInterval(iv); }, 80);
   burstT.push({ iv });
 }
 let talkToken = 0;

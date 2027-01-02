@@ -2,14 +2,14 @@
 // a section. Some readings quote the old CrPC, some twist the meaning, and some are right. The player, the police
 // officer in the case, first says whether the submission is right, then picks the exact law that settles it.
 // © 2026 Aristotle. All rights reserved.
-import { flyCam, wait, gameNow } from '../engine.js?v=0c5afef8';
-import { sfx, fx, say, stop } from '../audio.js?v=0c5afef8';
-import { choose, reveal } from './choice.js?v=0c5afef8';
-import { esc } from '../ui.js?v=0c5afef8';
+import { flyCam, wait, gameNow } from '../engine.js?v=475eb706';
+import { sfx, fx, say, stop } from '../audio.js?v=475eb706';
+import { choose, reveal } from './choice.js?v=475eb706';
+import { esc } from '../ui.js?v=475eb706';
 
-import { RULINGS, OBJ, BACK, REPLY, OBJECT } from '../data/rulings.js?v=0c5afef8';
-import { showPanel, hidePanel, autoGo } from '../ui.js?v=0c5afef8';
-import E from '../engine.js?v=0c5afef8';
+import { RULINGS, OBJ, BACK, OPEN, SUSTAIN, OVERRULE, WRONG_GROUND, STEP_IN, ACCEPT, FIXED, FIX_END, NOT_FIXED, NOT_FIX_END } from '../data/rulings.js?v=475eb706';
+import { showPanel, hidePanel, autoGo } from '../ui.js?v=475eb706';
+import E from '../engine.js?v=475eb706';
 export { RULINGS, OBJ };
 const WHO = { def: { name: 'The defence', key: 'def', cam: 'def' }, pp: { name: 'The Public Prosecutor', key: 'pp', cam: 'pp' } };
 
@@ -42,19 +42,62 @@ function note(html) {
   const p = showPanel(html, '<button class="btn primary" data-act="go">Continue</button>');
   return new Promise(r => { const b = p.querySelector('[data-act=go]'); b.focus({ preventScroll: true }); b.onclick = () => { sfx.click(); hidePanel(); r(); }; autoGo(b, html, { isPaused: () => E.paused }); });
 }
+// Lines used once each before any comes round again, across the whole session.
+const used = new Set();
+function fresh(pool, seed, fill = {}) {
+  const ok = pool.filter(x => !/\{sec\}/.test(x) || fill.sec);
+  const free = ok.filter(x => !used.has(x));
+  const list = free.length ? free : ok;
+  const x = list[Math.abs(seed) % list.length]; used.add(x);
+  return x.replace(/\{(\w+)\}/g, (_, k) => fill[k] || '');
+}
+// the provision a ground relies on, as it would be spoken: "section 193(9)"
+function secIn(t) {
+  const m = String(t).match(/\b(?:s|ss|section)\.?\s?(\d+[A-Z]?(?:\(\d+\))*(?:\([a-z]\))?)/i) || String(t).match(/\b(?:section|s)\s(\d+[A-Z]?(?:\(\d+\))*)/i);
+  return m ? 'section ' + m[1] : '';
+}
+// what the judge can say from a submission's own explanation: no talk of the class, two sentences at most
+function reason(t, max = 2) {
+  const plain = String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const sents = plain.match(/[^.!?]+[.!?]+["”']?|[^.!?]+$/g) || [];
+  const keep = sents.map(x => x.trim()).filter(x => x && !/\b(class|teacher|lecture)\b/i.test(x));
+  return keep.slice(0, max).join(' ');
+}
+const cap1 = (t) => (/^(s|ss)\.\s?\d/.test(String(t)) ? String(t) : String(t).replace(/^./, c => c.toUpperCase())).replace(/[.;:]?$/, '.');
+// a judge's reason: the submission's own explanation, or the right law when that explanation is too short to stand
+const why2 = (it, right) => { const r = reason(it.why); return r.length < 70 ? `${cap1(right)} ${r}`.trim() : r; };
+const vw = (it) => { const r = reason(it.verdictWhy, 1); return r.length > 14 ? r : ''; };
+
 export async function runArgue({ G, CH, items, judge = 'mag', seconds = 0, part = 'argue', kicker = 'Arguments before the court' }) {
-  let correct = 0, objCount = 0;
+  let correct = 0;
   const flash = document.getElementById('flash');
   const P = CH.people;
   const pat = patienceBar();
+  const seed = Math.floor(Math.random() * 97);
   flyCam(...CH.cams.lawyers, 1.2);
   await wait(1.2);
-  G.toast('Live arguments: press OBJECTION the moment a lawyer misreads a section.');
+  G.toast('Live arguments: press OBJECTION the moment a lawyer misreads a section. Then give the exact ground.');
+  const speak = async (who, text) => {
+    const person = P[who === 'def' ? 'defence' : who === 'pp' ? 'pp' : 'judge'];
+    flyCam(...CH.cams[who === 'def' || who === 'pp' ? who : 'bench'], 0.6);
+    if (person && who !== judge) person.userData.armPose = 'argue';
+    G.hud(false); await G.talk([{ who, text }]); G.hud(true);
+    if (person && who !== judge) person.userData.armPose = null;
+  };
+  const lose = () => {
+    sfx.wrong(); G.score(-50); G.escape(6); P.kaagaz && (P.kaagaz.userData.mood = 'laugh');
+    fx.hit && fx.hit();
+    flash.classList.remove('hidden'); flash.classList.add('on'); setTimeout(() => { flash.classList.remove('on'); flash.classList.add('hidden'); }, 450);
+    pat.n--; pat.draw();
+  };
   for (let n = 0; n < items.length; n++) {
     const it = items[n];
     const w = WHO[it.who] || WHO.def;
     const speaker = P[w.key === 'def' ? 'defence' : 'pp'];
-    const other = P[w.key === 'def' ? 'pp' : 'defence'];
+    const objector = w.key === 'def' ? 'pp' : 'def';
+    const them = w.key === 'def' ? 'my learned friend for the defence' : 'my learned friend for the prosecution';
+    const right = it.options[it.a];
+    const sec = secIn(right) || secIn(it.say);
     flyCam(...CH.cams[w.cam], 1.0);
     speaker.userData.armPose = 'argue';
     G.setTopic && G.setTopic(it.say);
@@ -62,65 +105,64 @@ export async function runArgue({ G, CH, items, judge = 'mag', seconds = 0, part 
     ob.cb = () => { const nb = document.getElementById('talkNext'); if (nb) nb.click(); };
     G.hud(false);
     await G.talk([{ who: w.key, text: it.say }]);
-    // a short grace window after the last word
     const t0 = gameNow(), grace = seconds ? 1500 : 2500;
     while (!ob.hit && gameNow() - t0 < grace) await wait(0.1);
-    ob.hide();
+    ob.hide(); G.hud(true);
     speaker.userData.armPose = null;
     const objected = ob.hit;
-    let ok1;
+    G.record(part, objected === !it.right);
+    let res, ok;
     if (objected) {
       fx.gavel && fx.gavel();
-      // the other side objects, the maker of the submission argues back, and the objector answers before the ruling
-      const objector = w.key === 'def' ? 'pp' : 'def';
-      const pool = BACK[it.tag] || BACK[it.right ? 'correct' : 'meaning'];
-      const back = it.back || pool[(n + objCount) % pool.length];
-      const reply = it.reply || REPLY[(n + objCount) % REPLY.length];
-      objCount++;
-      flyCam(...CH.cams[objector], 0.6); P[objector === 'def' ? 'defence' : 'pp'].userData.armPose = 'argue';
-      await G.talk([{ who: objector, text: OBJECT[w.key] }]);
-      P[objector === 'def' ? 'defence' : 'pp'].userData.armPose = null;
-      flyCam(...CH.cams[w.cam], 0.6); speaker.userData.armPose = 'argue';
-      await G.talk([{ who: w.key, text: back }]);
-      speaker.userData.armPose = null;
-      flyCam(...CH.cams[objector], 0.6);
-      await G.talk([{ who: objector, text: reply }]);
-      flyCam(...CH.cams.bench, 0.6);
-      await G.talk([{ who: judge, text: it.right ? OBJ.overruled : RULINGS.sustained }]);
-      ok1 = !it.right;
+      await speak(objector, fresh(OPEN, seed + n, { them, Them: them.replace(/^m/, 'M') }));
+      // the player gives the exact ground; the other side puts it to the court
+      res = await choose({ kicker: `Your objection · ${n + 1} of ${items.length}`, title: 'On what ground? Pick the exact law.',
+        html: `<blockquote class="argq small">${esc(it.say)}</blockquote>`, options: it.options, seconds, shuffle: true });
+      res.el.querySelectorAll('.opt').forEach(b => { b.disabled = true; });
+      const pick = it.options[res.i] || '';
+      if (res.i >= 0) await speak(objector, `My Lord, the ground is this. ${cap1(pick)}`);
+      // the lawyer objected to answers back, in words that fit this submission
+      await speak(w.key, fresh(BACK[it.tag] || BACK[it.right ? 'correct' : 'meaning'], seed * 7 + n, { sec }));
+      fx.gavel && fx.gavel();
+      let ruling;
+      if (it.right) {
+        ok = false;
+        ruling = `${fresh(OVERRULE, seed + n)} ${vw(it) || 'The submission is correct in law.'} ${res.i === it.a ? 'The very words you cite support the submission, Inspector, not your objection.' : `The law is this: ${cap1(right)}`}`;
+      } else if (res.i === it.a) {
+        ok = true;
+        ruling = `${fresh(SUSTAIN, seed + n)} ${vw(it)} ${why2(it, right)}`;
+      } else {
+        ok = false;
+        ruling = `${fresh(WRONG_GROUND, seed + n)} ${res.i < 0 ? 'You gave none in time.' : 'What you cite is not the law.'} The correct position: ${cap1(right)}`;
+      }
+      await speak(judge, ruling.replace(/\s+/g, ' ').trim());
     } else {
-      ok1 = !!it.right;
-      if (!it.right) { flyCam(...CH.cams.bench, 0.6); await G.talk([{ who: judge, text: RULINGS.accepted }]); }
+      if (!it.right) {
+        // nobody objected: the judge asks the Inspector to set the record straight
+        await speak(judge, fresh(STEP_IN, seed + n));
+        res = await choose({ kicker: `Correct the record · ${n + 1} of ${items.length}`, title: it.q || 'What is the correct law?',
+          html: `<blockquote class="argq small">${esc(it.say)}</blockquote>`, options: it.options, seconds, shuffle: true });
+        res.el.querySelectorAll('.opt').forEach(b => { b.disabled = true; });
+        ok = res.i === it.a;
+        await speak(judge, ok ? `${fresh(FIXED, seed + n)} ${why2(it, right)} ${fresh(FIX_END, seed + n)}` : `${fresh(NOT_FIXED, seed + n)} ${cap1(right)} ${fresh(NOT_FIX_END, seed + n)}`);
+      } else {
+        res = await choose({ kicker: `Back it up · ${n + 1} of ${items.length}`, title: it.q || 'You let it stand. Which exact words support it?',
+          html: `<blockquote class="argq small">${esc(it.say)}</blockquote>`, options: it.options, seconds, shuffle: true });
+        res.el.querySelectorAll('.opt').forEach(b => { b.disabled = true; });
+        ok = res.i === it.a;
+        await speak(judge, ok ? `${fresh(ACCEPT, seed + n)} ${vw(it)}`.trim() : `The submission is right, Inspector, but not for that reason. ${cap1(right)}`);
+      }
     }
-    G.hud(true);
-    G.record(part, ok1);
-    if (ok1) { sfx.correct(); G.score(objected ? 120 : 60); }
+    G.record(part, ok);
+    if (ok) { correct++; sfx.correct(); fx.shield && fx.shield(); G.score(objected ? 200 : 120); (it.right ? speaker : P[objector === 'def' ? 'defence' : 'pp']).userData.mood = 'nod'; }
     else {
-      sfx.wrong(); G.score(-50); G.escape(6); P.kaagaz && (P.kaagaz.userData.mood = 'laugh');
-      pat.n--; pat.draw();
-      if (pat.n <= 0) { flyCam(...CH.cams.bench, 0.5); G.hud(false); await G.talk([{ who: judge, text: OBJ.patience }]); G.hud(true); G.escape(10); G.score(-60); pat.n = 3; pat.draw(); }
+      lose();
+      if (pat.n <= 0) { G.hud(false); await speak(judge, OBJ.patience); G.escape(10); G.score(-60); pat.n = 3; pat.draw(); }
     }
-    const head = objected ? (it.right ? 'Overruled: that submission was right.' : 'Sustained: well caught.') : (it.right ? 'Rightly let it stand.' : 'You let a wrong submission pass.');
-    await note(`<div class="kicker">${esc(kicker)} · ${n + 1} of ${items.length}</div><h3>${esc(head)}</h3><blockquote class="argq small">${esc(it.say)}</blockquote><div class="why ${ok1 ? 'ok' : 'no'}">${it.verdictWhy || (it.right ? 'This reading matches the bare Act.' : 'This reading does not match the bare Act.')}</div>`);
-    P.kaagaz && (P.kaagaz.userData.mood = 'idle');
-    // Step 2: the exact law
-    const r2 = await choose({ kicker: it.right ? 'Back it up' : 'Correct the record', title: it.q || (it.right ? 'Which exact words support it?' : 'How do you counter it?'),
-      html: `<blockquote class="argq small">${esc(it.say)}</blockquote>`, options: it.options, seconds, shuffle: true });
-    const ok2 = r2.i === it.a;
-    G.record(part, ok2);
-    if (ok2) {
-      correct++; fx.shield(); sfx.correct(); G.score(120);
-      (it.right ? speaker : other).userData.mood = 'nod';
-    } else {
-      fx.hit(); sfx.wrong(); G.score(-50); G.escape(8);
-      flash.classList.remove('hidden'); flash.classList.add('on'); setTimeout(() => { flash.classList.remove('on'); flash.classList.add('hidden'); }, 450);
-      P.kaagaz && (P.kaagaz.userData.mood = 'laugh');
-    }
-    flyCam(...CH.cams.bench, 0.8);
-    fx.gavel && fx.gavel();
-    await reveal(r2, it.a, it.why, { good: it.right ? 'Submission backed up' : 'Record corrected', bad: 'Not the right law' });
+    const head = objected ? (it.right ? 'Overruled: that submission was right' : ok ? 'Sustained on the right ground' : 'Sustained, but on the court\'s ground, not yours') : (it.right ? (ok ? 'Rightly let it stand' : 'It stood, but not for that reason') : (ok ? 'You should have objected' : 'A wrong submission nearly passed'));
+    await reveal(res, it.a, `${it.verdictWhy ? esc(it.verdictWhy) + ' ' : ''}${it.why}`, { good: head, bad: head });
     stop();
-    speaker.userData.mood = 'idle'; other.userData.mood = 'idle'; P.kaagaz && (P.kaagaz.userData.mood = 'idle');
+    speaker.userData.mood = 'idle'; P.defence && (P.defence.userData.mood = 'idle'); P.pp && (P.pp.userData.mood = 'idle'); P.kaagaz && (P.kaagaz.userData.mood = 'idle');
   }
   pat.hide();
   return { correct, total: items.length };

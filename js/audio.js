@@ -1,6 +1,6 @@
 // Sanhita Pursuit — recorded voices, browser speech fallback, music and sound effects made in code
 // © 2026 Aristotle. All rights reserved.
-import { shown } from './data/crpcnotes.js?v=0c5afef8';
+import { shown } from './data/crpcnotes.js?v=475eb706';
 export const settings = {
   voice: 'recorded', rate: 1.12, narrate: true, music: 0.35, sfx: 0.8, muted: false,
   voiceSrc: 'device', // 'device' (default): Edge's natural Indian English voices when present, else the recordings; 'recorded': always the recordings
@@ -157,6 +157,36 @@ export const CAST = {
   amicus: { name: 'Mr. Anand Rao, Senior Advocate, amicus curiae', pitch: 0.8, rate: 0.98, color: '#c8b8ff' },
 };
 let srcNode = null;
+// How far the voice has got through the line now playing, 0 to 1, or null before it starts. The dialogue bar
+// follows this, so the words on screen never run ahead of the voice.
+let prog = null, ana = null, anaBuf = null, lastWord = 0;
+export function voiceProgress() {
+  const p = prog;
+  if (!p || p.my !== token) return null;
+  if (p.kind === 'clip') return ctx ? Math.max(0, Math.min(1, (ctx.currentTime - p.t0) / (p.dur || 1))) : null;
+  if (p.kind === 'time') return Math.min(1, (performance.now() - p.t0) / p.dur);
+  if (!p.started) return null;
+  const st = p.st; let before = 0; for (let k = 0; k < st.i && k < p.lens.length; k++) before += p.lens[k];
+  if (p.bound) return Math.min(1, (before + st.word) / p.total);
+  // a voice that reports no word positions: estimate from the time since it began
+  const est = (0.6 + p.words * 0.4 / (settings.rate || 1)) * 1000;
+  return Math.min(0.98, (performance.now() - p.started) / est);
+}
+// How open a speaking mouth should be now, 0 to 1: the loudness of a recorded line, or the rhythm of the
+// device voice's words.
+export function mouthLevel() {
+  if (clipOn && ana && anaBuf) {
+    ana.getByteTimeDomainData(anaBuf);
+    let sum = 0; for (let k = 0; k < anaBuf.length; k += 4) { const v = (anaBuf[k] - 128) / 128; sum += v * v; }
+    return Math.min(1, Math.sqrt(sum / (anaBuf.length / 4)) * 5.5);
+  }
+  if (synth && synth.speaking && !synth.paused) {
+    const t = performance.now(), since = t - lastWord;
+    const beat = Math.abs(Math.sin(t * 0.021)) * (0.55 + 0.45 * Math.abs(Math.sin(t * 0.0071)));
+    return Math.min(1, 0.15 + beat * 0.7 + (since < 180 ? 0.25 : 0));
+  }
+  return 0;
+}
 // Each character's lines are joined into a few sound files; a clip is [file, start, length].
 // Decoded files are kept in a small cache, so a phone never holds them all at once.
 const bufs = new Map(); // file -> Promise<AudioBuffer|null>
@@ -192,6 +222,7 @@ function playClip(clip, my) {
     const rate = Math.max(0.88, Math.min(1.12, settings.rate || 1));
     s.playbackRate.value = rate;
     const g = ctx.createGain(); g.gain.value = 1.0; s.connect(g); g.connect(master);
+    try { if (!ana) { ana = ctx.createAnalyser(); ana.fftSize = 512; anaBuf = new Uint8Array(ana.fftSize); } g.connect(ana); } catch (e) { /* no analyser */ }
     let done = false;
     const end = (v) => { if (done) return; done = true; clipOn = false; clearInterval(poll); clearTimeout(cut); try { s.stop(); } catch (e) { /* ignore */ } res(v); };
     s.onended = () => end(my === token);
@@ -199,6 +230,7 @@ function playClip(clip, my) {
     const poll = setInterval(() => { if (my !== token) end(false); else if (ctx.currentTime - t0 > maxT) end(true); }, 80); // safety net in audio time
     srcNode = s; clipOn = true;
     if (len > 0) { s.start(0, off, len); } else s.start();
+    prog = { my, kind: 'clip', t0: ctx.currentTime, dur: (len || buf.duration) / rate };
     const cut = null;
   }));
 }
@@ -218,7 +250,7 @@ export function say(text, { force = false, who = null, chain = false } = {}) {
   if (!chain) stop();
   const my = chain ? token : ++token;
   if (!text) return Promise.resolve();
-  const silent = () => new Promise(res => setTimeout(() => res(my === token), readTime(text) * 1000));
+  const silent = () => { prog = { my, kind: 'time', t0: performance.now(), dur: readTime(text) * 1000 }; return new Promise(res => setTimeout(() => res(my === token), readTime(text) * 1000)); };
   if (!clipFor(text, who)) (globalThis.__missing ||= new Map()).set(String(text).trim(), who || 'meera');
   if (settings.muted || (!settings.narrate && !force)) return silent();
   const file = usingDevice() ? null : clipFor(text, who);
@@ -236,6 +268,7 @@ export function say(text, { force = false, who = null, chain = false } = {}) {
   const parts = dev ? [speakable(lawSpoken(text))] : sentences(speakable(text));
   return new Promise(res => {
     const st = { parts, i: 0, off: 0, word: 0, paused: false, my, res, run: null };
+    prog = { my, kind: 'tts', st, lens: parts.map(x => x.length), total: parts.reduce((a, x) => a + x.length, 0) || 1, started: 0, bound: false, words: parts.join(' ').split(/\s+/).length };
     const next = () => {
       if (my !== token) { if (live.st === st) live.st = null; return res(false); }
       if (st.paused) return;
@@ -253,9 +286,9 @@ export function say(text, { force = false, who = null, chain = false } = {}) {
       let done = false, started = false;
       const words = u.text.split(' ').length;
       const fin = () => { if (done) return; done = true; clearTimeout(guard); live.delete(u); if (st.paused) return; st.i++; st.off = 0; next(); };
-      u.onstart = () => { started = true; };
+      u.onstart = () => { started = true; if (prog && prog.st === st && !prog.started) prog.started = performance.now(); };
       let lastB = Date.now(); const t0 = Date.now(), cap = (6 + words * 0.75 / settings.rate) * 1000;
-      u.onboundary = e => { lastB = Date.now(); if (!e.name || e.name === 'word') st.word = base + e.charIndex; };
+      u.onboundary = e => { lastB = Date.now(); lastWord = performance.now(); if (!e.name || e.name === 'word') { st.word = base + e.charIndex; if (prog && prog.st === st) { prog.bound = true; if (!prog.started) prog.started = performance.now(); } } };
       u.onend = fin; u.onerror = fin;
       // safety net: keep waiting while words are still coming, but never past a hard cap, and move on once the
       // last word has been reached and nothing more is heard
@@ -275,7 +308,7 @@ export function say(text, { force = false, who = null, chain = false } = {}) {
   });
   }
 }
-export function stop() { token++; const st = live.st; if (st && st.paused) { live.st = null; st.res(false); } if (synth) synth.cancel(); if (srcNode) { try { srcNode.stop(); } catch (e) { /* ignore */ } srcNode = null; } }
+export function stop() { token++; prog = null; const st = live.st; if (st && st.paused) { live.st = null; st.res(false); } if (synth) synth.cancel(); if (srcNode) { try { srcNode.stop(); } catch (e) { /* ignore */ } srcNode = null; } }
 export function speaking() { return !!(synth && synth.speaking); }
 // unlock speech on iOS/Safari: must be called from a tap
 export function unlockSpeech() {

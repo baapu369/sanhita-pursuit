@@ -1,7 +1,7 @@
 // Save progress and Load progress: a code (or a file) that carries every inspector's progress to another
 // phone, laptop, TV or PS4 browser. No account and no internet needed. (c) 2026 Aristotle. All rights reserved.
-import { encode, decode, pretty, jsonCode, jsonOf, utf8, unutf8 } from './savecode.js?v=0c5afef8';
-import { esc, modal, closeModal, toast } from './ui.js?v=0c5afef8';
+import { encode, decode, pretty, jsonCode, jsonOf, utf8, unutf8 } from './savecode.js?v=475eb706';
+import { esc, modal, closeModal, toast } from './ui.js?v=475eb706';
 
 const GAMES = { SP: true, CD: 'Case Desk' };
 const LEVELS = 28;

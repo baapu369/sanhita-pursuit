@@ -1,6 +1,7 @@
 // Low-poly people built from simple shapes, with a walk cycle and a few gestures.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, mat } from '../engine.js?v=0c5afef8';
+import { THREE, mat } from '../engine.js?v=475eb706';
+import { mouthLevel } from '../audio.js?v=475eb706';
 
 const SKIN = [0xc68a5a, 0xb87a4b, 0xd9a274, 0x9c6a44, 0xe0b08a];
 
@@ -52,6 +53,9 @@ export function makePerson(kind = 'civilian', o = {}) {
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 8), skin); neck.position.y = -0.18; head.add(neck);
   const eyeM = new THREE.MeshBasicMaterial({ color: 0x111111 });
   for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), eyeM); e.position.set(0.06 * s, 0.03, 0.155); head.add(e); }
+  // the mouth opens with the voice while this person speaks
+  const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 6), new THREE.MeshBasicMaterial({ color: 0x3b1612 }));
+  mouth.position.set(0, -0.092, 0.148); mouth.scale.set(1, 0.12, 0.35); head.add(mouth);
   if (P.moustache) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.025, 0.03), hairM); m.position.set(0, -0.05, 0.16); head.add(m); }
   if (P.hairStyle === 'bun') {
     const top = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), hairM); top.position.y = 0.02; head.add(top);
@@ -77,12 +81,26 @@ export function makePerson(kind = 'civilian', o = {}) {
     if (U.armPose === 'point') { arms[1].rotation.x = -1.4; arms[0].rotation.x = -sw * 0.8; }
     else if (U.armPose === 'up') { arms[0].rotation.x = arms[1].rotation.x = -2.6 + Math.sin(t * 8) * 0.25; }
     else if (U.armPose === 'cuffed') { arms[0].rotation.x = arms[1].rotation.x = 0.35; arms[0].rotation.z = 0.35; arms[1].rotation.z = -0.35; }
-    else if (U.armPose === 'argue') { arms[1].rotation.x = -1.1 + Math.sin(t * 6) * 0.5; arms[0].rotation.x = -0.4 + Math.cos(t * 5) * 0.3; }
+    else if (U.armPose === 'argue') {
+      // six gestures, moving with the voice: beating hand, open palms, pointing, hand on heart, counting, clasped
+      const lv = U.talking ? mouthLevel() : 0.3, e = (U.emph || 1) * (0.55 + lv * 0.8), G = U.gest || 0;
+      const A = arms[0].rotation, B = arms[1].rotation;
+      if (G === 0) { B.x = -1.1 + Math.sin(t * 6) * 0.45 * e; B.z = 0; A.x = -0.35 + Math.cos(t * 5) * 0.2; A.z = 0; }
+      else if (G === 1) { A.x = B.x = -0.95 + Math.sin(t * 3.2) * 0.18 * e; A.z = -0.45 - Math.sin(t * 2.4) * 0.15 * e; B.z = 0.45 + Math.sin(t * 2.4) * 0.15 * e; }
+      else if (G === 2) { B.x = -1.45 + Math.sin(t * 9) * 0.12 * e; B.z = -0.08; A.x = -0.15; A.z = 0.05; }
+      else if (G === 3) { B.x = -1.15; B.z = -0.75 + Math.sin(t * 2) * 0.05; A.x = -0.6 + Math.sin(t * 4) * 0.35 * e; A.z = -0.1; }
+      else if (G === 4) { A.x = -1.2; A.z = 0.35; B.x = -1.0 + Math.abs(Math.sin(t * 4.5)) * -0.35 * e; B.z = -0.3; }
+      else { A.x = B.x = -0.55 + Math.sin(t * 3) * 0.08 * e; A.z = 0.38; B.z = -0.38; }
+      head.rotation.y = Math.sin(t * 1.3 + G) * 0.18 * e; head.rotation.z = Math.sin(t * 0.9) * 0.05;
+    }
     else { arms[0].rotation.x = -sw * 0.8; arms[1].rotation.x = sw * 0.8; arms[0].rotation.z = 0; arms[1].rotation.z = 0; }
     g.children[2] && (torso.position.y = 1.2 + (U.speed > 0.05 ? Math.abs(Math.sin(U.walk)) * 0.03 : Math.sin(t * 1.6) * 0.008));
     if (U.mood === 'laugh') head.rotation.x = -0.15 + Math.sin(t * 14) * 0.08;
     else if (U.mood === 'nod') head.rotation.x = Math.sin(t * 5) * 0.12;
     else head.rotation.x *= 0.9;
+    if (U.armPose !== 'argue') { head.rotation.y *= 0.9; head.rotation.z *= 0.9; }
+    const open = U.talking ? 0.12 + mouthLevel() * 0.95 : 0.12;
+    mouth.scale.y += (open - mouth.scale.y) * Math.min(1, dt * 18);
   };
   return g;
 }

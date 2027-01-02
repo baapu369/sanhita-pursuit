@@ -1,10 +1,10 @@
 // The city block for Episode 1: bank, Justice Square, police station, Magistrate's court, the street with the scale,
 // and the High Court at the far end. Everything is built in code.
 // © 2026 Aristotle. All rights reserved.
-import { THREE, mat, glow, textPlane, canvasTex, skyDome, lights, roundRect, makeDirector } from '../engine.js?v=0c5afef8';
-import { makePerson } from './people.js?v=0c5afef8';
-import E from '../engine.js?v=0c5afef8';
-import { TEX, surface, walkers } from './look.js?v=0c5afef8';
+import { THREE, mat, glow, textPlane, canvasTex, skyDome, lights, roundRect, makeDirector } from '../engine.js?v=475eb706';
+import { makePerson } from './people.js?v=475eb706';
+import E from '../engine.js?v=475eb706';
+import { TEX, surface, walkers } from './look.js?v=475eb706';
 
 export const BOUNDS = { x0: -9.2, x1: 9.2, z0: -27, z1: 33 };
 
